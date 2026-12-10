@@ -1,0 +1,88 @@
+{
+  "id": "07-living-svg-jazz-poster",
+  "order": 7,
+  "title": "午夜蓝调 · 活体矢量海报",
+  "subtitle": "原生分层 SVG 落墨生长与音频律动",
+  "summary": "向 Blue Note 黄金年代与瑞士丝网印致敬：以精确路径长度驱动每笔矢量描线落墨生长，支持实时篡改海报标题与三套丝网套色，并由 WebAudio 爵士四重奏即时驱动各语义图层共振。",
+  "family": "vector",
+  "familyLabel": "05 矢量与尺度",
+  "capabilities": [
+    "SVG 路径落墨生长",
+    "WebAudio 爵士 FFT 律动",
+    "实时活字排印与套色"
+  ],
+  "gesture": "拖拽落墨时间轴 · 播音律动",
+  "gestureIcon": "pointer",
+  "stats": "1 份分层 SVG · 5 张拆层 PNG · WebAudio",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "swiss-screenprint-paper",
+    "backdrop": "#F4F0E6",
+    "chrome": "light",
+    "accent": "#E63946",
+    "ambienceLabel": "瑞士丝网印工坊 · Swiss Print Atelier",
+    "note": "原生分层矢量描线生长与丝网套色在版画纸亮底上对比最纯粹"
+  },
+  "peel": {
+    "mode": "layers",
+    "headline": "五层丝网套色与矢量描线拆解",
+    "summary": "从瑞士套准网格、黑胶声波，到黄铜管乐、原子星芒琴键与 Reid Miles 活字排印，5 层透明版画胶片逐层套印成张。",
+    "items": [
+      {
+        "label": "01 · 瑞士套准网格 (Registration Grid)",
+        "src": "assets/layer_01_grid.png",
+        "tag": "GRID & BLOCKS"
+      },
+      {
+        "label": "02 · 黑胶唱片与谐波 (Vinyl & Waves)",
+        "src": "assets/layer_02_soundwaves.png",
+        "tag": "WAVE PATHS"
+      },
+      {
+        "label": "03 · 次中音萨克斯与小号 (Brass Horns)",
+        "src": "assets/layer_03_brass_horns.png",
+        "tag": "VECTOR BRASS"
+      },
+      {
+        "label": "04 · 原子星芒与切分琴键 (Starburst & Keys)",
+        "src": "assets/layer_04_starburst_keys.png",
+        "tag": "MOTIF LAYER"
+      },
+      {
+        "label": "05 · 蓝调活字排印 (Reid Miles Type)",
+        "src": "assets/layer_05_typography.png",
+        "tag": "LIVE TYPE"
+      }
+    ]
+  },
+  "en": {
+    "title": "Midnight Blues · Living SVG Poster",
+    "subtitle": "Layered SVG Path-Draw Growth & Audio Groove",
+    "summary": "A tribute to Blue Note era Swiss screenprints: exact path lengths drive ink-stroke growth, live editable typography, three screenprint colorways, and WebAudio jazz quartet FFT resonance.",
+    "familyLabel": "05 Vector & Scale",
+    "capabilities": [
+      "SVG Path-Length Growth",
+      "WebAudio Jazz FFT Groove",
+      "Live Type & Colorways"
+    ],
+    "gesture": "Scrub Ink Timeline · Play Jazz",
+    "stats": "1 Layered SVG · 5 PNG Plates · WebAudio",
+    "stage": {
+      "ambienceLabel": "Swiss Print Atelier",
+      "note": "Layered vector stroke growth and flat screenprint inks read purest against archival printmaker paper."
+    },
+    "peel": {
+      "headline": "5 Screenprint Color Plates & Layered Vector Dissection",
+      "summary": "Separated into five transparent print plates: Swiss registration grid, vinyl soundwaves, brass horns, atomic starburst keys, and Reid Miles typography.",
+      "items": [
+        "01 · Swiss Registration Grid",
+        "02 · Vinyl Disc & Soundwaves",
+        "03 · Tenor Sax & Trumpet Brass",
+        "04 · Atomic Starburst & Piano Keys",
+        "05 · Reid Miles Live Typography"
+      ]
+    }
+  }
+}

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>山海鎏金 · 应龙 — 裸眼 3D 破框全息闪卡</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: #F4F4F5;
+      font-family: "Space Grotesk", "PingFang SC", system-ui, sans-serif;
+      user-select: none;
+    }
+    .scene {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      perspective: 1150px;
+      position: relative;
+      padding: 20px 20px 68px;
+    }
+    .card-rig {
+      position: relative;
+      width: min(370px, 66vw, calc(66vh * 0.75));
+      aspect-ratio: 3 / 4;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .card-shadow {
+      position: absolute;
+      inset: 14px -10px -22px;
+      background: radial-gradient(ellipse at center, rgba(245, 197, 24, 0.24), rgba(0, 0, 0, 0.78) 68%, transparent 78%);
+      transform: translateZ(-48px);
+      filter: blur(22px);
+      pointer-events: none;
+      transition: background 0.3s ease;
+    }
+    .card-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 224, 128, 0.55);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 1px rgba(255, 240, 175, 0.28);
+      transform-style: preserve-3d;
+      background: #0C0E14;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    canvas#holo-gl {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .card-foil-sweep {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.72;
+    }
+    .popout-layer {
+      position: absolute;
+      inset: -11%;
+      width: 122%;
+      height: 122%;
+      pointer-events: none;
+      transform: translateZ(56px);
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .popout-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.75));
+      transition: filter 0.15s ease;
+    }
+    .popout-foil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      -webkit-mask-image: url("assets/dragon_popout.png");
+      -webkit-mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-image: url("assets/dragon_popout.png");
+      mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mix-blend-mode: color-dodge;
+      opacity: 0.78;
+      transition: opacity 0.2s ease;
+    }
+    .card-badge {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      transform: translateZ(64px);
+      pointer-events: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+    .card-badge-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FFE58F;
+    }
+    .card-badge-sub {
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-top: 2px;
+    }
+    .card-rarity {
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(17, 18, 20, 0.85);
+      border: 1px solid #F5C518;
+      color: #FFE135;
+    }
+    .controls {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 99px;
+      background: rgba(14, 16, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: #F4F4F5;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .ctrl-btn.is-active {
+      background: #F5C518;
+      color: #111214;
+      border-color: #F5C518;
+    }
+    .ctrl-sep {
+      width: 1px;
+      height: 18px;
+      align-self: center;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 2px;
+    }
+    .orbit-toggle.is-active {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86EFAC;
+      border-color: #22C55E;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="card-rig" id="card-rig">
+      <div class="card-shadow" id="card-shadow"></div>
+      <div class="card-shell" id="card-shell">
+        <canvas id="holo-gl" width="900" height="1200"></canvas>
+        <div class="card-foil-sweep" id="foil-sweep"></div>
+      </div>
+      <div class="popout-layer" id="popout-layer">
+        <img id="popout-img" src="assets/dragon_popout.png" alt="破框应龙" />
+        <div class="popout-foil" id="popout-foil"></div>
+      </div>
+      <div class="card-badge">
+        <div>
+          <div class="card-badge-title">山海鎏金 · 应龙</div>
+          <div class="card-badge-sub" id="badge-sub">SAR // FULL-SPECTRUM THIN-FILM</div>
+        </div>
+        <span class="card-rarity" id="rarity-tag">SAR // 001</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" role="group" aria-label="全息闪卡模式控制">
+    <button type="button" class="ctrl-btn is-active" data-preset="0">🌈 彩虹薄膜干涉</button>
+    <button type="button" class="ctrl-btn" data-preset="1">✨ 鎏金星芒</button>
+    <button type="button" class="ctrl-btn" data-preset="2">💎 棱镜碎钻</button>
+    <span class="ctrl-sep" aria-hidden="true"></span>
+    <button type="button" class="ctrl-btn orbit-toggle is-active" id="auto-orbit">● 自动巡游：开</button>
+  </div>
+
+  <script>
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    const rig = document.getElementById("card-rig");
+    const shadow = document.getElementById("card-shadow");
+    const shell = document.getElementById("card-shell");
+    const sweep = document.getElementById("foil-sweep");
+    const popout = document.getElementById("popout-layer");
+    const popoutImg = document.getElementById("popout-img");
+    const popoutFoil = document.getElementById("popout-foil");
+    const badgeSub = document.getElementById("badge-sub");
+    const rarityTag = document.getElementById("rarity-tag");
+    const canvas = document.getElementById("holo-gl");
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+
+    let targetX = 0.25, targetY = -0.15;
+    let curX = 0, curY = 0;
+    let autoOrbit = true;
+    let pointerActive = false;
+    let preset = 0;
+
+    const PRESET_THEMES = [
+      {
+        sub: "SAR // FULL-SPECTRUM THIN-FILM",
+        tag: "SAR // 001",
+        border: "rgba(255, 190, 240, 0.72)",
+        glow: "0 26px 64px rgba(0,0,0,0.75), 0 0 36px rgba(168, 85, 247, 0.35), 0 0 18px rgba(56, 189, 248, 0.35)",
+        shadowBg: "radial-gradient(ellipse at center, rgba(168, 85, 247, 0.32), rgba(56, 189, 248, 0.16) 45%, rgba(0, 0, 0, 0.8) 72%, transparent 80%)"
+      },
+      {
+        sub: "UR // 24K OBSIDIAN GOLD STARBURST",
+        tag: "UR // 24K",
+        border: "rgba(245, 197, 24, 0.92)",
+        glow: "0 26px 64px rgba(0,0,0,0.85), 0 0 42px rgba(245, 197, 24, 0.45)",
+        shadowBg: "radial-gradient(ellipse at center, rgba(245, 197, 24, 0.38), rgba(0, 0, 0, 0.84) 68%, transparent 78%)"
+      },
+      {
+        sub: "PRISM // VORONOI CRYSTAL SHARD",
+        tag: "ICE // PRISM",
+        border: "rgba(56, 189, 248, 0.9)",
+        glow: "0 26px 64px rgba(0,0,0,0.8), 0 0 40px rgba(56, 189, 248, 0.42), 0 0 18px rgba(192, 132, 252, 0.35)",
+        shadowBg: "radial-gradient(ellipse at center, rgba(56, 189, 248, 0.36), rgba(192, 132, 252, 0.2) 48%, rgba(0, 0, 0, 0.84) 72%, transparent 80%)"
+      }
+    ];
+
+    function applyThemeUI() {
+      const th = PRESET_THEMES[preset];
+      badgeSub.textContent = th.sub;
+      rarityTag.textContent = th.tag;
+      shell.style.borderColor = th.border;
+      shell.style.boxShadow = th.glow;
+      shadow.style.background = th.shadowBg;
+    }
+    applyThemeUI();
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        preset = Number(btn.dataset.preset);
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        applyThemeUI();
+      });
+    });
+
+    const orbitBtn = document.getElementById("auto-orbit");
+    orbitBtn.addEventListener("click", () => {
+      autoOrbit = !autoOrbit;
+      orbitBtn.classList.toggle("is-active", autoOrbit);
+      orbitBtn.textContent = autoOrbit ? "● 自动巡游：开" : "○ 自动巡游：关";
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      pointerActive = true;
+      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+    window.addEventListener("pointerleave", () => {
+      pointerActive = false;
+    });
+
+    window.addEventListener("deviceorientation", (e) => {
+      if (e.gamma !== null && e.beta !== null) {
+        pointerActive = true;
+        targetX = Math.max(-1, Math.min(1, e.gamma / 28));
+        targetY = Math.max(-1, Math.min(1, (e.beta - 35) / 28));
+      }
+    });
+
+    const vsSrc = `#version 300 es
+      in vec2 a_pos;
+      out vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        v_uv.y = 1.0 - v_uv.y;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSrc = `#version 300 es
+      precision highp float;
+      in vec2 v_uv;
+      uniform sampler2D u_bg;
+      uniform sampler2D u_depth;
+      uniform sampler2D u_normal;
+      uniform sampler2D u_foil;
+      uniform vec2 u_tilt;
+      uniform float u_time;
+      uniform int u_preset;
+      out vec4 fragColor;
+
+      vec3 spectral(float t) {
+        return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
+      }
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      vec2 hash2(vec2 p) {
+        return vec2(
+          fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453),
+          fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453)
+        );
+      }
+
+      // Returns vec4(distToCenter, edgeDist, cellIdHash, facetAlign)
+      vec4 voronoi(vec2 p, vec2 tilt) {
+        vec2 n = floor(p);
+        vec2 f = fract(p);
+        float md1 = 8.0;
+        float md2 = 8.0;
+        vec2 bestId = vec2(0.0);
+        for (int j = -1; j <= 1; j++) {
+          for (int i = -1; i <= 1; i++) {
+            vec2 g = vec2(float(i), float(j));
+            vec2 cell = n + g;
+            vec2 o = 0.18 + 0.64 * hash2(cell);
+            vec2 r = g + o - f;
+            float d = dot(r, r);
+            if (d < md1) {
+              md2 = md1;
+              md1 = d;
+              bestId = cell;
+            } else if (d < md2) {
+              md2 = d;
+            }
+          }
+        }
+        float edge = sqrt(md2) - sqrt(md1);
+        vec2 facetTilt = hash2(bestId + 17.3) * 2.0 - 1.0;
+        float align = clamp(dot(normalize(vec3(facetTilt, 0.7)), normalize(vec3(tilt * 1.4, 0.85))), 0.0, 1.0);
+        return vec4(sqrt(md1), edge, hash(bestId), align);
+      }
+
+      void main() {
+        float depth = texture(u_depth, v_uv).r;
+        vec2 pUv = clamp(v_uv - u_tilt * (depth - 0.4) * 0.036, 0.002, 0.998);
+
+        vec3 base = texture(u_bg, pUv).rgb;
+        vec3 nMap = texture(u_normal, pUv).xyz * 2.0 - 1.0;
+        vec3 N = normalize(vec3(nMap.x * 1.45, -nMap.y * 1.45, max(0.22, nMap.z)));
+        float foil = texture(u_foil, pUv).r;
+
+        vec3 lightPos = vec3(u_tilt.x * 1.7, -u_tilt.y * 1.7, 1.3);
+        vec3 L = normalize(lightPos - vec3(v_uv * 2.0 - 1.0, depth * 0.4));
+        vec3 V = normalize(vec3(-u_tilt.x * 0.65, u_tilt.y * 0.65, 1.0));
+        vec3 H = normalize(L + V);
+
+        float diff = max(dot(N, L), 0.0);
+        float spec = pow(max(dot(N, H), 0.0), 32.0);
+        float ndotv = clamp(dot(N, V), 0.0, 1.0);
+        float lum = dot(base, vec3(0.299, 0.587, 0.114));
+
+        vec3 outCol = base;
+
+        if (u_preset == 0) {
+          // MODE 0: Full-Spectrum Thin-Film Rainbow Diffraction Waves
+          float angleTerm = (pUv.x * 1.1 + pUv.y * 0.75) * 3.2 + dot(u_tilt, vec2(2.2, -1.7)) + (1.0 - ndotv) * 2.8;
+          vec3 rainbow = spectral(angleTerm + 0.12 * sin(pUv.y * 18.0 + u_tilt.x * 4.0));
+          float sweepBand = exp(-pow((pUv.x * 0.85 + pUv.y * 0.55 - 0.72 - dot(u_tilt, vec2(0.55, -0.45))) * 4.4, 2.0));
+          float holoWeight = 0.24 + 0.76 * foil;
+          outCol = base * (0.72 + 0.52 * diff);
+          outCol += rainbow * holoWeight * (0.34 + 0.95 * sweepBand) * (0.65 + 0.55 * spec);
+          outCol += rainbow * 0.18 * (0.5 + 0.5 * sin(angleTerm * 6.283));
+        } else if (u_preset == 1) {
+          // MODE 1: 24K Black-Gold Lacquer & Cosmos Starburst UR
+          // Crush cool midtones into deep black obsidian lacquer; boost gold ridges into molten 24K metal
+          vec3 obsidian = pow(base, vec3(1.55)) * 0.52;
+          vec3 goldMetal = mix(vec3(0.92, 0.66, 0.14), vec3(1.0, 0.95, 0.68), spec + 0.35 * diff);
+          float goldMask = smoothstep(0.18, 0.68, foil + lum * 0.35);
+          outCol = mix(obsidian, goldMetal * (0.65 + 0.95 * diff), goldMask);
+          outCol += vec3(1.0, 0.84, 0.32) * spec * (0.45 + 0.95 * foil);
+
+          // Cosmos Galaxy Foil Bokeh + 4-Point Cross Starbursts
+          vec2 starGrid = pUv * vec2(12.0, 16.0);
+          vec2 sCell = floor(starGrid);
+          vec2 sLocal = fract(starGrid) - 0.5;
+          float sSeed = hash(sCell + 5.1);
+          if (sSeed > 0.76) {
+            vec2 offset = (hash2(sCell) - 0.5) * 0.42;
+            vec2 d = sLocal - offset;
+            float phase = pow(max(0.0, sin(sSeed * 35.0 + dot(u_tilt, vec2(7.0, 5.0)) + u_time * 1.4)), 4.0);
+            float crossFlare = max(
+              exp(-abs(d.x) * 28.0) * exp(-abs(d.y) * 5.0),
+              exp(-abs(d.y) * 28.0) * exp(-abs(d.x) * 5.0)
+            );
+            float halo = exp(-dot(d, d) * 18.0);
+            outCol += vec3(1.0, 0.88, 0.42) * (crossFlare * 1.4 + halo * 0.55) * phase;
+          }
+        } else {
+          // MODE 2: Voronoi Shattered Crystal Diamond Prism Foil
+          vec4 vor = voronoi(pUv * vec2(18.0, 24.0), u_tilt);
+          float edgeGlow = 1.0 - smoothstep(0.02, 0.095, vor.y);
+          float facetFlash = pow(vor.w, 6.5);
+          vec3 iceTint = mix(vec3(0.18, 0.76, 1.0), vec3(0.78, 0.45, 1.0), vor.z);
+          vec3 diamondCol = mix(iceTint, vec3(0.95, 0.99, 1.0), facetFlash * 0.85);
+
+          // Cool sapphire-tinted card base so crystal mode reads instantly as icy prism
+          vec3 coolBase = vec3(base.r * 0.58 + base.b * 0.25, base.g * 0.78 + base.b * 0.18, min(1.0, base.b * 1.35 + base.r * 0.25));
+          outCol = coolBase * (0.72 + 0.48 * diff);
+          outCol += diamondCol * facetFlash * (0.55 + 0.65 * foil);
+          outCol += iceTint * edgeGlow * (0.34 + 0.45 * vor.w);
+          outCol += vec3(0.7, 0.94, 1.0) * spec * 0.6;
+        }
+
+        fragColor = vec4(outCol, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(s));
+      }
+      return s;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    function loadTex(unit, url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const tex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          resolve(tex);
+        };
+        img.src = url;
+      });
+    }
+
+    Promise.all([
+      loadTex(0, "assets/card_bg.jpg"),
+      loadTex(1, "assets/dragon_depth.png"),
+      loadTex(2, "assets/dragon_normal.png"),
+      loadTex(3, "assets/foil_mask.png")
+    ]).then(() => {
+      gl.uniform1i(gl.getUniformLocation(prog, "u_bg"), 0);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_depth"), 1);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_normal"), 2);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_foil"), 3);
+
+      const uTilt = gl.getUniformLocation(prog, "u_tilt");
+      const uTime = gl.getUniformLocation(prog, "u_time");
+      const uPreset = gl.getUniformLocation(prog, "u_preset");
+
+      const tick = (now) => {
+        const t = now * 0.001;
+        if (autoOrbit && !pointerActive) {
+          targetX = Math.sin(t * 0.85) * 0.65;
+          targetY = Math.cos(t * 0.62) * 0.45;
+        }
+        curX += (targetX - curX) * 0.1;
+        curY += (targetY - curY) * 0.1;
+
+        const rotY = curX * 19;
+        const rotX = -curY * 15;
+        rig.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        shadow.style.transform = `translate3d(${(-curX * 18).toFixed(1)}px, ${(-curY * 14).toFixed(1)}px, -48px)`;
+        popout.style.transform = `translate3d(${(curX * 14).toFixed(1)}px, ${(curY * 10).toFixed(1)}px, 56px)`;
+
+        const deg = 115 + curX * 42;
+        const pos = 50 + (curX + curY) * 28;
+
+        if (preset === 0) {
+          popoutImg.style.filter = `drop-shadow(${(-curX * 16).toFixed(1)}px ${(18 - curY * 10).toFixed(1)}px 22px rgba(0,0,0,0.78)) saturate(1.12)`;
+          popoutFoil.style.background = `linear-gradient(${deg}deg, transparent ${pos - 36}%, rgba(255, 75, 195, 0.55) ${pos - 16}%, rgba(56, 225, 255, 0.65) ${pos}%, rgba(255, 235, 95, 0.55) ${pos + 16}%, transparent ${pos + 36}%)`;
+          sweep.style.background = `linear-gradient(${deg}deg, transparent ${pos - 28}%, rgba(255, 95, 210, 0.34) ${pos - 10}%, rgba(90, 235, 255, 0.36) ${pos + 6}%, transparent ${pos + 28}%)`;
+        } else if (preset === 1) {
+          popoutImg.style.filter = `drop-shadow(${(-curX * 16).toFixed(1)}px ${(18 - curY * 10).toFixed(1)}px 22px rgba(0,0,0,0.85)) contrast(1.16) sepia(0.28) saturate(1.45) brightness(1.06)`;
+          popoutFoil.style.background = `radial-gradient(circle at ${pos}% ${50 - curY * 22}%, rgba(255, 244, 170, 0.85), rgba(245, 180, 24, 0.42) 34%, transparent 64%)`;
+          sweep.style.background = `linear-gradient(${deg}deg, transparent ${pos - 24}%, rgba(255, 232, 128, 0.42) ${pos}%, transparent ${pos + 24}%)`;
+        } else {
+          popoutImg.style.filter = `drop-shadow(${(-curX * 16).toFixed(1)}px ${(18 - curY * 10).toFixed(1)}px 22px rgba(0,0,0,0.8)) hue-rotate(155deg) saturate(1.35) contrast(1.12) brightness(1.06)`;
+          popoutFoil.style.background = `repeating-linear-gradient(${deg + 25}deg, rgba(56, 189, 248, 0.55) 0%, rgba(192, 132, 252, 0.55) 8%, rgba(255, 255, 255, 0.65) 14%, transparent 22%)`;
+          sweep.style.background = `linear-gradient(${deg}deg, transparent ${pos - 26}%, rgba(56, 189, 248, 0.44) ${pos - 6}%, rgba(224, 175, 255, 0.44) ${pos + 8}%, transparent ${pos + 28}%)`;
+        }
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uTilt, curX, curY);
+        gl.uniform1f(uTime, t);
+        gl.uniform1i(uPreset, preset);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

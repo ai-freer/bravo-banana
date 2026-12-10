@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>水院叠叠乐 · 30° 等轴测江南微缩沙盘</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --bg-top: #f2f0e8;
+      --bg-bottom: #e2dfd4;
+      --panel-bg: rgba(252, 250, 245, 0.82);
+      --panel-border: rgba(42, 60, 56, 0.12);
+      --ink: #24312e;
+      --muted: #657571;
+      --accent: #2a9d8f;
+      --accent-soft: rgba(42, 157, 143, 0.14);
+      --danger: #d46b52;
+      --shadow: 0 12px 32px rgba(34, 46, 43, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #eceae2;
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .glass {
+      pointer-events: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      transition: background 0.45s ease, border-color 0.45s ease, color 0.45s ease;
+    }
+
+    /* Keep top 58px clear for parent theater floating HUD */
+    .top-bar {
+      position: absolute;
+      top: 66px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .title-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-radius: 14px;
+    }
+
+    .seal-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #32b3a4, #207d72);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 12px rgba(42, 157, 143, 0.28);
+      flex-shrink: 0;
+    }
+
+    .title-meta h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+    }
+
+    .title-meta p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .count-chip {
+      margin-left: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+      background: rgba(42, 60, 56, 0.06);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(42, 157, 143, 0.26);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--panel-border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--ink);
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .icon-btn.muted {
+      color: var(--muted);
+      opacity: 0.72;
+    }
+
+    /* Bottom Palette Dock */
+    .bottom-dock {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      pointer-events: none;
+    }
+
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preset-btn:hover {
+      color: var(--ink);
+      background: rgba(42, 157, 143, 0.10);
+    }
+
+    .preset-btn.active-preset {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preset-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--panel-border);
+    }
+
+    .palette-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      padding: 7px;
+      border-radius: 18px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .tile-btn {
+      position: relative;
+      border: 1.5px solid transparent;
+      background: rgba(255, 255, 255, 0.54);
+      border-radius: 12px;
+      padding: 5px 8px 6px;
+      min-width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.18s ease,
+                  background 0.18s ease,
+                  box-shadow 0.18s ease;
+    }
+
+    .tile-btn:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .tile-btn.active {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(42, 157, 143, 0.20);
+      transform: translateY(-3px);
+    }
+
+    .tile-btn.eraser.active {
+      border-color: var(--danger);
+      box-shadow: 0 6px 16px rgba(212, 107, 82, 0.22);
+    }
+
+    .tile-btn.rotate.active {
+      border-color: #d98a2b;
+      background: rgba(217, 138, 43, 0.14);
+      color: #9c5b10;
+      box-shadow: 0 6px 16px rgba(217, 138, 43, 0.22);
+    }
+
+    .tile-btn.rotate .eraser-icon-wrap {
+      color: #d98a2b;
+    }
+
+    .tile-thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(36, 49, 46, 0.12));
+    }
+
+    .eraser-icon-wrap {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      color: var(--danger);
+    }
+
+    .tile-label {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .tile-hotkey {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      opacity: 0.65;
+    }
+
+    .hint-badge {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body[data-mood="dusk"] {
+      --panel-bg: rgba(251, 241, 226, 0.84);
+      --panel-border: rgba(110, 72, 42, 0.16);
+      --ink: #3a271c;
+      --muted: #7a5c49;
+      --accent: #c96f32;
+      --accent-soft: rgba(201, 111, 50, 0.16);
+    }
+
+    body[data-mood="rain"] {
+      --panel-bg: rgba(235, 243, 243, 0.84);
+      --panel-border: rgba(46, 74, 78, 0.16);
+      --ink: #203134;
+      --muted: #566e72;
+      --accent: #2c8882;
+      --accent-soft: rgba(44, 136, 130, 0.15);
+    }
+
+    @media (max-width: 900px) {
+      .hint-badge {
+        display: none;
+      }
+      .top-bar {
+        top: 60px;
+        left: 12px;
+        right: 12px;
+      }
+      .title-meta p {
+        display: none;
+      }
+      .tile-btn {
+        min-width: 64px;
+        padding: 4px 6px 5px;
+      }
+      .tile-thumb, .eraser-icon-wrap {
+        width: 38px;
+        height: 38px;
+      }
+    }
+  </style>
+</head>
+<body data-mood="day">
+  <canvas id="stage"></canvas>
+
+  <div class="hud">
+    <div class="top-bar">
+      <div class="title-pill glass">
+        <div class="seal-dot">水院</div>
+        <div class="title-meta">
+          <h1>水院叠叠乐 <span class="count-chip" id="tileCount">0 / 36 块</span></h1>
+          <p>30° 锁机位等轴测 · 左键落子 / 右键拆移</p>
+        </div>
+      </div>
+
+      <div class="right-controls">
+        <div class="seg-group glass" id="moodGroup" role="group" aria-label="天光时段">
+          <button class="seg-btn active" data-mood="day" title="晴昼天光 (Space)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+            晴昼
+          </button>
+          <button class="seg-btn" data-mood="dusk" title="暮金余晖 (Space)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10V2m-7.07 8.93l1.41 1.41M2 18h20M6 18a6 6 0 0 1 12 0m1.07-7.07l-1.41 1.41"/></svg>
+            暮金
+          </button>
+          <button class="seg-btn" data-mood="rain" title="江南烟雨 (Space)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/></svg>
+            烟雨
+          </button>
+        </div>
+
+        <button class="icon-btn glass" id="soundBtn" title="瓷音开关">
+          <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="soundIconOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hint-badge glass">
+      <span>快捷键 1-6 选块 · R 转向 · E 拆移 · Space 换天光</span>
+    </div>
+
+    <div class="bottom-dock">
+      <div class="preset-strip glass">
+        <button class="preset-btn active-preset" data-preset="twin-bridges">烟雨双桥</button>
+        <button class="preset-btn" data-preset="canal-pagoda">水巷宝塔</button>
+        <button class="preset-btn" data-preset="random">随机造院</button>
+        <span class="preset-divider"></span>
+        <button class="preset-btn" data-preset="clear" style="color: var(--danger);">清空沙盘</button>
+      </div>
+
+      <div class="palette-bar glass" id="paletteBar" role="listbox" aria-label="江南造景构件"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Mandatory Bravo Banana theater keyboard bridge
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyP" || e.code === "Escape") {
+          window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+        }
+      });
+
+      const GRID_N = 6;
+      const CANON_W = 512;
+      const CANON_H = 560;
+      const CANON_CX = 256;
+      const CANON_BOT_Y = 536;
+      const CANON_DIAMOND_W = 400;
+      const CANON_PLINTH_H = 38;
+
+      const TILE_CATALOG = [
+        { id: "canal",        label: "青石水巷", src: "assets/tile_canal.png",        water: true,  lantern: false, pitch: 523.25 },
+        { id: "arch_bridge",  label: "石拱桥",   src: "assets/tile_arch_bridge.png",  water: true,  lantern: false, pitch: 587.33 },
+        { id: "boat_dock",    label: "乌篷码头", src: "assets/tile_boat_dock.png",    water: true,  lantern: true,  pitch: 659.25 },
+        { id: "tea_pavilion", label: "临水茶亭", src: "assets/tile_tea_pavilion.png", water: true,  lantern: true,  pitch: 783.99 },
+        { id: "bamboo_yard",  label: "竹石月门", src: "assets/tile_bamboo_yard.png",  water: false, lantern: false, pitch: 880.00 },
+        { id: "pagoda",       label: "天青古塔", src: "assets/tile_pagoda.png",       water: false, lantern: false, pitch: 1046.50 }
+      ];
+      const TILE_MAP = Object.fromEntries(TILE_CATALOG.map((t) => [t.id, t]));
+
+      const MOODS = {
+        day: {
+          bgTop: [243, 241, 234],
+          bgBot: [224, 221, 210],
+          trayTop: [232, 229, 218],
+          trayLeft: [211, 207, 194],
+          trayRight: [195, 190, 176],
+          gridLine: [176, 173, 160, 0.42],
+          tint: [255, 250, 238, 0.0],
+          shadowAlpha: 0.14,
+          rain: 0.0,
+          lantern: 0.12
+        },
+        dusk: {
+          bgTop: [241, 214, 181],
+          bgBot: [189, 148, 114],
+          trayTop: [219, 193, 163],
+          trayLeft: [190, 158, 128],
+          trayRight: [165, 132, 104],
+          gridLine: [138, 102, 74, 0.38],
+          tint: [255, 156, 72, 0.17],
+          shadowAlpha: 0.22,
+          rain: 0.0,
+          lantern: 0.95
+        },
+        rain: {
+          bgTop: [214, 224, 223],
+          bgBot: [177, 193, 194],
+          trayTop: [204, 214, 212],
+          trayLeft: [177, 189, 188],
+          trayRight: [158, 172, 172],
+          gridLine: [110, 134, 134, 0.40],
+          tint: [72, 126, 134, 0.14],
+          shadowAlpha: 0.16,
+          rain: 1.0,
+          lantern: 0.42
+        }
+      };
+
+      // State
+      const grid = Array.from({ length: GRID_N }, () => Array(GRID_N).fill(null));
+      const ripples = [];
+      const petals = [];
+      const raindrops = [];
+      const images = {};
+      let imagesReady = 0;
+
+      let activeTool = "tea_pavilion";
+      let currentMood = "day";
+      let activePreset = "twin-bridges";
+      let soundEnabled = true;
+      let hoverCell = null;
+      let isPointerDown = false;
+      let lastPaintedKey = "";
+
+      // Smoothly interpolated mood values
+      const moodState = {
+        bgTop: [...MOODS.day.bgTop],
+        bgBot: [...MOODS.day.bgBot],
+        trayTop: [...MOODS.day.trayTop],
+        trayLeft: [...MOODS.day.trayLeft],
+        trayRight: [...MOODS.day.trayRight],
+        tint: [...MOODS.day.tint],
+        shadowAlpha: MOODS.day.shadowAlpha,
+        rain: MOODS.day.rain,
+        lantern: MOODS.day.lantern
+      };
+
+      // Canvas setup
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Layout metrics (computed in resize)
+      let tileW = 140;
+      let tileH = 70;
+      let originX = 0;
+      let originY = 0;
+      let spriteScale = 1;
+      let plinthPx = 14;
+
+      function resize() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        canvas.style.width = viewW + "px";
+        canvas.style.height = viewH + "px";
+
+        const usableW = Math.max(320, viewW - 64);
+        const usableH = Math.max(280, viewH - 230);
+        // 6x6 board width = 6 * tileW; height ~ 6 * tileH + tall pagoda headroom
+        const maxTileWByWidth = usableW / 6.35;
+        const maxTileWByHeight = (usableH / 4.25) * 2;
+        tileW = Math.max(66, Math.min(168, maxTileWByWidth, maxTileWByHeight));
+        tileH = tileW * 0.5;
+        spriteScale = tileW / CANON_DIAMOND_W;
+        plinthPx = CANON_PLINTH_H * spriteScale;
+
+        originX = viewW * 0.5;
+        // Vertically center the 6x6 board slightly above the bottom dock
+        const boardCenterOffset = (GRID_N - 1) * tileH * 0.5;
+        originY = viewH * 0.50 - boardCenterOffset + 22;
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      // WebAudio ceramic & bamboo chimes + Jiangnan canal/rain ambience
+      let audioCtx = null;
+      let ambientMaster = null;
+      let ambientRainGain = null;
+      let ambientWaterGain = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+          ambientMaster = audioCtx.createGain();
+          ambientMaster.gain.value = 0.0;
+          ambientMaster.connect(audioCtx.destination);
+
+          // Seamless 3s pink-ish noise buffer with 0.08s loop-seam crossfade
+          const sr = audioCtx.sampleRate;
+          const len = sr * 3;
+          const fade = Math.floor(sr * 0.08);
+          const buf = audioCtx.createBuffer(1, len, sr);
+          const d = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            d[i] = Math.max(-0.92, Math.min(0.92, (b0 + b1 + b2 + w * 0.02) * 1.9));
+          }
+          for (let i = 0; i < fade; i++) {
+            const k = i / fade;
+            d[i] = d[i] * k + d[len - fade + i] * (1 - k);
+          }
+
+          const waterSrc = audioCtx.createBufferSource();
+          waterSrc.buffer = buf;
+          waterSrc.loop = true;
+          const waterFlt = audioCtx.createBiquadFilter();
+          waterFlt.type = "bandpass";
+          waterFlt.frequency.value = 620;
+          waterFlt.Q.value = 0.9;
+          ambientWaterGain = audioCtx.createGain();
+          ambientWaterGain.gain.value = 0.24;
+          waterSrc.connect(waterFlt).connect(ambientWaterGain).connect(ambientMaster);
+          waterSrc.start();
+
+          const rainSrc = audioCtx.createBufferSource();
+          rainSrc.buffer = buf;
+          rainSrc.loop = true;
+          const rainFlt = audioCtx.createBiquadFilter();
+          rainFlt.type = "highpass";
+          rainFlt.frequency.value = 2100;
+          ambientRainGain = audioCtx.createGain();
+          ambientRainGain.gain.value = 0.03;
+          rainSrc.connect(rainFlt).connect(ambientRainGain).connect(ambientMaster);
+          rainSrc.start();
+
+          audioCtx.addEventListener("statechange", () => {
+            if (audioCtx && audioCtx.state === "running" && ambientMaster) {
+              ambientMaster.gain.setTargetAtTime(soundEnabled ? 0.42 : 0.0, audioCtx.currentTime, 0.18);
+            }
+          });
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      window.addEventListener("pointerdown", () => {
+        if (soundEnabled && (!audioCtx || audioCtx.state === "suspended")) ensureAudio();
+      }, { capture: true, passive: true });
+      window.addEventListener("keydown", () => {
+        if (soundEnabled && (!audioCtx || audioCtx.state === "suspended")) ensureAudio();
+      }, { capture: true, passive: true });
+      window.addEventListener("pagehide", () => {
+        if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+      });
+
+      function playPlaceSound(tileId, gx, gy) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const basePitch = TILE_MAP[tileId]?.pitch || 660;
+        const detune = ((gx * 3 + gy) % 5) * 0.015;
+        const freq = basePitch * (1 + detune);
+
+        // Porcelain chime fundamental + airy overtone
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const gain = ac.createGain();
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc1.frequency.exponentialRampToValueAtTime(freq * 0.996, now + 0.34);
+        osc2.frequency.setValueAtTime(freq * 2.01, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.26, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+        const g2 = ac.createGain();
+        g2.gain.setValueAtTime(0.32, now);
+
+        osc1.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(ac.destination);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.40);
+        osc2.stop(now + 0.40);
+
+        // Subtle tactile clay tap transient
+        const tapOsc = ac.createOscillator();
+        const tapGain = ac.createGain();
+        tapOsc.type = "sine";
+        tapOsc.frequency.setValueAtTime(165, now);
+        tapOsc.frequency.exponentialRampToValueAtTime(72, now + 0.055);
+        tapGain.gain.setValueAtTime(0.18, now);
+        tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        tapOsc.connect(tapGain);
+        tapGain.connect(ac.destination);
+        tapOsc.start(now);
+        tapOsc.stop(now + 0.07);
+      }
+
+      function playEraseSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(170, now + 0.11);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playPresetChord() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          const now = ac.currentTime + idx * 0.045;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        });
+      }
+
+      // Coordinate math: (gx, gy) -> bottom plinth apex (cx, cy)
+      function gridToScreen(gx, gy) {
+        return {
+          x: originX + (gx - gy) * (tileW * 0.5),
+          y: originY + (gx + gy) * (tileH * 0.5)
+        };
+      }
+
+      // Screen (mx, my) -> grid cell (gx, gy) picking on top surface of plinth
+      function screenToGrid(mx, my) {
+        // Top surface diamond center of cell (0,0) is at (originX, originY - tileH*0.5 - plinthPx)
+        const dx = mx - originX;
+        const dy = my - (originY - tileH * 0.5 - plinthPx);
+        const u = dx / (tileW * 0.5);
+        const v = dy / (tileH * 0.5);
+        const gx = Math.floor((u + v) * 0.5 + 0.5);
+        const gy = Math.floor((v - u) * 0.5 + 0.5);
+        if (gx >= 0 && gx < GRID_N && gy >= 0 && gy < GRID_N) {
+          return { gx, gy };
+        }
+        return null;
+      }
+
+      // Cell mutation with spring physics
+      function setCell(gx, gy, tileId, delayMs = 0, playSound = true, flip = false) {
+        if (gx < 0 || gx >= GRID_N || gy < 0 || gy >= GRID_N) return;
+        const prev = grid[gy][gx];
+        if (!tileId) {
+          if (prev) {
+            grid[gy][gx] = null;
+            const pos = gridToScreen(gx, gy);
+            ripples.push({
+              x: pos.x,
+              y: pos.y - tileH * 0.5 - plinthPx,
+              t: 0,
+              color: [212, 107, 82]
+            });
+            if (playSound) playEraseSound();
+          }
+          updateCount();
+          return;
+        }
+        if (prev && prev.id === tileId && delayMs === 0) {
+          rotateCell(gx, gy);
+          return;
+        }
+        grid[gy][gx] = {
+          id: tileId,
+          flip: Boolean(flip),
+          flipScale: flip ? -1 : 1,
+          hoverLift: 0,
+          yOffset: -46,
+          vy: 0,
+          scaleY: 0.90,
+          alpha: 0,
+          delay: delayMs,
+          seed: (gx * 7 + gy * 13) % 100
+        };
+        const pos = gridToScreen(gx, gy);
+        if (delayMs === 0) {
+          ripples.push({
+            x: pos.x,
+            y: pos.y - tileH * 0.5 - plinthPx,
+            t: 0,
+            color: [42, 157, 143]
+          });
+          if (playSound) playPlaceSound(tileId, gx, gy);
+        }
+        updateCount();
+      }
+
+      function rotateCell(gx, gy) {
+        if (gx < 0 || gx >= GRID_N || gy < 0 || gy >= GRID_N) return;
+        const cell = grid[gy][gx];
+        if (!cell) return;
+        cell.flip = !cell.flip;
+        cell.yOffset = -20;
+        cell.vy = 0;
+        cell.scaleY = 0.91;
+        const pos = gridToScreen(gx, gy);
+        ripples.push({
+          x: pos.x,
+          y: pos.y - tileH * 0.5 - plinthPx,
+          t: 0,
+          color: [217, 138, 43]
+        });
+        playPlaceSound(cell.id, gx, gy);
+      }
+
+      function updateCount() {
+        let count = 0;
+        for (let y = 0; y < GRID_N; y++) {
+          for (let x = 0; x < GRID_N; x++) {
+            if (grid[y][x]) count++;
+          }
+        }
+        document.getElementById("tileCount").textContent = `${count} / 36 块`;
+      }
+
+      // Presets
+      function applyPreset(name, silent = false) {
+        activePreset = name;
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("active-preset", b.dataset.preset === name);
+        });
+
+        // Clear existing
+        for (let y = 0; y < GRID_N; y++) {
+          for (let x = 0; x < GRID_N; x++) {
+            grid[y][x] = null;
+          }
+        }
+
+        if (name === "clear") {
+          updateCount();
+          if (!silent) playEraseSound();
+          return;
+        }
+
+        const layout = Array.from({ length: GRID_N }, () => Array(GRID_N).fill(null));
+
+        let canalRow = -1, canalCol = -1;
+        if (name === "twin-bridges") {
+          const rows = [
+            ["bamboo_yard", "tea_pavilion", "canal",       "bamboo_yard", "tea_pavilion", "bamboo_yard"],
+            ["tea_pavilion","bamboo_yard",  "arch_bridge", "canal",       "boat_dock",    "tea_pavilion"],
+            ["canal",       "boat_dock",    "canal",       "bamboo_yard", "canal",        "bamboo_yard"],
+            ["arch_bridge", "canal",        "tea_pavilion","pagoda",      "arch_bridge",  "canal"],
+            ["bamboo_yard", "canal",        "boat_dock",   "canal",       "bamboo_yard",  "tea_pavilion"],
+            ["tea_pavilion","bamboo_yard",  "canal",       "arch_bridge", "canal",        "boat_dock"]
+          ];
+          for (let y = 0; y < GRID_N; y++) {
+            for (let x = 0; x < GRID_N; x++) layout[y][x] = rows[y][x];
+          }
+        } else if (name === "canal-pagoda") {
+          const rows = [
+            ["bamboo_yard", "tea_pavilion", "bamboo_yard", "tea_pavilion", "bamboo_yard", "tea_pavilion"],
+            ["canal",       "arch_bridge",  "canal",       "boat_dock",    "canal",       "arch_bridge"],
+            ["tea_pavilion","bamboo_yard",  "bamboo_yard", "pagoda",       "bamboo_yard", "canal"],
+            ["bamboo_yard", "canal",        "tea_pavilion","bamboo_yard",  "tea_pavilion","boat_dock"],
+            ["boat_dock",   "arch_bridge",  "canal",       "arch_bridge",  "canal",       "canal"],
+            ["canal",       "bamboo_yard",  "tea_pavilion","canal",        "bamboo_yard", "tea_pavilion"]
+          ];
+          for (let y = 0; y < GRID_N; y++) {
+            for (let x = 0; x < GRID_N; x++) layout[y][x] = rows[y][x];
+          }
+        } else if (name === "random") {
+          // Procedural Jiangnan watertown: winding canal spine + bridges + docks + pavilions + 1-2 pagodas
+          canalRow = Math.floor(Math.random() * 2) + 2;
+          canalCol = Math.floor(Math.random() * 2) + 2;
+          for (let y = 0; y < GRID_N; y++) {
+            for (let x = 0; x < GRID_N; x++) {
+              const onCanal = x === canalCol || y === canalRow;
+              if (onCanal) {
+                const r = Math.random();
+                if (x === canalCol && y === canalRow) layout[y][x] = "canal";
+                else if (r < 0.28) layout[y][x] = "arch_bridge";
+                else if (r < 0.56) layout[y][x] = "boat_dock";
+                else layout[y][x] = "canal";
+              } else {
+                const r = Math.random();
+                if (r < 0.36) layout[y][x] = "bamboo_yard";
+                else if (r < 0.70) layout[y][x] = "tea_pavilion";
+                else if (r < 0.85) layout[y][x] = "canal";
+                else layout[y][x] = "bamboo_yard";
+              }
+            }
+          }
+          // Place focal pagoda away from canal intersection
+          const px = canalCol < 3 ? 4 : 1;
+          const py = canalRow < 3 ? 4 : 1;
+          layout[py][px] = "pagoda";
+        }
+
+        for (let y = 0; y < GRID_N; y++) {
+          for (let x = 0; x < GRID_N; x++) {
+            if (layout[y][x]) {
+              const flip = (name === "random" && y === canalRow && x !== canalCol);
+              setCell(x, y, layout[y][x], (x + y) * 32, false, flip);
+            }
+          }
+        }
+        if (!silent) playPresetChord();
+      }
+
+      // Build Palette DOM
+      function buildPalette() {
+        const bar = document.getElementById("paletteBar");
+        TILE_CATALOG.forEach((tile, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "tile-btn" + (tile.id === activeTool ? " active" : "");
+          btn.dataset.tool = tile.id;
+          btn.innerHTML = `
+            <span class="tile-hotkey">${idx + 1}</span>
+            <img class="tile-thumb" src="${tile.src}" alt="${tile.label}" />
+            <span class="tile-label">${tile.label}</span>
+          `;
+          btn.addEventListener("click", () => selectTool(tile.id));
+          bar.appendChild(btn);
+        });
+
+        const rotateBtn = document.createElement("button");
+        rotateBtn.className = "tile-btn rotate";
+        rotateBtn.dataset.tool = "rotate";
+        rotateBtn.innerHTML = `
+          <span class="tile-hotkey">R</span>
+          <div class="eraser-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </div>
+          <span class="tile-label">转向编辑</span>
+        `;
+        rotateBtn.addEventListener("click", () => selectTool("rotate"));
+        bar.appendChild(rotateBtn);
+
+        const eraserBtn = document.createElement("button");
+        eraserBtn.className = "tile-btn eraser";
+        eraserBtn.dataset.tool = "eraser";
+        eraserBtn.innerHTML = `
+          <span class="tile-hotkey">E</span>
+          <div class="eraser-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          </div>
+          <span class="tile-label">拆移橡皮</span>
+        `;
+        eraserBtn.addEventListener("click", () => selectTool("eraser"));
+        bar.appendChild(eraserBtn);
+      }
+
+      function selectTool(toolId) {
+        activeTool = toolId;
+        document.querySelectorAll(".tile-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tool === toolId);
+        });
+      }
+
+      function setMood(mood) {
+        currentMood = mood;
+        document.body.dataset.mood = mood;
+        document.querySelectorAll("#moodGroup .seg-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.mood === mood);
+        });
+      }
+
+      // Wire HUD buttons
+      document.querySelectorAll("#moodGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setMood(btn.dataset.mood));
+      });
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+      });
+      const soundBtn = document.getElementById("soundBtn");
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.classList.toggle("muted", !soundEnabled);
+        document.getElementById("soundIconOn").style.display = soundEnabled ? "block" : "none";
+        document.getElementById("soundIconOff").style.display = soundEnabled ? "none" : "block";
+        if (soundEnabled) ensureAudio();
+        if (ambientMaster && audioCtx) {
+          ambientMaster.gain.setTargetAtTime(soundEnabled ? 0.42 : 0.0, audioCtx.currentTime, 0.12);
+        }
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        if (e.key >= "1" && e.key <= "6") {
+          selectTool(TILE_CATALOG[Number(e.key) - 1].id);
+        } else if (e.code === "KeyR") {
+          selectTool("rotate");
+        } else if (e.code === "KeyE" || e.key === "0") {
+          selectTool("eraser");
+        } else if (e.code === "Space") {
+          e.preventDefault();
+          const order = ["day", "dusk", "rain"];
+          setMood(order[(order.indexOf(currentMood) + 1) % order.length]);
+        } else if (e.code === "KeyC") {
+          applyPreset("clear");
+        }
+      });
+
+      // Pointer interactions
+      function handlePaint(mx, my, forceErase = false, isClick = false) {
+        const cell = screenToGrid(mx, my);
+        hoverCell = cell;
+        if (!cell) return;
+        if (!forceErase && activeTool === "rotate") {
+          if (isClick) rotateCell(cell.gx, cell.gy);
+          return;
+        }
+        const key = `${cell.gx},${cell.gy}`;
+        if (key === lastPaintedKey) return;
+        lastPaintedKey = key;
+        if (forceErase || activeTool === "eraser") {
+          setCell(cell.gx, cell.gy, null, 0, true);
+        } else {
+          setCell(cell.gx, cell.gy, activeTool, 0, true);
+        }
+      }
+
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+      canvas.addEventListener("pointerdown", (e) => {
+        isPointerDown = true;
+        lastPaintedKey = "";
+        const rightBtn = e.button === 2;
+        handlePaint(e.clientX, e.clientY, rightBtn, true);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        const cell = screenToGrid(e.clientX, e.clientY);
+        hoverCell = cell;
+        if (isPointerDown) {
+          const rightBtn = (e.buttons & 2) !== 0;
+          handlePaint(e.clientX, e.clientY, rightBtn, false);
+        }
+      });
+      window.addEventListener("pointerup", () => {
+        isPointerDown = false;
+        lastPaintedKey = "";
+      });
+      canvas.addEventListener("pointerleave", () => {
+        hoverCell = null;
+      });
+
+      // Seed ambient petals & raindrops
+      for (let i = 0; i < 24; i++) {
+        petals.push({
+          x: Math.random() * 1400,
+          y: Math.random() * 900,
+          vx: -14 - Math.random() * 18,
+          vy: 14 + Math.random() * 18,
+          size: 3.5 + Math.random() * 3.5,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          pink: Math.random() > 0.32
+        });
+      }
+      for (let i = 0; i < 90; i++) {
+        raindrops.push({
+          x: Math.random() * 1600,
+          y: Math.random() * 1000,
+          len: 14 + Math.random() * 18,
+          speed: 480 + Math.random() * 240,
+          alpha: 0.14 + Math.random() * 0.22
+        });
+      }
+
+      // Helper drawing routines
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function lerpArr(dst, target, t) {
+        for (let i = 0; i < dst.length; i++) dst[i] = lerp(dst[i], target[i], t);
+      }
+
+      function rgbStr(arr, alpha = 1) {
+        return `rgba(${Math.round(arr[0])},${Math.round(arr[1])},${Math.round(arr[2])},${alpha})`;
+      }
+
+      function drawIsoDiamond(cx, cy, w, h) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - h);
+        ctx.lineTo(cx + w * 0.5, cy - h * 0.5);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx - w * 0.5, cy - h * 0.5);
+        ctx.closePath();
+      }
+
+      function drawBoardBase() {
+        const topP = gridToScreen(0, 0);
+        const rightP = gridToScreen(GRID_N - 1, 0);
+        const botP = gridToScreen(GRID_N - 1, GRID_N - 1);
+        const leftP = gridToScreen(0, GRID_N - 1);
+
+        // Outer corners of the 6x6 tray top surface
+        const pT = { x: topP.x, y: topP.y - tileH - plinthPx };
+        const pR = { x: rightP.x + tileW * 0.5, y: rightP.y - tileH * 0.5 - plinthPx };
+        const pB = { x: botP.x, y: botP.y - plinthPx };
+        const pL = { x: leftP.x - tileW * 0.5, y: leftP.y - tileH * 0.5 - plinthPx };
+        const trayDepth = Math.max(12, plinthPx * 0.9);
+
+        // Soft studio ambient cast shadow underneath the whole diorama tray
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pT.x, pT.y + trayDepth + 12);
+        ctx.lineTo(pR.x + 14, pR.y + trayDepth + 14);
+        ctx.lineTo(pB.x, pB.y + trayDepth + 24);
+        ctx.lineTo(pL.x - 14, pL.y + trayDepth + 14);
+        ctx.closePath();
+        ctx.filter = "blur(18px)";
+        ctx.fillStyle = `rgba(38, 46, 44, ${moodState.shadowAlpha})`;
+        ctx.fill();
+        ctx.restore();
+
+        // Tray left skirt
+        ctx.beginPath();
+        ctx.moveTo(pL.x, pL.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.lineTo(pB.x, pB.y + trayDepth);
+        ctx.lineTo(pL.x, pL.y + trayDepth);
+        ctx.closePath();
+        ctx.fillStyle = rgbStr(moodState.trayLeft);
+        ctx.fill();
+
+        // Tray right skirt
+        ctx.beginPath();
+        ctx.moveTo(pB.x, pB.y);
+        ctx.lineTo(pR.x, pR.y);
+        ctx.lineTo(pR.x, pR.y + trayDepth);
+        ctx.lineTo(pB.x, pB.y + trayDepth);
+        ctx.closePath();
+        ctx.fillStyle = rgbStr(moodState.trayRight);
+        ctx.fill();
+
+        // Tray top surface
+        ctx.beginPath();
+        ctx.moveTo(pT.x, pT.y);
+        ctx.lineTo(pR.x, pR.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.lineTo(pL.x, pL.y);
+        ctx.closePath();
+        ctx.fillStyle = rgbStr(moodState.trayTop);
+        ctx.fill();
+
+        // Etched 6x6 gridlines on tray surface
+        const gl = MOODS[currentMood].gridLine;
+        ctx.strokeStyle = `rgba(${gl[0]},${gl[1]},${gl[2]},${gl[3]})`;
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= GRID_N; i++) {
+          const f = i / GRID_N;
+          // Lines parallel to gx
+          ctx.beginPath();
+          ctx.moveTo(lerp(pT.x, pL.x, f), lerp(pT.y, pL.y, f));
+          ctx.lineTo(lerp(pR.x, pB.x, f), lerp(pR.y, pB.y, f));
+          ctx.stroke();
+          // Lines parallel to gy
+          ctx.beginPath();
+          ctx.moveTo(lerp(pT.x, pR.x, f), lerp(pT.y, pR.y, f));
+          ctx.lineTo(lerp(pL.x, pB.x, f), lerp(pL.y, pB.y, f));
+          ctx.stroke();
+        }
+      }
+
+      function drawTileSprite(tileId, gx, gy, yOffset, scaleY, alpha, isGhost, flipScaleX = 1) {
+        const img = images[tileId];
+        if (!img) return;
+        const pos = gridToScreen(gx, gy);
+        const drawW = CANON_W * spriteScale;
+        const drawH = CANON_H * spriteScale;
+        const anchorX = CANON_CX * spriteScale;
+        const anchorY = CANON_BOT_Y * spriteScale;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(pos.x, pos.y + yOffset);
+        if (flipScaleX !== 1) ctx.scale(flipScaleX, 1);
+        if (scaleY !== 1) {
+          const scaleX = 1 + (1 - scaleY) * 0.45;
+          ctx.scale(scaleX, scaleY);
+        }
+        ctx.drawImage(img, -anchorX, -anchorY, drawW, drawH);
+
+        // Ambient warm lantern glow in dusk/rain on tea pavilion & boat dock
+        if (!isGhost && moodState.lantern > 0.15 && TILE_MAP[tileId]?.lantern) {
+          const lx = tileId === "tea_pavilion" ? -drawW * 0.05 : -drawW * 0.19;
+          const ly = tileId === "tea_pavilion" ? -drawH * 0.39 : -drawH * 0.28;
+          const rad = drawW * 0.16;
+          const grad = ctx.createRadialGradient(lx, ly, 1, lx, ly, rad);
+          grad.addColorStop(0, `rgba(255, 206, 118, ${0.46 * moodState.lantern})`);
+          grad.addColorStop(0.5, `rgba(255, 165, 68, ${0.18 * moodState.lantern})`);
+          grad.addColorStop(1, "rgba(255, 150, 50, 0)");
+          ctx.globalCompositeOperation = "screen";
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(lx, ly, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawWaterShimmer(gx, gy, seed, time) {
+        const pos = gridToScreen(gx, gy);
+        const cx = pos.x;
+        const cy = pos.y - tileH * 0.5 - plinthPx * 0.65;
+        ctx.save();
+        const phase = (time * 0.9 + seed * 0.37) % 1;
+        const rx = tileW * (0.06 + phase * 0.12);
+        const ry = rx * 0.45;
+        const a = Math.sin(phase * Math.PI) * (0.24 + moodState.rain * 0.18);
+        ctx.strokeStyle = `rgba(236, 252, 248, ${a})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(
+          cx + Math.sin(seed) * tileW * 0.08,
+          cy + Math.cos(seed) * tileH * 0.06,
+          rx,
+          ry,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Main 60fps loop
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const timeSec = now * 0.001;
+
+        // Smooth mood color transitions
+        const targetMood = MOODS[currentMood];
+        const mRate = Math.min(1, dt * 4.5);
+        lerpArr(moodState.bgTop, targetMood.bgTop, mRate);
+        lerpArr(moodState.bgBot, targetMood.bgBot, mRate);
+        lerpArr(moodState.trayTop, targetMood.trayTop, mRate);
+        lerpArr(moodState.trayLeft, targetMood.trayLeft, mRate);
+        lerpArr(moodState.trayRight, targetMood.trayRight, mRate);
+        lerpArr(moodState.tint, targetMood.tint, mRate);
+        moodState.shadowAlpha = lerp(moodState.shadowAlpha, targetMood.shadowAlpha, mRate);
+        moodState.rain = lerp(moodState.rain, targetMood.rain, mRate);
+        moodState.lantern = lerp(moodState.lantern, targetMood.lantern, mRate);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Background studio radial gradient
+        const bgGrad = ctx.createRadialGradient(
+          viewW * 0.5,
+          viewH * 0.42,
+          20,
+          viewW * 0.5,
+          viewH * 0.48,
+          Math.max(viewW, viewH) * 0.72
+        );
+        bgGrad.addColorStop(0, rgbStr(moodState.bgTop));
+        bgGrad.addColorStop(1, rgbStr(moodState.bgBot));
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Diorama 6x6 board tray
+        drawBoardBase();
+
+        // Modulate ambient water/rain audio smoothly
+        if (audioCtx && audioCtx.state === "running" && ambientMaster) {
+          const nowAud = audioCtx.currentTime;
+          ambientMaster.gain.setTargetAtTime(soundEnabled ? 0.42 : 0.0, nowAud, 0.15);
+          if (ambientRainGain) ambientRainGain.gain.setTargetAtTime(0.03 + moodState.rain * 0.42, nowAud, 0.15);
+          if (ambientWaterGain) ambientWaterGain.gain.setTargetAtTime(0.22 + moodState.rain * 0.14, nowAud, 0.15);
+        }
+
+        // Update canvas cursor cleanly
+        const hoveredOccupied = Boolean(hoverCell && grid[hoverCell.gy]?.[hoverCell.gx]);
+        canvas.style.cursor = activeTool === "rotate" ? (hoveredOccupied ? "pointer" : "default") : "pointer";
+
+        // Update spring physics, animated flipScale, and rotate hoverLift for placed cells
+        for (let gy = 0; gy < GRID_N; gy++) {
+          for (let gx = 0; gx < GRID_N; gx++) {
+            const cell = grid[gy][gx];
+            if (!cell) continue;
+            if (cell.delay > 0) {
+              cell.delay = Math.max(0, cell.delay - dt * 1000);
+              continue;
+            }
+            cell.alpha = Math.min(1, cell.alpha + dt * 7.5);
+            // Underdamped spring bounce
+            const k = 260;
+            const damp = 15;
+            const accel = -k * cell.yOffset - damp * cell.vy;
+            cell.vy += accel * dt;
+            cell.yOffset += cell.vy * dt;
+            if (Math.abs(cell.yOffset) < 0.15 && Math.abs(cell.vy) < 1.2) {
+              cell.yOffset = 0;
+              cell.vy = 0;
+            }
+            const targetScaleY = 1 - Math.min(0.11, Math.abs(cell.vy) * 0.0005);
+            cell.scaleY = lerp(cell.scaleY, targetScaleY, Math.min(1, dt * 18));
+
+            const targetFlipScale = cell.flip ? -1 : 1;
+            cell.flipScale = lerp(cell.flipScale ?? targetFlipScale, targetFlipScale, Math.min(1, dt * 20));
+            const isHoveredRotate = activeTool === "rotate" && hoverCell && hoverCell.gx === gx && hoverCell.gy === gy;
+            cell.hoverLift = lerp(cell.hoverLift ?? 0, isHoveredRotate ? -9 : 0, Math.min(1, dt * 18));
+          }
+        }
+
+        // Painter's algorithm Y-depth pass: render strictly by (gx + gy), then gy
+        for (let sum = 0; sum <= (GRID_N - 1) * 2; sum++) {
+          for (let gy = 0; gy < GRID_N; gy++) {
+            const gx = sum - gy;
+            if (gx < 0 || gx >= GRID_N) continue;
+
+            const cell = grid[gy][gx];
+            const isHover = Boolean(hoverCell && hoverCell.gx === gx && hoverCell.gy === gy);
+            const isErase = activeTool === "eraser";
+            const isRotate = activeTool === "rotate";
+
+            // In Rotate mode on an occupied cell: draw glowing amber base plinth frame UNDERNEATH the lifted tile
+            if (isHover && isRotate && cell && cell.delay <= 0) {
+              const pos = gridToScreen(gx, gy);
+              ctx.save();
+              drawIsoDiamond(pos.x, pos.y - plinthPx, tileW * 1.04, tileH * 1.04);
+              ctx.fillStyle = "rgba(255, 209, 102, 0.22)";
+              ctx.fill();
+              ctx.lineWidth = 2.6;
+              ctx.strokeStyle = "#D97706";
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            if (cell && cell.delay <= 0) {
+              drawTileSprite(
+                cell.id,
+                gx,
+                gy,
+                cell.yOffset + (cell.hoverLift || 0),
+                cell.scaleY,
+                cell.alpha,
+                false,
+                cell.flipScale ?? (cell.flip ? -1 : 1)
+              );
+              if (TILE_MAP[cell.id]?.water) {
+                drawWaterShimmer(gx, gy, cell.seed, timeSec);
+              }
+            }
+
+            // Hover diamond highlight for Place & Eraser tools (or empty cell in Rotate mode)
+            if (isHover && !(isRotate && cell)) {
+              const pos = gridToScreen(gx, gy);
+              ctx.save();
+              drawIsoDiamond(pos.x, pos.y - plinthPx, tileW, tileH);
+              ctx.fillStyle = isErase
+                ? "rgba(212, 107, 82, 0.16)"
+                : (isRotate ? "rgba(217, 138, 43, 0.08)" : "rgba(42, 157, 143, 0.14)");
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = isErase
+                ? "rgba(212, 107, 82, 0.85)"
+                : (isRotate ? "rgba(217, 138, 43, 0.42)" : "rgba(42, 157, 143, 0.88)");
+              ctx.stroke();
+              ctx.restore();
+
+              if (!isErase && !isRotate && (!cell || cell.id !== activeTool)) {
+                const bob = Math.sin(timeSec * 4.2) * 3 - 7;
+                drawTileSprite(activeTool, gx, gy, bob, 1, 0.56, true, 1);
+              }
+            }
+          }
+        }
+
+        // Top overlay badge for Rotate mode on occupied cell (zero overlap with 3D tile)
+        if (activeTool === "rotate" && hoverCell) {
+          const rCell = grid[hoverCell.gy]?.[hoverCell.gx];
+          if (rCell && rCell.delay <= 0) {
+            const pos = gridToScreen(hoverCell.gx, hoverCell.gy);
+            const bx = pos.x;
+            const by = pos.y - tileH - plinthPx - 44;
+            const pillText = "↻ 点击转 90°";
+            ctx.save();
+            ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+            const tw = ctx.measureText(pillText).width;
+            const pw = tw + 20;
+            const ph = 24;
+            const rx = bx - pw * 0.5;
+            const ry = by - ph * 0.5;
+            ctx.fillStyle = "rgba(22, 30, 28, 0.92)";
+            ctx.strokeStyle = "#FFD166";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(rx, ry, pw, ph, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#FFF8E7";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pillText, bx, by + 0.5);
+            ctx.restore();
+          }
+        }
+
+        // Expanding placement ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.t += dt * 1.9;
+          if (rp.t >= 1) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          const e = 1 - Math.pow(1 - rp.t, 3);
+          const rw = tileW * (0.45 + e * 0.72);
+          const rh = rw * 0.5;
+          ctx.save();
+          drawIsoDiamond(rp.x, rp.y + rh * 0.5, rw, rh);
+          ctx.strokeStyle = `rgba(${rp.color[0]},${rp.color[1]},${rp.color[2]},${(1 - rp.t) * 0.65})`;
+          ctx.lineWidth = 2 * (1 - rp.t) + 0.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Atmospheric time-of-day tint glaze (Dusk / Misty Rain)
+        if (moodState.tint[3] > 0.004) {
+          ctx.save();
+          ctx.fillStyle = `rgba(${Math.round(moodState.tint[0])},${Math.round(moodState.tint[1])},${Math.round(moodState.tint[2])},${moodState.tint[3]})`;
+          ctx.fillRect(0, 0, viewW, viewH);
+          ctx.restore();
+        }
+
+        // Misty Rain streaks (烟雨)
+        if (moodState.rain > 0.02) {
+          ctx.save();
+          ctx.lineWidth = 1.1;
+          for (const rd of raindrops) {
+            rd.x -= rd.speed * 0.22 * dt;
+            rd.y += rd.speed * dt;
+            if (rd.y > viewH + 30) {
+              rd.y = -30;
+              rd.x = Math.random() * (viewW + 240);
+            }
+            if (rd.x < -40) rd.x = viewW + 40;
+            ctx.strokeStyle = `rgba(232, 244, 245, ${rd.alpha * moodState.rain})`;
+            ctx.beginPath();
+            ctx.moveTo(rd.x, rd.y);
+            ctx.lineTo(rd.x - rd.len * 0.22, rd.y + rd.len);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Drifting Jiangnan blossom & osmanthus petals
+        for (const p of petals) {
+          p.x += (p.vx + Math.sin(timeSec * 1.4 + p.phase) * 14) * dt;
+          p.y += p.vy * dt;
+          p.rot += 0.9 * dt;
+          if (p.y > viewH + 20 || p.x < -30) {
+            p.x = Math.random() * (viewW + 180);
+            p.y = -20 - Math.random() * 60;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.pink
+            ? "rgba(244, 198, 192, 0.72)"
+            : "rgba(234, 215, 148, 0.72)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // Preload tile images and boot
+      buildPalette();
+      TILE_CATALOG.forEach((tile) => {
+        const im = new Image();
+        im.onload = () => {
+          images[tile.id] = im;
+          imagesReady++;
+          if (imagesReady === TILE_CATALOG.length) {
+            applyPreset("twin-bridges", true);
+            ensureAudio();
+          }
+        };
+        im.src = tile.src;
+      });
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

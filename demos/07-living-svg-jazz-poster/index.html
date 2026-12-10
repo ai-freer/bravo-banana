@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>午夜蓝调 · 活体矢量海报 — Bravo Banana #07</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --paper: #F4F0E6;
+      --stage-bg: #EFEAE0;
+      --ink: #121722;
+      --accent1: #16489A;
+      --accent2: #E63946;
+      --accent3: #D97706;
+      --muted: #7A756C;
+      --chrome-bg: rgba(248, 245, 238, 0.84);
+      --chrome-border: rgba(18, 23, 34, 0.14);
+      --chrome-shadow: 0 18px 46px rgba(18, 23, 34, 0.12), 0 2px 10px rgba(18, 23, 34, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "SF Mono", "Menlo", "Monaco", "Consolas", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--stage-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+      user-select: none;
+    }
+
+    /* Subtle Swiss Atelier tabletop dot grid & cotton paper vignette */
+    .atelier-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(18, 23, 34, 0.04) 100%),
+        radial-gradient(rgba(18, 23, 34, 0.09) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
+      z-index: 0;
+    }
+
+    /* Main centered stage */
+    .stage-viewport {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px 92px;
+      perspective: 1400px;
+    }
+
+    .poster-frame {
+      position: relative;
+      height: min(82vh, calc(90vw * 1.25));
+      aspect-ratio: 4 / 5;
+      background: var(--paper);
+      border-radius: 3px;
+      box-shadow:
+        0 28px 65px rgba(18, 23, 34, 0.16),
+        0 8px 20px rgba(18, 23, 34, 0.08),
+        inset 0 0 0 1px rgba(18, 23, 34, 0.08);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, background-color 0.45s ease;
+      overflow: hidden;
+    }
+
+    /* Subtle tactile paper fibers over the SVG */
+    .poster-paper-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(18, 23, 34, 0.012) 0px,
+          rgba(18, 23, 34, 0.012) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, transparent 45%, rgba(18, 23, 34, 0.04) 100%);
+      mix-blend-mode: multiply;
+      z-index: 3;
+    }
+
+    #poster-mount {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    #poster-mount svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Left Swiss Atelier Control Drawer */
+    .atelier-panel {
+      position: fixed;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 274px;
+      max-height: calc(100vh - 130px);
+      overflow-y: auto;
+      z-index: 20;
+      background: var(--chrome-bg);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid var(--chrome-border);
+      border-radius: 14px;
+      box-shadow: var(--chrome-shadow);
+      padding: 16px 16px 14px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .atelier-panel.collapsed {
+      transform: translate(-310px, -50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--chrome-border);
+    }
+
+    .panel-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 12px 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Theme Colorway Pills */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--chrome-border);
+      background: rgba(255, 255, 255, 0.52);
+      border-radius: 9px;
+      padding: 7px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.18s ease;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .theme-btn.active {
+      border-color: var(--ink);
+      background: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(18, 23, 34, 0.1);
+    }
+
+    .theme-swatches {
+      display: flex;
+      gap: 3px;
+    }
+
+    .theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(18, 23, 34, 0.14);
+    }
+
+    /* Live Typography Inputs */
+    .field-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-row label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field-row input {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--chrome-border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .field-row input:focus {
+      border-color: var(--accent1);
+      background: #FFFFFF;
+    }
+
+    /* Layer Visibility & Isolation Chips */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .layer-chip {
+      appearance: none;
+      width: 100%;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 7px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .layer-chip:hover {
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .layer-chip.is-off {
+      opacity: 0.42;
+    }
+
+    .layer-chip .layer-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(18, 23, 34, 0.08);
+      color: var(--ink);
+    }
+
+    /* Bottom Floating Playback & Ink Timeline Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--chrome-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--chrome-border);
+      border-radius: 999px;
+      box-shadow: var(--chrome-shadow);
+      max-width: calc(100vw - 24px);
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid var(--chrome-border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .dock-btn:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .dock-btn.primary {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .dock-btn.primary:hover {
+      opacity: 0.92;
+    }
+
+    .dock-btn.is-playing {
+      background: var(--accent2);
+      border-color: var(--accent2);
+      color: #FFFFFF;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--chrome-border);
+      flex-shrink: 0;
+    }
+
+    .timeline-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 4px;
+    }
+
+    .timeline-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .timeline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 148px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(18, 23, 34, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent1);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(18, 23, 34, 0.25);
+      cursor: grab;
+    }
+
+    .timeline-pct {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* Mini Live FFT Equalizer inside Audio Button */
+    .fft-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .fft-bar {
+      width: 2.5px;
+      height: 3px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: height 0.06s linear;
+    }
+
+    /* Subtle top-left Atelier tag */
+    .top-stamp {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--chrome-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--chrome-border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      pointer-events: none;
+    }
+
+    .stamp-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent2);
+    }
+
+    @media (max-width: 1020px) {
+      .atelier-panel {
+        top: auto;
+        bottom: 78px;
+        left: 14px;
+        transform: none;
+        max-height: 54vh;
+      }
+      .atelier-panel.collapsed {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      .timeline-slider {
+        width: 96px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-stamp {
+        display: none;
+      }
+      .timeline-label {
+        display: none;
+      }
+      .timeline-slider {
+        width: 76px;
+      }
+      .dock-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atelier-backdrop"></div>
+
+  <div class="top-stamp">
+    <span class="stamp-dot"></span>
+    <span>SWISS PRINT ATELIER · #07 LIVING SVG</span>
+  </div>
+
+  <!-- Left Collapsible Swiss Atelier Controls -->
+  <aside id="atelier-panel" class="atelier-panel" aria-label="海报工坊控制面板">
+    <div class="panel-header">
+      <div>
+        <div class="panel-kicker">PRINTMAKING STUDIO</div>
+        <div class="panel-title">丝网套色与活字编排</div>
+      </div>
+      <button id="btn-close-panel" class="dock-btn" style="padding:4px 9px;font-size:11px;" title="收起面板">收起</button>
+    </div>
+
+    <div class="section-label">
+      <span>丝网套色方案 · Colorways</span>
+    </div>
+    <div class="theme-grid" id="theme-grid">
+      <button class="theme-btn active" data-theme="bluenote">
+        <span class="theme-swatches">
+          <span class="theme-dot" style="background:#16489A"></span>
+          <span class="theme-dot" style="background:#E63946"></span>
+          <span class="theme-dot" style="background:#D97706"></span>
+        </span>
+        <span>Blue Note 钴蓝</span>
+      </button>
+      <button class="theme-btn" data-theme="swiss">
+        <span class="theme-swatches">
+          <span class="theme-dot" style="background:#E63946"></span>
+          <span class="theme-dot" style="background:#1D3557"></span>
+          <span class="theme-dot" style="background:#E07A5F"></span>
+        </span>
+        <span>Swiss 朱红</span>
+      </button>
+      <button class="theme-btn" data-theme="bauhaus">
+        <span class="theme-swatches">
+          <span class="theme-dot" style="background:#D97706"></span>
+          <span class="theme-dot" style="background:#0F766E"></span>
+          <span class="theme-dot" style="background:#B91C1C"></span>
+        </span>
+        <span>Bauhaus 琥珀</span>
+      </button>
+    </div>
+
+    <div class="section-label">
+      <span>实时活字篡改 · Live SVG Text</span>
+    </div>
+    <div class="field-grid">
+      <div class="field-row">
+        <label for="input-title-1">主标题 Line 1</label>
+        <input id="input-title-1" type="text" maxlength="16" value="MIDNIGHT" />
+      </div>
+      <div class="field-row">
+        <label for="input-title-2">主标题 Line 2</label>
+        <input id="input-title-2" type="text" maxlength="16" value="BLUE NOTE" />
+      </div>
+      <div class="field-row">
+        <label for="input-city">城市与场馆</label>
+        <input id="input-city" type="text" maxlength="24" value="ZÜRICH · TONHALLE" />
+      </div>
+      <div class="field-row">
+        <label for="input-date">演出时间</label>
+        <input id="input-date" type="text" maxlength="20" value="OCT 24 · 21:30" />
+      </div>
+    </div>
+
+    <div class="section-label">
+      <span>五层分色胶片 · Click to Toggle</span>
+    </div>
+    <div class="layer-list" id="layer-list">
+      <button class="layer-chip" data-layer-id="layer-grid">
+        <span>01 · 瑞士套准网格</span><span class="layer-badge">ON</span>
+      </button>
+      <button class="layer-chip" data-layer-id="layer-soundwaves">
+        <span>02 · 黑胶唱片与谐波</span><span class="layer-badge">ON</span>
+      </button>
+      <button class="layer-chip" data-layer-id="layer-brass-horns">
+        <span>03 · 黄铜萨克斯与小号</span><span class="layer-badge">ON</span>
+      </button>
+      <button class="layer-chip" data-layer-id="layer-starburst-keys">
+        <span>04 · 原子星芒与琴键</span><span class="layer-badge">ON</span>
+      </button>
+      <button class="layer-chip" data-layer-id="layer-typography">
+        <span>05 · Reid Miles 活字</span><span class="layer-badge">ON</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Poster Stage -->
+  <main class="stage-viewport" id="stage-viewport">
+    <div class="poster-frame" id="poster-frame">
+      <div class="poster-paper-sheen"></div>
+      <div id="poster-mount" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Floating HUD Dock -->
+  <nav class="bottom-dock" aria-label="落墨时间轴与音频控制">
+    <button id="btn-audio" class="dock-btn primary" title="开启或暂停 WebAudio 爵士四重奏">
+      <span class="fft-bars" id="fft-bars">
+        <span class="fft-bar"></span>
+        <span class="fft-bar"></span>
+        <span class="fft-bar"></span>
+        <span class="fft-bar"></span>
+      </span>
+      <span id="audio-label">演奏爵士律动</span>
+    </button>
+
+    <div class="dock-divider"></div>
+
+    <div class="timeline-wrap">
+      <span class="timeline-label">落墨生长</span>
+      <input
+        id="timeline-slider"
+        class="timeline-slider"
+        type="range"
+        min="0"
+        max="1000"
+        value="0"
+        aria-label="SVG 落墨生长进度"
+      />
+      <span id="timeline-pct" class="timeline-pct">0%</span>
+    </div>
+
+    <button id="btn-replay" class="dock-btn" title="重新播放全矢量描线落墨动画">
+      <span>重绘落墨</span>
+    </button>
+
+    <div class="dock-divider"></div>
+
+    <button id="btn-toggle-panel" class="dock-btn" title="展开或收起工坊编排面板">
+      <span>工坊面板</span>
+    </button>
+  </nav>
+
+  <!-- Offline file:// fallback script generated by build_assets.py -->
+  <script src="assets/poster_inline.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      // Mandatory Bravo Banana parent theater keyboard bridge
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea") {
+          if (e.code === "Escape") {
+            e.target.blur();
+            window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+          }
+          return;
+        }
+        if (e.code === "KeyP" || e.code === "Escape") {
+          window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+        }
+      });
+
+      const THEMES = {
+        bluenote: {
+          paper: "#F4F0E6",
+          stageBg: "#EFEAE0",
+          ink: "#121722",
+          accent1: "#16489A",
+          accent2: "#E63946",
+          accent3: "#D97706",
+          muted: "#7A756C",
+        },
+        swiss: {
+          paper: "#F6F2EA",
+          stageBg: "#EEE9DF",
+          ink: "#141413",
+          accent1: "#E63946",
+          accent2: "#1D3557",
+          accent3: "#E07A5F",
+          muted: "#726D64",
+        },
+        bauhaus: {
+          paper: "#F2EDE0",
+          stageBg: "#EAE4D6",
+          ink: "#1A1917",
+          accent1: "#D97706",
+          accent2: "#0F766E",
+          accent3: "#B91C1C",
+          muted: "#787166",
+        },
+      };
+
+      const LAYER_TIMINGS = {
+        "layer-grid":           { stroke: [0.00, 0.24], fill: [0.10, 0.30] },
+        "layer-soundwaves":     { stroke: [0.16, 0.48], fill: [0.24, 0.48] },
+        "layer-brass-horns":    { stroke: [0.34, 0.72], fill: [0.56, 0.78] },
+        "layer-starburst-keys": { stroke: [0.56, 0.86], fill: [0.70, 0.90] },
+        "layer-typography":     { stroke: [0.72, 0.96], fill: [0.72, 0.98] },
+      };
+
+      const posterMount = document.getElementById("poster-mount");
+      const posterFrame = document.getElementById("poster-frame");
+      const sliderEl = document.getElementById("timeline-slider");
+      const pctEl = document.getElementById("timeline-pct");
+      const btnReplay = document.getElementById("btn-replay");
+      const btnAudio = document.getElementById("btn-audio");
+      const audioLabel = document.getElementById("audio-label");
+      const fftBars = Array.from(document.querySelectorAll("#fft-bars .fft-bar"));
+      const panelEl = document.getElementById("atelier-panel");
+      const btnTogglePanel = document.getElementById("btn-toggle-panel");
+      const btnClosePanel = document.getElementById("btn-close-panel");
+
+      // Responsive default: collapse side drawer automatically on very narrow viewports
+      if (window.innerWidth < 900) {
+        panelEl.classList.add("collapsed");
+      }
+
+      let svgRoot = null;
+      let drawItems = [];   // { el, len, t0, t1 }
+      let fillItems = [];   // { el, baseOpacity, t0, t1 }
+      let textItems = [];   // { el, t0, t1 }
+      let wavePaths = [];   // { el, yBase, amp, freq, phase }
+      let vinylEls = [];
+      let heroStarEls = [];
+      let brassGroup = null;
+      let starGroup = null;
+
+      let progress = 0;
+      let isAnimatingDraw = false;
+      let drawStartMs = 0;
+      const DRAW_DURATION_MS = 3900;
+
+      // -------------------------------------------------------------------
+      // Load SVG cleanly (fetch first, local poster_inline.js fallback)
+      // -------------------------------------------------------------------
+      async function loadPosterSVG() {
+        let svgString = null;
+        try {
+          const resp = await fetch("./assets/jazz_poster.svg", { cache: "no-cache" });
+          if (resp.ok) {
+            svgString = await resp.text();
+          }
+        } catch (_) {
+          // Expected when opened directly via file://
+        }
+        if (!svgString && typeof window.__JAZZ_POSTER_SVG__ === "string") {
+          svgString = window.__JAZZ_POSTER_SVG__;
+        }
+        if (!svgString) return;
+
+        const doc = new DOMParser().parseFromString(svgString, "image/svg+xml");
+        const parsedSvg = doc.documentElement;
+        svgRoot = document.importNode(parsedSvg, true);
+        posterMount.replaceChildren(svgRoot);
+
+        indexSVGElements();
+        bindLiveTextInputs();
+        applyTheme("bluenote");
+        startInkReplay();
+      }
+
+      function indexSVGElements() {
+        drawItems = [];
+        fillItems = [];
+        textItems = [];
+        wavePaths = [];
+        vinylEls = [];
+
+        const layerIds = Object.keys(LAYER_TIMINGS);
+        for (const lid of layerIds) {
+          const g = svgRoot.querySelector("#" + lid);
+          if (!g) continue;
+          const timing = LAYER_TIMINGS[lid];
+
+          // Stagger strokes slightly within each layer for organic pen choreography
+          const paths = Array.from(g.querySelectorAll(".draw-path"));
+          paths.forEach((p, idx) => {
+            let len = 100;
+            try {
+              len = Math.max(1, p.getTotalLength());
+            } catch (_) {}
+            p.style.strokeDasharray = `${len.toFixed(2)} ${len.toFixed(2)}`;
+            p.style.strokeDashoffset = `${len.toFixed(2)}`;
+
+            const span = timing.stroke[1] - timing.stroke[0];
+            const frac = paths.length > 1 ? idx / (paths.length - 1) : 0;
+            const t0 = timing.stroke[0] + frac * span * 0.42;
+            const t1 = Math.min(1, t0 + span * 0.62);
+            drawItems.push({ el: p, len, t0, t1 });
+          });
+
+          const fills = Array.from(g.querySelectorAll(".ink-fill"));
+          fills.forEach((f, idx) => {
+            const rawOp = parseFloat(f.getAttribute("fill-opacity") || "1");
+            const baseOpacity = Number.isFinite(rawOp) ? rawOp : 1;
+            const span = timing.fill[1] - timing.fill[0];
+            const frac = fills.length > 1 ? idx / (fills.length - 1) : 0;
+            const t0 = timing.fill[0] + frac * span * 0.35;
+            const t1 = Math.min(1, t0 + span * 0.65);
+            f.style.fillOpacity = "0";
+            fillItems.push({ el: f, baseOpacity, t0, t1 });
+          });
+
+          const texts = Array.from(g.querySelectorAll(".poster-text"));
+          texts.forEach((tx, idx) => {
+            const span = timing.fill[1] - timing.fill[0];
+            const frac = texts.length > 1 ? idx / (texts.length - 1) : 0;
+            const t0 = timing.fill[0] + frac * span * 0.45;
+            const t1 = Math.min(1, t0 + span * 0.55);
+            tx.style.opacity = "0";
+            textItems.push({ el: tx, t0, t1 });
+          });
+        }
+
+        // Collect interactive audio targets
+        wavePaths = Array.from(svgRoot.querySelectorAll(".wave-path")).map((el) => ({
+          el,
+          yBase: parseFloat(el.dataset.y || "710"),
+          amp: parseFloat(el.dataset.amp || "26"),
+          freq: parseFloat(el.dataset.freq || "3"),
+          phase: parseFloat(el.dataset.phase || "0"),
+        }));
+
+        const soundLayer = svgRoot.querySelector("#layer-soundwaves");
+        if (soundLayer) {
+          vinylEls = Array.from(soundLayer.querySelectorAll("circle, .groove-ring"));
+        }
+        brassGroup = svgRoot.querySelector("#layer-brass-horns");
+        starGroup = svgRoot.querySelector("#layer-starburst-keys");
+        if (starGroup) {
+          // First 2 paths (ink fill + stroke outline) form the hero 12-point starburst at (638, 396)
+          heroStarEls = Array.from(starGroup.querySelectorAll(":scope > path")).slice(0, 2);
+        }
+      }
+
+      function clamp01(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function setDrawProgress(p) {
+        progress = clamp01(p);
+        sliderEl.value = Math.round(progress * 1000);
+        pctEl.textContent = `${Math.round(progress * 100)}%`;
+
+        for (let i = 0; i < drawItems.length; i++) {
+          const item = drawItems[i];
+          const local = clamp01((progress - item.t0) / Math.max(0.001, item.t1 - item.t0));
+          const eased = easeOutCubic(local);
+          item.el.style.strokeDashoffset = (item.len * (1 - eased)).toFixed(2);
+          item.el.style.opacity = local > 0.005 ? "1" : "0";
+        }
+
+        for (let i = 0; i < fillItems.length; i++) {
+          const item = fillItems[i];
+          const local = clamp01((progress - item.t0) / Math.max(0.001, item.t1 - item.t0));
+          item.el.style.fillOpacity = (item.baseOpacity * easeOutCubic(local)).toFixed(3);
+        }
+
+        for (let i = 0; i < textItems.length; i++) {
+          const item = textItems[i];
+          const local = clamp01((progress - item.t0) / Math.max(0.001, item.t1 - item.t0));
+          const e = easeOutCubic(local);
+          item.el.style.opacity = e.toFixed(3);
+          const dy = (1 - e) * 10;
+          item.el.setAttribute("transform", `translate(0 ${dy.toFixed(2)})`);
+        }
+      }
+
+      function startInkReplay() {
+        isAnimatingDraw = true;
+        drawStartMs = performance.now();
+        setDrawProgress(0);
+      }
+
+      sliderEl.addEventListener("input", () => {
+        isAnimatingDraw = false;
+        setDrawProgress(parseFloat(sliderEl.value) / 1000);
+      });
+
+      btnReplay.addEventListener("click", startInkReplay);
+
+      // -------------------------------------------------------------------
+      // Theme Switcher
+      // -------------------------------------------------------------------
+      function applyTheme(key) {
+        const t = THEMES[key] || THEMES.bluenote;
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty("--paper", t.paper);
+        rootStyle.setProperty("--stage-bg", t.stageBg);
+        rootStyle.setProperty("--ink", t.ink);
+        rootStyle.setProperty("--accent1", t.accent1);
+        rootStyle.setProperty("--accent2", t.accent2);
+        rootStyle.setProperty("--accent3", t.accent3);
+        rootStyle.setProperty("--muted", t.muted);
+
+        if (svgRoot) {
+          svgRoot.style.setProperty("--paper", t.paper);
+          svgRoot.style.setProperty("--ink", t.ink);
+          svgRoot.style.setProperty("--accent1", t.accent1);
+          svgRoot.style.setProperty("--accent2", t.accent2);
+          svgRoot.style.setProperty("--accent3", t.accent3);
+          svgRoot.style.setProperty("--muted", t.muted);
+        }
+
+        document.querySelectorAll(".theme-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.theme === key);
+        });
+      }
+
+      document.getElementById("theme-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest(".theme-btn");
+        if (!btn) return;
+        applyTheme(btn.dataset.theme);
+      });
+
+      // -------------------------------------------------------------------
+      // Live SVG Text Editing
+      // -------------------------------------------------------------------
+      function fitDisplayFontSize(el, text, baseSize, maxChars) {
+        const len = Math.max(1, text.length);
+        const scale = len > maxChars ? maxChars / len : 1;
+        el.setAttribute("font-size", (baseSize * scale).toFixed(1));
+      }
+
+      function bindLiveTextInputs() {
+        const map = [
+          { inputId: "input-title-1", svgId: "poster-title-1", baseSize: 82, maxChars: 9 },
+          { inputId: "input-title-2", svgId: "poster-title-2", baseSize: 82, maxChars: 10 },
+          { inputId: "input-city",    svgId: "poster-city",    baseSize: 18.5, maxChars: 18 },
+          { inputId: "input-date",    svgId: "poster-date",    baseSize: 22, maxChars: 16 },
+        ];
+        map.forEach(({ inputId, svgId, baseSize, maxChars }) => {
+          const inp = document.getElementById(inputId);
+          const target = svgRoot.querySelector("#" + svgId);
+          if (!inp || !target) return;
+          inp.addEventListener("input", () => {
+            const val = (inp.value || " ").toUpperCase();
+            target.textContent = val;
+            fitDisplayFontSize(target, val, baseSize, maxChars);
+          });
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 5-Layer Visibility Toggles
+      // -------------------------------------------------------------------
+      document.getElementById("layer-list").addEventListener("click", (e) => {
+        const chip = e.target.closest(".layer-chip");
+        if (!chip || !svgRoot) return;
+        const lid = chip.dataset.layerId;
+        const g = svgRoot.querySelector("#" + lid);
+        if (!g) return;
+        const willTurnOff = !chip.classList.contains("is-off");
+        chip.classList.toggle("is-off", willTurnOff);
+        chip.querySelector(".layer-badge").textContent = willTurnOff ? "OFF" : "ON";
+        g.style.transition = "opacity 0.25s ease";
+        g.style.opacity = willTurnOff ? "0" : "1";
+      });
+
+      // Panel Toggle
+      function togglePanel(forceState) {
+        const shouldCollapse = typeof forceState === "boolean"
+          ? forceState
+          : !panelEl.classList.contains("collapsed");
+        panelEl.classList.toggle("collapsed", shouldCollapse);
+      }
+      btnTogglePanel.addEventListener("click", () => togglePanel());
+      btnClosePanel.addEventListener("click", () => togglePanel(true));
+
+      // Subtle 3D Mouse Tilt on Poster Sheet
+      window.addEventListener("pointermove", (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        posterFrame.style.transform = `rotateY(${(nx * 3.4).toFixed(2)}deg) rotateX(${(-ny * 2.8).toFixed(2)}deg)`;
+      });
+      window.addEventListener("pointerleave", () => {
+        posterFrame.style.transform = "rotateY(0deg) rotateX(0deg)";
+      });
+
+      // -------------------------------------------------------------------
+      // WebAudio Jazz Quartet Groove (Walking Bass + Rhodes + Ride Cymbal)
+      // -------------------------------------------------------------------
+      let audioCtx = null;
+      let analyser = null;
+      let masterGain = null;
+      let freqData = null;
+      let noiseBuffer = null;
+      let isPlayingAudio = false;
+      let autoUnlockPending = false;
+      let schedulerTimer = null;
+      let nextNoteTime = 0;
+      let stepIndex = 0;
+
+      // 16 eighth-note swing steps per 2 bars (Dm7 -> G7 -> Cm7 -> F7 walking turnaround)
+      const WALKING_BASS_MIDI = [
+        38, 41, 45, 43,  // Dm7: D2 F2 A2 G2
+        43, 47, 50, 48,  // G7:  G2 B2 D3 C3
+        36, 39, 43, 42,  // Cm7: C2 Eb2 G2 Gb2
+        41, 45, 48, 44,  // F7:  F2 A2 C3 Ab2
+      ];
+      const RHODES_CHORDS = {
+        0:  [53, 57, 60, 64], // Dm9
+        3:  [53, 57, 60, 64],
+        4:  [53, 59, 62, 65], // G13
+        7:  [53, 59, 62, 65],
+        8:  [51, 55, 58, 62], // Cm9
+        11: [51, 55, 58, 62],
+        12: [51, 57, 60, 63], // F13
+        15: [51, 57, 60, 63],
+      };
+
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      function syncAudioUI() {
+        const running = Boolean(isPlayingAudio && audioCtx && audioCtx.state === "running");
+        btnAudio.classList.toggle("is-playing", isPlayingAudio);
+        audioLabel.textContent = (running || isPlayingAudio) ? "暂停爵士律动" : "演奏爵士律动";
+      }
+
+      function ensureAudioEngine() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.78;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.72;
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+
+        // Prebuild 1s white-noise buffer for brushed Ride Cymbal & Hi-Hat
+        const sr = audioCtx.sampleRate;
+        noiseBuffer = audioCtx.createBuffer(1, sr, sr);
+        const ch = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < sr; i++) {
+          ch[i] = Math.random() * 2 - 1;
+        }
+
+        audioCtx.addEventListener("statechange", () => {
+          syncAudioUI();
+          if (audioCtx && audioCtx.state === "running" && isPlayingAudio) {
+            autoUnlockPending = false;
+            nextNoteTime = audioCtx.currentTime + 0.04;
+            scheduleJazzSteps();
+          }
+        });
+      }
+
+      function playUprightBass(time, midi) {
+        const osc = audioCtx.createOscillator();
+        const sub = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        const f = midiToFreq(midi);
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, time);
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(f * 0.5, time);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(520, time);
+        filter.frequency.exponentialRampToValueAtTime(160, time + 0.34);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.38, time + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.42);
+
+        osc.connect(filter);
+        sub.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(time);
+        sub.start(time);
+        osc.stop(time + 0.45);
+        sub.stop(time + 0.45);
+      }
+
+      function playRhodesChord(time, notes, dur) {
+        notes.forEach((m, idx) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          const f = midiToFreq(m);
+          osc1.type = "sine";
+          osc1.frequency.setValueAtTime(f, time);
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(f * 2, time); // subtle Rhodes bell tine
+
+          const amp = 0.068 / (1 + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(amp, time + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+
+          const tineGain = audioCtx.createGain();
+          tineGain.gain.setValueAtTime(amp * 0.25, time);
+          tineGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+
+          osc1.connect(gain);
+          osc2.connect(tineGain);
+          tineGain.connect(masterGain);
+          gain.connect(masterGain);
+
+          osc1.start(time);
+          osc2.start(time);
+          osc1.stop(time + dur + 0.04);
+          osc2.stop(time + 0.12);
+        });
+      }
+
+      function playRideCymbal(time, accent) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "bandpass";
+        hp.frequency.setValueAtTime(accent ? 6800 : 8200, time);
+        hp.Q.setValueAtTime(2.6, time);
+
+        const gain = audioCtx.createGain();
+        const peak = accent ? 0.12 : 0.065;
+        const decay = accent ? 0.26 : 0.11;
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(peak, time + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0008, time + decay);
+
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(masterGain);
+        src.start(time);
+        src.stop(time + decay + 0.02);
+      }
+
+      function scheduleJazzSteps() {
+        clearTimeout(schedulerTimer);
+        if (!isPlayingAudio || !audioCtx || audioCtx.state !== "running") return;
+        if (nextNoteTime < audioCtx.currentTime) {
+          nextNoteTime = audioCtx.currentTime + 0.04;
+        }
+        const eighthSec = 60 / 120 / 2; // 120 BPM eighth-note base
+        while (nextNoteTime < audioCtx.currentTime + 0.14) {
+          const step = stepIndex % 16;
+          const isQuarterBeat = step % 2 === 0;
+          // Swing offset: delay off-beat eighth notes by ~32% for triplet jazz pocket
+          const swingOffset = isQuarterBeat ? 0 : eighthSec * 0.32;
+          const t = nextNoteTime + swingOffset;
+
+          // Walking upright bass on every quarter-note beat
+          if (isQuarterBeat) {
+            playUprightBass(t, WALKING_BASS_MIDI[step]);
+          }
+
+          // Classic jazz Ride cymbal pattern: 1, 2, 2&, 3, 4, 4&
+          const beatInBar = step % 8;
+          if (beatInBar === 0 || beatInBar === 2 || beatInBar === 3 || beatInBar === 4 || beatInBar === 6 || beatInBar === 7) {
+            playRideCymbal(t, beatInBar === 0 || beatInBar === 4);
+          }
+
+          // Syncopated Rhodes chord comping
+          if (RHODES_CHORDS[step]) {
+            playRhodesChord(t, RHODES_CHORDS[step], isQuarterBeat ? 0.44 : 0.26);
+          }
+
+          nextNoteTime += eighthSec;
+          stepIndex++;
+        }
+        schedulerTimer = setTimeout(scheduleJazzSteps, 28);
+      }
+
+      function startAudio() {
+        ensureAudioEngine();
+        if (!audioCtx) return;
+        isPlayingAudio = true;
+        stepIndex = 0;
+        nextNoteTime = audioCtx.currentTime + 0.04;
+        syncAudioUI();
+
+        if (audioCtx.state === "running") {
+          autoUnlockPending = false;
+          scheduleJazzSteps();
+        } else {
+          autoUnlockPending = true;
+          audioCtx.resume().then(() => {
+            if (isPlayingAudio && audioCtx && audioCtx.state === "running") {
+              autoUnlockPending = false;
+              syncAudioUI();
+              nextNoteTime = audioCtx.currentTime + 0.04;
+              scheduleJazzSteps();
+            }
+          }).catch(() => {});
+        }
+      }
+
+      function toggleAudio() {
+        ensureAudioEngine();
+        if (!audioCtx) return;
+        if (!isPlayingAudio || audioCtx.state !== "running") {
+          startAudio();
+        } else {
+          isPlayingAudio = false;
+          autoUnlockPending = false;
+          clearTimeout(schedulerTimer);
+          syncAudioUI();
+        }
+      }
+
+      function unlockPendingAudio(e) {
+        if (!autoUnlockPending || !isPlayingAudio || !audioCtx) return;
+        if (e && e.target && btnAudio.contains(e.target)) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      window.addEventListener("pointerdown", unlockPendingAudio, { capture: true, passive: true });
+      window.addEventListener("keydown", unlockPendingAudio, { capture: true, passive: true });
+      window.addEventListener("touchstart", unlockPendingAudio, { capture: true, passive: true });
+      window.addEventListener("pagehide", () => {
+        clearTimeout(schedulerTimer);
+        if (audioCtx && audioCtx.state !== "closed") {
+          audioCtx.close().catch(() => {});
+        }
+      });
+
+      btnAudio.addEventListener("click", toggleAudio);
+
+      // -------------------------------------------------------------------
+      // 60fps Animation Loop (Ink Draw + Live FFT Reactive SVG Choreography)
+      // -------------------------------------------------------------------
+      let vinylAngle = 0;
+      let starAngle = 0;
+      let waveTime = 0;
+      let prevTs = performance.now();
+
+      function buildDynamicWavePath(w, phaseShift, fftMod, binAmp) {
+        const x0 = 56, x1 = 744;
+        const steps = 64;
+        let d = "";
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = x0 + (x1 - x0) * t;
+          const env = Math.pow(Math.sin(Math.PI * t), 0.55);
+          const dynamicAmp = w.amp * (1 + fftMod * 0.72) + binAmp * 14;
+          const y = w.yBase + dynamicAmp * env * Math.sin(t * w.freq * Math.PI * 2 + w.phase + phaseShift);
+          d += (i === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`);
+        }
+        return d;
+      }
+
+      function frame(ts) {
+        const dt = Math.min(0.05, (ts - prevTs) / 1000);
+        prevTs = ts;
+
+        // 1. Handle initial / replay pen-drawing timeline
+        if (isAnimatingDraw) {
+          const p = (ts - drawStartMs) / DRAW_DURATION_MS;
+          if (p >= 1) {
+            isAnimatingDraw = false;
+            setDrawProgress(1);
+          } else {
+            setDrawProgress(p);
+          }
+        }
+
+        // 2. Compute WebAudio FFT Energies
+        let bass = 0, mid = 0, high = 0;
+        if (isPlayingAudio && analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          for (let i = 0; i < 6; i++) bass += freqData[i];
+          for (let i = 6; i < 24; i++) mid += freqData[i];
+          for (let i = 24; i < 64; i++) high += freqData[i];
+          bass = bass / (6 * 255);
+          mid = mid / (18 * 255);
+          high = high / (40 * 255);
+        }
+
+        // Update mini FFT meter bars
+        const barVals = [bass, (bass + mid) * 0.55, mid, high * 1.25];
+        fftBars.forEach((b, idx) => {
+          const h = isPlayingAudio ? Math.max(3, Math.min(13, 3 + barVals[idx] * 14)) : 3;
+          b.style.height = `${h.toFixed(1)}px`;
+        });
+
+        // 3. Drive SVG layer transforms & dynamic harmonic wave paths when drawn
+        if (svgRoot && progress > 0.25) {
+          if (isPlayingAudio) {
+            waveTime += dt * (2.6 + bass * 3.2);
+            vinylAngle = (vinylAngle + dt * (38 + bass * 60)) % 360;
+            starAngle = (starAngle + dt * (22 + high * 90)) % 360;
+          } else {
+            // Subtle idle breath even before audio starts
+            waveTime += dt * 0.75;
+            starAngle = (starAngle + dt * 4) % 360;
+          }
+
+          // Modulate harmonic wave paths directly via SVG `d` attribute once drawn
+          if (wavePaths.length && !isAnimatingDraw && progress >= 0.98) {
+            for (let i = 0; i < wavePaths.length; i++) {
+              const w = wavePaths[i];
+              const bin = freqData && isPlayingAudio ? freqData[(i * 4 + 2) % freqData.length] / 255 : 0;
+              const phaseShift = waveTime * (i % 2 === 0 ? 1 : -0.85);
+              w.el.setAttribute("d", buildDynamicWavePath(w, phaseShift, mid, bin));
+            }
+          }
+
+          // Vinyl spin + bass kick scale around vinyl center (172, 406)
+          if (vinylEls.length && isPlayingAudio) {
+            const vScale = 1 + bass * 0.045;
+            const xf = `translate(172 406) scale(${vScale.toFixed(4)}) rotate(${vinylAngle.toFixed(2)}) translate(-172 -406)`;
+            for (let i = 0; i < vinylEls.length; i++) {
+              vinylEls[i].setAttribute("transform", xf);
+            }
+          }
+
+          // Brass Horns bounce to upright bass + Rhodes
+          if (brassGroup) {
+            const bScale = 1 + mid * 0.036;
+            const by = -bass * 7.5;
+            brassGroup.setAttribute(
+              "transform",
+              `translate(420 ${(450 + by).toFixed(2)}) scale(${bScale.toFixed(4)}) translate(-420 -450)`
+            );
+          }
+
+          // Starbursts & Piano Keys shimmer to ride cymbal high end
+          if (starGroup) {
+            const sY = -high * 4.5;
+            starGroup.setAttribute("transform", `translate(0 ${sY.toFixed(2)})`);
+          }
+          if (heroStarEls.length) {
+            const hs = 1 + high * 0.14;
+            const sxf = `translate(638 396) scale(${hs.toFixed(4)}) rotate(${starAngle.toFixed(2)}) translate(-638 -396)`;
+            for (let i = 0; i < heroStarEls.length; i++) {
+              heroStarEls[i].setAttribute("transform", sxf);
+            }
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      loadPosterSVG();
+      startAudio();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "id": "05-teapot-infinite-zoom",
+  "order": 5,
+  "title": "镜廊回响",
+  "subtitle": "单图镂空德罗斯特 × 昼夜同构无限回廊",
+  "summary": "摒弃跨尺度硬拼：以单张安藤忠雄 × James Turrell 极简洞石展厅母图为基底，原位重打光生成像素级锁定的暮蓝夜景姐妹图，并将正中 1/2.5 门洞镂空为 RGBA 透空门框，达成零鬼影、零跳变的真·单图/双态无限德罗斯特穿越。",
+  "family": "vector",
+  "familyLabel": "05 矢量与尺度",
+  "capabilities": [
+    "单图原位昼夜重打光",
+    "1:2.5 像素级镂空 RGBA 门廊",
+    "零切痕德罗斯特无限回环"
+  ],
+  "gesture": "🌀 滚轮无尽穿越",
+  "stats": "昼夜同构双母图 · 镂空 RGBA · 0 视频",
+  "cover": "cover.jpg",
+  "entry": "index.html",
+  "stage": {
+    "mood": "travertine-turrell",
+    "backdrop": "#EFECE4",
+    "chrome": "light",
+    "accent": "#1D4ED8",
+    "ambienceLabel": "洞石天光展厅 · Travertine Atrium",
+    "note": "洞石展厅与天光天井在温润亮底舞台下最具美术馆空间呼吸感；亦可在顶栏切换暗房对照暮蓝光影。"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "单图原位昼夜重打光 + 1:2.5 中心门洞 RGBA 镂空自相似嵌套",
+    "summary": "无需跨量级拼贴多张无关图：仅用一张白昼洞石展厅母图与像素级对齐的原位暮蓝重打光图，将中心 (720,405)–(1680,945) 门洞精确镂空为 Alpha=0 透明通道，每推进 2.5× 即无缝滑入下一层同构展厅。拉动下方帘幕可直接对比白昼与暮蓝双态母图，或切至 3D 叠层检视镂空门框。",
+    "items": [
+      {
+        "label": "01 · 白昼洞石天光母图 (1×)",
+        "src": "assets/master_day.jpg",
+        "tag": "DAY MASTER"
+      },
+      {
+        "label": "02 · 原位重打光暮蓝母图 (1×)",
+        "src": "assets/master_night.jpg",
+        "tag": "TWILIGHT RELIGHT"
+      },
+      {
+        "label": "03 · 白昼 1:2.5 镂空门框 (RGBA)",
+        "src": "assets/portal_day_rgba.png",
+        "tag": "HOLLOW RGBA DAY"
+      },
+      {
+        "label": "04 · 暮蓝 1:2.5 镂空门框 (RGBA)",
+        "src": "assets/portal_night_rgba.png",
+        "tag": "HOLLOW RGBA NIGHT"
+      },
+      {
+        "label": "05 · 1 / 2.5 / 6.25× 几何同构嵌套图",
+        "src": "assets/peel_droste_diagram.jpg",
+        "tag": "DROSTE NESTING"
+      }
+    ]
+  },
+  "en": {
+    "title": "Infinite Echo Gallery",
+    "subtitle": "Hollow RGBA Droste × Day/Twilight Isomorphic Corridor",
+    "summary": "No jarring cross-scale collages: one travertine gallery master is relit pixel-for-pixel into twilight, with its center 1/2.5 portal hollowed to RGBA for seamless zero-ghosting Droste zoom.",
+    "familyLabel": "05 Vector & Scale",
+    "capabilities": [
+      "In-Place Day/Night Relight",
+      "1:2.5 Hollow RGBA Portal",
+      "Seamless Droste Recursion"
+    ],
+    "gesture": "🌀 Scroll Endless Corridor",
+    "stats": "Day/Night Masters · Hollow RGBA · 0 Video",
+    "stage": {
+      "ambienceLabel": "Travertine Atrium",
+      "note": "The travertine gallery and oculus skylight breathe best against warm stone light, while the HUD toggle lets you compare twilight contrast."
+    },
+    "peel": {
+      "headline": "In-Place Day/Twilight Relight + 1:2.5 Hollow RGBA Portal Nesting",
+      "summary": "Uses a single daylight master and its pixel-locked twilight relight, hollowing the center portal (720,405)–(1680,945) to Alpha=0 so every 2.5× zoom glides seamlessly into the next chamber.",
+      "items": [
+        "01 · Daylight Travertine Master (1×)",
+        "02 · Twilight Relit Master (1×)",
+        "03 · Daylight 1:2.5 Hollow Portal (RGBA)",
+        "04 · Twilight 1:2.5 Hollow Portal (RGBA)",
+        "05 · 1 / 2.5 / 6.25× Droste Nesting Diagram"
+      ]
+    }
+  }
+}

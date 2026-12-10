@@ -1,0 +1,1359 @@
+{
+  "generatedAt": "2026-12-10T17:34:28.098Z",
+  "count": 15,
+  "demos": [
+    {
+      "id": "01-dragon-holo-card",
+      "order": 1,
+      "title": "山海鎏金 · 应龙",
+      "subtitle": "裸眼 3D 破框全息闪卡",
+      "summary": "单张应龙底图叠加深度、法线与局部烫金遮罩，配合破框透明前景层在 WebGL2 中实时解算薄膜干涉彩虹流光与 3D 立体悬浮。",
+      "family": "spatial",
+      "familyLabel": "01 空间与光影",
+      "capabilities": [
+        "Depth + Normal 重打光",
+        "RGBA 破框透明前景",
+        "Foil Mask 薄膜干涉"
+      ],
+      "gesture": "🖱️ 晃动倾转追光",
+      "stats": "5 张对齐通道图 · WebGL2 · 0 视频",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "obsidian-darkroom",
+        "backdrop": "#07080C",
+        "chrome": "dark",
+        "accent": "#F5C518",
+        "ambienceLabel": "漆黑暗房 · Obsidian Darkroom",
+        "note": "全息薄膜干涉与鎏金高光需要低环境反光的深黑底色，才能呈现接近实体 SAR 闪卡的高动态衍射对比度。"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "卡盒背板 + 深度/法线/镭射通道 + 破框 Alpha 前景",
+        "summary": "卡框内由 WebGL2 实时采样深度视差、Blinn-Phong 法线高光与薄膜干涉遮罩；应龙头部、双翼与前爪以独立透明 PNG 置于卡框 Z 轴上方 54px 处实现真实破框。",
+        "items": [
+          {
+            "label": "01 · 星宿暗云卡盒底板",
+            "src": "assets/card_bg.jpg",
+            "tag": "RGB BACKDROP"
+          },
+          {
+            "label": "02 · 切线空间法线图 (Normal)",
+            "src": "assets/dragon_normal.png",
+            "tag": "TANGENT NORMAL"
+          },
+          {
+            "label": "03 · 相对深度图 (Depth Z)",
+            "src": "assets/dragon_depth.png",
+            "tag": "MONO DEPTH"
+          },
+          {
+            "label": "04 · 局部烫金镭射遮罩",
+            "src": "assets/foil_mask.png",
+            "tag": "FOIL MASK"
+          },
+          {
+            "label": "05 · 破框应龙透明层",
+            "src": "assets/dragon_popout.png",
+            "tag": "RGBA POPOUT"
+          }
+        ]
+      },
+      "en": {
+        "title": "Gilded Shan-Hai · Yinglong",
+        "subtitle": "Naked-Eye 3D Pop-Out Holo Card",
+        "summary": "A single Yinglong card plate paired with depth, normal, and selective foil masks, plus an RGBA pop-out layer for real-time thin-film interference and 3D parallax.",
+        "familyLabel": "01 Space & Light",
+        "capabilities": [
+          "Depth + Normal Relighting",
+          "RGBA Pop-Out Foreground",
+          "Foil Mask Interference"
+        ],
+        "gesture": "🖱️ Tilt & Sweep Light",
+        "stats": "5 Aligned Channels · WebGL2 · 0 Video",
+        "stage": {
+          "ambienceLabel": "Obsidian Darkroom",
+          "note": "Holographic thin-film interference and gilded highlights require a low-reflection dark backdrop to achieve physical SAR-card dynamic range."
+        },
+        "peel": {
+          "headline": "Card Backdrop + Depth / Normal / Foil + RGBA Pop-Out",
+          "summary": "WebGL2 samples depth parallax, Blinn-Phong normal highlights, and foil interference masks inside the frame, while the dragon head, wings, and claws float 54px forward in RGBA.",
+          "items": [
+            "01 · Starlight Cloud Card Backdrop",
+            "02 · Tangent-Space Normal Map",
+            "03 · Relative Depth Map (Depth Z)",
+            "04 · Selective Gilded Foil Mask",
+            "05 · Pop-Out Yinglong RGBA Layer"
+          ]
+        }
+      },
+      "basePath": "demos/01-dragon-holo-card"
+    },
+    {
+      "id": "02-astrolabe-watch-xray",
+      "order": 2,
+      "title": "天工浑天怀表",
+      "subtitle": "X 光透视镜 & 12 层 2.5D 机械爆炸图",
+      "summary": "外盖景泰蓝星象表壳与内部浑天擒纵机芯实现像素级圆形配准。悬停触发光学折射 X 光探照镜，滚动鼠标立即沿 Z 轴爆炸拆解 12 层独立透明精密机件（支持拖拽环绕观察）。",
+      "family": "layers",
+      "familyLabel": "02 拆层与叙事",
+      "capabilities": [
+        "同构像素对齐双态",
+        "12 层 RGBA 精密拆件",
+        "12 轴 2.5D 机械爆炸"
+      ],
+      "gesture": "🔍 悬停透视 + 📜 滚动爆炸",
+      "stats": "12 层 RGBA 机械切片 · CSS3D · 0 视频",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "velvet-observatory",
+        "backdrop": "#0B101B",
+        "chrome": "dark",
+        "accent": "#EAB308",
+        "ambienceLabel": "观星绒暗 · Velvet Observatory",
+        "note": "深靛蓝观星绒底色能放大景泰蓝星空釉色与黄铜擒纵齿轮的冷暖对比，并凸显 X 光透视镜的光学边缘辉光。"
+      },
+      "peel": {
+        "mode": "layers",
+        "headline": "12 层精密机械切片 + 内外双态精确配准",
+        "summary": "从雕花底盖、黑金主夹板、九点发条轮系、三点烤蓝星轮、六点陀飞轮、十二点日月星轨盘、雕花过桥、红宝石轴眼阵直到周天刻度环与星宿表盖，拆为 12 张独立 RGBA 图层。",
+        "items": [
+          {
+            "label": "L01 · 鎏金雕花底盖",
+            "src": "assets/layer_01_caseback.png",
+            "tag": "RGBA L01"
+          },
+          {
+            "label": "L02 · 蟠龙表冠与吊环",
+            "src": "assets/layer_02_crown_bow.png",
+            "tag": "RGBA L02"
+          },
+          {
+            "label": "L03 · 镂空黑金主夹板",
+            "src": "assets/layer_03_mainplate.png",
+            "tag": "RGBA L03"
+          },
+          {
+            "label": "L04 · 九点发条传动轮系",
+            "src": "assets/layer_04_going_train.png",
+            "tag": "RGBA L04"
+          },
+          {
+            "label": "L05 · 三点烤蓝十二芒星轮",
+            "src": "assets/layer_05_blued_star_wheel.png",
+            "tag": "RGBA L05"
+          },
+          {
+            "label": "L06 · 六点陀飞轮擒纵笼",
+            "src": "assets/layer_06_tourbillon_cage.png",
+            "tag": "RGBA L06"
+          },
+          {
+            "label": "L07 · 十二点日月星轨盘",
+            "src": "assets/layer_07_sun_moon_subdial.png",
+            "tag": "RGBA L07"
+          },
+          {
+            "label": "L08 · 雕花鎏金过桥骨架",
+            "src": "assets/layer_08_skeleton_bridges.png",
+            "tag": "RGBA L08"
+          },
+          {
+            "label": "L09 · 红宝石轴眼与螺钉阵",
+            "src": "assets/layer_09_ruby_jewels.png",
+            "tag": "RGBA L09"
+          },
+          {
+            "label": "L10 · 浑天周天刻度内圈",
+            "src": "assets/layer_10_astrolabe_ring.png",
+            "tag": "RGBA L10"
+          },
+          {
+            "label": "L11 · 双龙戏珠雕花外圈",
+            "src": "assets/layer_11_dragon_bezel.png",
+            "tag": "RGBA L11"
+          },
+          {
+            "label": "L12 · 景泰蓝二十八宿星盖",
+            "src": "assets/layer_12_cloisonne_cover.png",
+            "tag": "RGBA L12"
+          }
+        ]
+      },
+      "en": {
+        "title": "Celestial Astrolabe Watch",
+        "subtitle": "X-Ray Lens & 12-Layer 2.5D Mechanical Explode",
+        "summary": "Cloisonné exterior and astrolabe escapement are pixel-registered in circular alignment. Hover triggers an optical X-ray lens; scroll explodes 12 independent RGBA mechanical layers along Z.",
+        "familyLabel": "02 Layers & Story",
+        "capabilities": [
+          "Pixel-Aligned Dual States",
+          "12 Precision RGBA Parts",
+          "12-Axis 2.5D Explode"
+        ],
+        "gesture": "🔍 Hover X-Ray + 📜 Scroll Explode",
+        "stats": "12 RGBA Watch Layers · CSS3D · 0 Video",
+        "stage": {
+          "ambienceLabel": "Velvet Observatory",
+          "note": "Deep indigo velvet amplifies the contrast between cloisonné enamel stars and brass escapement gears while highlighting the X-ray lens rim."
+        },
+        "peel": {
+          "headline": "12 Precision Mechanical Slices + Aligned Dual States",
+          "summary": "Dissected into 12 aligned RGBA layers from engraved caseback, black-gold mainplate, going train, blued star wheel, tourbillon cage, and sun-moon subdial to the cloisonné cover.",
+          "items": [
+            "L01 · Engraved Gilded Caseback",
+            "L02 · Dragon Crown & Bow",
+            "L03 · Skeleton Black-Gold Mainplate",
+            "L04 · 9 O'Clock Going Train",
+            "L05 · 3 O'Clock Blued Star Wheel",
+            "L06 · 6 O'Clock Tourbillon Cage",
+            "L07 · 12 O'Clock Sun-Moon Subdial",
+            "L08 · Engraved Gilded Bridges",
+            "L09 · Ruby Jewels & Screw Array",
+            "L10 · Astrolabe Chapter Ring",
+            "L11 · Twin-Dragon Carved Bezel",
+            "L12 · Cloisonné 28-Mansion Cover"
+          ]
+        }
+      },
+      "basePath": "demos/02-astrolabe-watch-xray"
+    },
+    {
+      "id": "03-neon-frost-window",
+      "order": 3,
+      "title": "雨夜霓虹霜窗",
+      "subtitle": "凝霜涂抹与真实融水折射画布",
+      "summary": "同构对齐的洁净霓虹雨街与冰霜模糊态，结合晶状冰花法线/粗糙度通道。手指划过之处冰霜融化成透明水痕，并派生受重力滑落的光学折射水珠。",
+      "family": "tactile",
+      "familyLabel": "03 触感与表面",
+      "capabilities": [
+        "同构表面材质状态对",
+        "冰晶粗糙度/法线通道",
+        "重力水滴光学折射"
+      ],
+      "gesture": "🖌️ 涂抹擦拭融霜",
+      "stats": "3 张对齐纹理 · WebGL2 · 0 视频",
+      "cover": "cover.jpg",
+      "entry": "index.html",
+      "stage": {
+        "mood": "rain-cabin",
+        "backdrop": "#090B10",
+        "chrome": "dark",
+        "accent": "#38BDF8",
+        "ambienceLabel": "夜车微光 · Midnight Cabin",
+        "note": "模拟深夜暖车厢向外凝视的暗光环境，令湿润水痕的高光折射与窗外霓虹散景更具真实纵深。"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "洁净底景 + 同构结霜模糊态 + 冰晶法线粗糙度遮罩",
+        "summary": "不同于简单画圆擦除，WebGL2 用冰晶密度通道调制擦拭边缘产生真实霜花毛刺，并在湿润区域生成实时折射背景街景的物理水滴。",
+        "items": [
+          {
+            "label": "01 · 窗外雨夜霓虹实景",
+            "src": "assets/street_clear.jpg",
+            "tag": "CLEAR RGB"
+          },
+          {
+            "label": "02 · 结霜散射模糊态",
+            "src": "assets/street_frosted.jpg",
+            "tag": "FROSTED STATE"
+          },
+          {
+            "label": "03 · 冰晶法线与融化阈值图",
+            "src": "assets/frost_normal_roughness.png",
+            "tag": "NORMAL + ROUGHNESS"
+          }
+        ]
+      },
+      "en": {
+        "title": "Neon Rain Frost Window",
+        "subtitle": "Frost Wiping & Refractive Meltwater Canvas",
+        "summary": "Aligned clear neon rain street and frosted scatter states paired with a crystal normal/roughness channel. Wiping melts ice crystals into clear trails and spawns gravity-driven refractive droplets.",
+        "familyLabel": "03 Tactile & Surface",
+        "capabilities": [
+          "Aligned Material State Pair",
+          "Crystal Normal/Roughness",
+          "Refractive Gravity Droplets"
+        ],
+        "gesture": "🖌️ Wipe to Melt Frost",
+        "stats": "3 Aligned Textures · WebGL2 · 0 Video",
+        "stage": {
+          "ambienceLabel": "Midnight Cabin",
+          "note": "Simulates gazing out from a warm midnight car cabin so specular meltwater trails and neon street bokeh gain tactile depth."
+        },
+        "peel": {
+          "headline": "Clear Vista + Frosted Scatter State + Crystal Normal/Roughness",
+          "summary": "Instead of simple circular erasing, WebGL2 modulates wipe edges with crystal density for feathery frost fringes and renders live refractive water droplets.",
+          "items": [
+            "01 · Clear Rainy Neon Street",
+            "02 · Frosted Scatter Blur State",
+            "03 · Crystal Normal & Melt Mask"
+          ]
+        }
+      },
+      "basePath": "demos/03-neon-frost-window"
+    },
+    {
+      "id": "04-retro-garage-reskin",
+      "order": 4,
+      "title": "复古未来改装间",
+      "subtitle": "密集语义分割 × 万物实时无损换肤",
+      "summary": "像素严格对齐的密集实例分割 ID 图与明暗分离通道，滑过车身、轮毂、天幕或灯牌立即勾勒异形发光轮廓，点击即可保留原始金属高光与环境反射实时换肤。",
+      "family": "semantic",
+      "familyLabel": "04 语义与建造",
+      "capabilities": [
+        "密集实例分割 ID 图",
+        "O(1) 像素级异形拾取",
+        "明暗分离无损换肤"
+      ],
+      "gesture": "🎯 异形拾取 + 点击换肤",
+      "stats": "3 张对齐通道图 · WebGL2 · 0 视频",
+      "cover": "cover.jpg",
+      "entry": "index.html",
+      "stage": {
+        "mood": "industrial-studio",
+        "backdrop": "#EAE6DF",
+        "chrome": "light",
+        "accent": "#EA580C",
+        "ambienceLabel": "明亮设计工坊 · Daylight Atelier",
+        "note": "汽车造型评审室故意采用高显色浅暖灰明亮环境（非暗黑），才能最准确地判断金属车漆的冷暖色偏、碳纤维纹理与高光反射。"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "原车白棚图 + 密集实例分割 ID 图 + 明度反射通道",
+        "summary": "无需手写多边形热区：前端在离屏 Canvas 上对分割图执行单像素 O(1) 取色即可识别任意异形部件，同时在 WebGL2 中把新材质乘算到原车光影通道上。",
+        "items": [
+          {
+            "label": "01 · 原车白棚造型底图",
+            "src": "assets/garage_base.jpg",
+            "tag": "STUDIO BASE"
+          },
+          {
+            "label": "02 · 密集实例分割 ID 图",
+            "src": "assets/garage_seg_id.png",
+            "tag": "INSTANCE SEG ID"
+          },
+          {
+            "label": "03 · 明度与反射分离通道",
+            "src": "assets/garage_shading.png",
+            "tag": "SHADING + SPECULAR"
+          }
+        ]
+      },
+      "en": {
+        "title": "Retro-Future Garage",
+        "subtitle": "Dense Instance Segmentation × Lossless Live Reskin",
+        "summary": "Pixel-locked dense instance ID map and shading/specular separation channel. Hover highlights sculpted bodywork, wheels, canopy, neon, or floor; click swaps materials while preserving original reflections.",
+        "familyLabel": "04 Semantic & Build",
+        "capabilities": [
+          "Dense Instance Seg ID",
+          "O(1) Pixel Shape Picking",
+          "Lossless Shading Reskin"
+        ],
+        "gesture": "🎯 Hover Pick + Click Reskin",
+        "stats": "3 Aligned Channels · WebGL2 · 0 Video",
+        "stage": {
+          "ambienceLabel": "Daylight Atelier",
+          "note": "Automotive styling studios deliberately use bright neutral warm gray rather than darkroom black to judge metallic paint temperature, carbon weave, and specular roll-off."
+        },
+        "peel": {
+          "headline": "Studio Base + Dense Instance ID + Shading/Specular Channel",
+          "summary": "No hand-drawn polygons: an offscreen canvas reads single-pixel instance IDs in O(1) while WebGL2 multiplies new materials onto the separated shading & specular pass.",
+          "items": [
+            "01 · Studio White-Sweep Car Base",
+            "02 · Dense Instance Segmentation ID",
+            "03 · Shading & Specular Separation"
+          ]
+        }
+      },
+      "basePath": "demos/04-retro-garage-reskin"
+    },
+    {
+      "id": "05-teapot-infinite-zoom",
+      "order": 5,
+      "title": "镜廊回响",
+      "subtitle": "单图镂空德罗斯特 × 昼夜同构无限回廊",
+      "summary": "摒弃跨尺度硬拼：以单张安藤忠雄 × James Turrell 极简洞石展厅母图为基底，原位重打光生成像素级锁定的暮蓝夜景姐妹图，并将正中 1/2.5 门洞镂空为 RGBA 透空门框，达成零鬼影、零跳变的真·单图/双态无限德罗斯特穿越。",
+      "family": "vector",
+      "familyLabel": "05 矢量与尺度",
+      "capabilities": [
+        "单图原位昼夜重打光",
+        "1:2.5 像素级镂空 RGBA 门廊",
+        "零切痕德罗斯特无限回环"
+      ],
+      "gesture": "🌀 滚轮无尽穿越",
+      "stats": "昼夜同构双母图 · 镂空 RGBA · 0 视频",
+      "cover": "cover.jpg",
+      "entry": "index.html",
+      "stage": {
+        "mood": "travertine-turrell",
+        "backdrop": "#EFECE4",
+        "chrome": "light",
+        "accent": "#1D4ED8",
+        "ambienceLabel": "洞石天光展厅 · Travertine Atrium",
+        "note": "洞石展厅与天光天井在温润亮底舞台下最具美术馆空间呼吸感；亦可在顶栏切换暗房对照暮蓝光影。"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "单图原位昼夜重打光 + 1:2.5 中心门洞 RGBA 镂空自相似嵌套",
+        "summary": "无需跨量级拼贴多张无关图：仅用一张白昼洞石展厅母图与像素级对齐的原位暮蓝重打光图，将中心 (720,405)–(1680,945) 门洞精确镂空为 Alpha=0 透明通道，每推进 2.5× 即无缝滑入下一层同构展厅。拉动下方帘幕可直接对比白昼与暮蓝双态母图，或切至 3D 叠层检视镂空门框。",
+        "items": [
+          {
+            "label": "01 · 白昼洞石天光母图 (1×)",
+            "src": "assets/master_day.jpg",
+            "tag": "DAY MASTER"
+          },
+          {
+            "label": "02 · 原位重打光暮蓝母图 (1×)",
+            "src": "assets/master_night.jpg",
+            "tag": "TWILIGHT RELIGHT"
+          },
+          {
+            "label": "03 · 白昼 1:2.5 镂空门框 (RGBA)",
+            "src": "assets/portal_day_rgba.png",
+            "tag": "HOLLOW RGBA DAY"
+          },
+          {
+            "label": "04 · 暮蓝 1:2.5 镂空门框 (RGBA)",
+            "src": "assets/portal_night_rgba.png",
+            "tag": "HOLLOW RGBA NIGHT"
+          },
+          {
+            "label": "05 · 1 / 2.5 / 6.25× 几何同构嵌套图",
+            "src": "assets/peel_droste_diagram.jpg",
+            "tag": "DROSTE NESTING"
+          }
+        ]
+      },
+      "en": {
+        "title": "Infinite Echo Gallery",
+        "subtitle": "Hollow RGBA Droste × Day/Twilight Isomorphic Corridor",
+        "summary": "No jarring cross-scale collages: one travertine gallery master is relit pixel-for-pixel into twilight, with its center 1/2.5 portal hollowed to RGBA for seamless zero-ghosting Droste zoom.",
+        "familyLabel": "05 Vector & Scale",
+        "capabilities": [
+          "In-Place Day/Night Relight",
+          "1:2.5 Hollow RGBA Portal",
+          "Seamless Droste Recursion"
+        ],
+        "gesture": "🌀 Scroll Endless Corridor",
+        "stats": "Day/Night Masters · Hollow RGBA · 0 Video",
+        "stage": {
+          "ambienceLabel": "Travertine Atrium",
+          "note": "The travertine gallery and oculus skylight breathe best against warm stone light, while the HUD toggle lets you compare twilight contrast."
+        },
+        "peel": {
+          "headline": "In-Place Day/Twilight Relight + 1:2.5 Hollow RGBA Portal Nesting",
+          "summary": "Uses a single daylight master and its pixel-locked twilight relight, hollowing the center portal (720,405)–(1680,945) to Alpha=0 so every 2.5× zoom glides seamlessly into the next chamber.",
+          "items": [
+            "01 · Daylight Travertine Master (1×)",
+            "02 · Twilight Relit Master (1×)",
+            "03 · Daylight 1:2.5 Hollow Portal (RGBA)",
+            "04 · Twilight 1:2.5 Hollow Portal (RGBA)",
+            "05 · 1 / 2.5 / 6.25× Droste Nesting Diagram"
+          ]
+        }
+      },
+      "basePath": "demos/05-teapot-infinite-zoom"
+    },
+    {
+      "id": "06-pop-up-origami-book",
+      "order": 6,
+      "title": "江南折桂 · 立体绘本",
+      "subtitle": "折痕铰链 3D 立体折纸书",
+      "summary": "以暖白手造宣纸对开书页为脊轴，耦合 V 型折与箱型支撑铰链机构，拖拽即可将远山、拱桥、朱红飞檐亭台与双鹤祥云从合拢 0° 平滑立体竖起至 180°。",
+      "family": "layers",
+      "familyLabel": "02 拆层与叙事",
+      "capabilities": [
+        "折痕铰链耦合运动学",
+        "5 层镂空剪纸 RGBA",
+        "实时投影与折纸音效"
+      ],
+      "gesture": "水平拖拽或滚轮翻折开合",
+      "gestureIcon": "pointer",
+      "stats": "5 层纸雕 · CSS 3D · WebAudio",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "washi-book-desk",
+        "backdrop": "#F2ECE1",
+        "chrome": "light",
+        "accent": "#D94E34",
+        "ambienceLabel": "暖木宣纸书案 · Washi Book Desk",
+        "note": "立体折纸书的纸纤维镂空与折痕阴影在柔和暖白书案上最具实体把玩感"
+      },
+      "peel": {
+        "mode": "layers",
+        "headline": "双页脊轴 × 五层镂空剪纸折痕铰链",
+        "summary": "底层由手造宣纸书页与水墨卷边构成书脊转轴，四层模切白边剪纸依不同铰链比随开合角同步起落并投射柔和纸影。",
+        "items": [
+          {
+            "label": "01 · 宣纸书页底盘 (Book Spread)",
+            "src": "assets/layer_01_book_spread.png",
+            "tag": "BASE SPREAD"
+          },
+          {
+            "label": "02 · 远山金脊剪影 (Distant Mountains)",
+            "src": "assets/layer_02_mountains_back.png",
+            "tag": "V-FOLD BACK"
+          },
+          {
+            "label": "03 · 江南拱桥流水 (Stone Arch Bridge)",
+            "src": "assets/layer_03_arch_bridge.png",
+            "tag": "V-FOLD MID"
+          },
+          {
+            "label": "04 · 朱红飞檐亭台 (Crimson Pavilion)",
+            "src": "assets/layer_04_crimson_pavilion.png",
+            "tag": "BOX-FOLD HERO"
+          },
+          {
+            "label": "05 · 仙鹤祥云折桂 (Cranes & Clouds)",
+            "src": "assets/layer_05_cranes_front.png",
+            "tag": "FORE-POPUP"
+          }
+        ]
+      },
+      "en": {
+        "title": "Jiangnan Pop-Up Book",
+        "subtitle": "Crease-Hinge 3D Pop-Up Origami Book",
+        "summary": "Anchored by a warm handmade washi-paper spine, coupled V-fold and box-fold hinges smoothly erect distant peaks, stone arch bridge, crimson pavilion, and twin cranes from 0° flat to 180°.",
+        "familyLabel": "02 Layers & Story",
+        "capabilities": [
+          "Crease-Hinge Kinematics",
+          "5 Cut-Paper RGBA Layers",
+          "Cast Shadows & Paper Audio"
+        ],
+        "gesture": "Drag or Scroll to Fold",
+        "stats": "5 Paper Layers · CSS 3D · WebAudio",
+        "stage": {
+          "ambienceLabel": "Washi Book Desk",
+          "note": "Die-cut paper fibers and cast crease shadows feel most tactile on a warm handmade paper desk."
+        },
+        "peel": {
+          "headline": "Dual-Page Spine × 5-Layer Cut-Paper Crease Hinges",
+          "summary": "A washi-paper spread forms the spine hinge while four die-cut paper layers rise at coupled ratios and cast soft directional shadows.",
+          "items": [
+            "01 · Washi Book Spread Base",
+            "02 · Distant Gilded Mountain Ridge",
+            "03 · Jiangnan Stone Arch Bridge",
+            "04 · Crimson Flying-Eave Pavilion",
+            "05 · Cranes & Auspicious Clouds"
+          ]
+        }
+      },
+      "basePath": "demos/06-pop-up-origami-book"
+    },
+    {
+      "id": "07-living-svg-jazz-poster",
+      "order": 7,
+      "title": "午夜蓝调 · 活体矢量海报",
+      "subtitle": "原生分层 SVG 落墨生长与音频律动",
+      "summary": "向 Blue Note 黄金年代与瑞士丝网印致敬：以精确路径长度驱动每笔矢量描线落墨生长，支持实时篡改海报标题与三套丝网套色，并由 WebAudio 爵士四重奏即时驱动各语义图层共振。",
+      "family": "vector",
+      "familyLabel": "05 矢量与尺度",
+      "capabilities": [
+        "SVG 路径落墨生长",
+        "WebAudio 爵士 FFT 律动",
+        "实时活字排印与套色"
+      ],
+      "gesture": "拖拽落墨时间轴 · 播音律动",
+      "gestureIcon": "pointer",
+      "stats": "1 份分层 SVG · 5 张拆层 PNG · WebAudio",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "swiss-screenprint-paper",
+        "backdrop": "#F4F0E6",
+        "chrome": "light",
+        "accent": "#E63946",
+        "ambienceLabel": "瑞士丝网印工坊 · Swiss Print Atelier",
+        "note": "原生分层矢量描线生长与丝网套色在版画纸亮底上对比最纯粹"
+      },
+      "peel": {
+        "mode": "layers",
+        "headline": "五层丝网套色与矢量描线拆解",
+        "summary": "从瑞士套准网格、黑胶声波，到黄铜管乐、原子星芒琴键与 Reid Miles 活字排印，5 层透明版画胶片逐层套印成张。",
+        "items": [
+          {
+            "label": "01 · 瑞士套准网格 (Registration Grid)",
+            "src": "assets/layer_01_grid.png",
+            "tag": "GRID & BLOCKS"
+          },
+          {
+            "label": "02 · 黑胶唱片与谐波 (Vinyl & Waves)",
+            "src": "assets/layer_02_soundwaves.png",
+            "tag": "WAVE PATHS"
+          },
+          {
+            "label": "03 · 次中音萨克斯与小号 (Brass Horns)",
+            "src": "assets/layer_03_brass_horns.png",
+            "tag": "VECTOR BRASS"
+          },
+          {
+            "label": "04 · 原子星芒与切分琴键 (Starburst & Keys)",
+            "src": "assets/layer_04_starburst_keys.png",
+            "tag": "MOTIF LAYER"
+          },
+          {
+            "label": "05 · 蓝调活字排印 (Reid Miles Type)",
+            "src": "assets/layer_05_typography.png",
+            "tag": "LIVE TYPE"
+          }
+        ]
+      },
+      "en": {
+        "title": "Midnight Blues · Living SVG Poster",
+        "subtitle": "Layered SVG Path-Draw Growth & Audio Groove",
+        "summary": "A tribute to Blue Note era Swiss screenprints: exact path lengths drive ink-stroke growth, live editable typography, three screenprint colorways, and WebAudio jazz quartet FFT resonance.",
+        "familyLabel": "05 Vector & Scale",
+        "capabilities": [
+          "SVG Path-Length Growth",
+          "WebAudio Jazz FFT Groove",
+          "Live Type & Colorways"
+        ],
+        "gesture": "Scrub Ink Timeline · Play Jazz",
+        "stats": "1 Layered SVG · 5 PNG Plates · WebAudio",
+        "stage": {
+          "ambienceLabel": "Swiss Print Atelier",
+          "note": "Layered vector stroke growth and flat screenprint inks read purest against archival printmaker paper."
+        },
+        "peel": {
+          "headline": "5 Screenprint Color Plates & Layered Vector Dissection",
+          "summary": "Separated into five transparent print plates: Swiss registration grid, vinyl soundwaves, brass horns, atomic starburst keys, and Reid Miles typography.",
+          "items": [
+            "01 · Swiss Registration Grid",
+            "02 · Vinyl Disc & Soundwaves",
+            "03 · Tenor Sax & Trumpet Brass",
+            "04 · Atomic Starburst & Piano Keys",
+            "05 · Reid Miles Live Typography"
+          ]
+        }
+      },
+      "basePath": "demos/07-living-svg-jazz-poster"
+    },
+    {
+      "id": "08-lantern-night-relight",
+      "order": 8,
+      "title": "提灯夜游 · 青石巷",
+      "subtitle": "单图 Depth + Normal 实时 3D 重打光",
+      "summary": "以暮色均匀散射的江南青石巷原画为反照率底座，结合透视走廊深度、切线空间法线与湿石高光/缝隙 AO/窗格透光三通道贴图，在 WebGL2 中实现 60fps 实时点光源重打光、自阴影、水洼镜面反射与萤火流光。",
+      "family": "spatial",
+      "familyLabel": "01 空间与光影",
+      "capabilities": [
+        "Depth 视差重投影",
+        "Normal 点光源漫反射",
+        "湿石镜面高光 + 萤火"
+      ],
+      "gesture": "游标移灯 · 滚轮调高",
+      "gestureIcon": "pointer",
+      "stats": "4 张通道图 · WebGL2 · 0 视频",
+      "cover": "cover.jpg",
+      "entry": "index.html",
+      "stage": {
+        "mood": "night-stone-alley",
+        "backdrop": "#06080D",
+        "chrome": "dark",
+        "accent": "#FF9F43",
+        "ambienceLabel": "幽夜青石巷 · Night Lantern Alley",
+        "note": "单图深度视差与法线点光源漫反射在纯暗房中展现最大明暗动态范围"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "反照率 + 走廊深度 + 切线法线 + 湿石高光/AO 实时重打光",
+        "summary": "无预烘焙灯光的暮色原图提供纯净 Albedo；WebGL2 依据深度与多尺度法线解算 3D 提灯位置、地平线自阴影及水洼 Blinn-Phong 高光。",
+        "items": [
+          {
+            "label": "01 · 暮色原图 (Albedo Base)",
+            "src": "assets/alley_albedo.jpg",
+            "tag": "RGB ALBEDO"
+          },
+          {
+            "label": "02 · 提灯重打光成片 (Relit Result)",
+            "src": "cover.jpg",
+            "tag": "RELIT 2400K"
+          },
+          {
+            "label": "03 · 走廊透视深度图 (Depth Z)",
+            "src": "assets/alley_depth.png",
+            "tag": "MONO DEPTH"
+          },
+          {
+            "label": "04 · 切线空间法线图 (Normal XYZ)",
+            "src": "assets/alley_normal.png",
+            "tag": "TANGENT NORMAL"
+          },
+          {
+            "label": "05 · 湿石高光 / AO / 窗光 (Spec·AO·Glow)",
+            "src": "assets/alley_specular_ao.png",
+            "tag": "R·G·B PACKED"
+          }
+        ]
+      },
+      "en": {
+        "title": "Lantern Walk · Slate Alley",
+        "subtitle": "Single-Image Depth + Normal 3D Relighting",
+        "summary": "Starting from an evenly lit twilight Jiangnan alley albedo, corridor depth, tangent normals, and a packed specular/AO/window-glow map drive 60fps WebGL2 lantern lighting, self-shadowing, and wet-stone glints.",
+        "familyLabel": "01 Space & Light",
+        "capabilities": [
+          "Depth Parallax Reprojection",
+          "Normal Point-Light Diffuse",
+          "Wet Specular & Fireflies"
+        ],
+        "gesture": "Move Lantern · Scroll Z-Depth",
+        "stats": "4 Channel Maps · WebGL2 · 0 Video",
+        "stage": {
+          "ambienceLabel": "Night Lantern Alley",
+          "note": "Single-image depth parallax and normal-mapped point lighting reveal maximum dynamic range in a pure darkroom."
+        },
+        "peel": {
+          "headline": "Albedo + Corridor Depth + Tangent Normal + Spec/AO Relighting",
+          "summary": "An unlit twilight plate supplies pure albedo; WebGL2 computes 3D lantern position, horizon self-shadowing, and Blinn-Phong wet-cobblestone highlights.",
+          "items": [
+            "01 · Twilight Albedo Base",
+            "02 · Relit Lantern Result",
+            "03 · Corridor Perspective Depth (Z)",
+            "04 · Tangent-Space Normal Map",
+            "05 · Wet Specular / AO / Window Glow"
+          ]
+        }
+      },
+      "basePath": "demos/08-lantern-night-relight"
+    },
+    {
+      "id": "09-vinyl-curio-physics-desk",
+      "order": 9,
+      "title": "午夜黑胶奇物桌",
+      "subtitle": "万物可抓 2D 刚体物理与唱机发声玩具盒",
+      "summary": "在暗调胡桃木桌面自由抓抛黑胶唱片与黄铜奇物，将唱片吸合到转盘主轴并落下唱臂，即可触发 33⅓/45 RPM 切换、黑胶爆豆底噪与真实搓盘划碟发声。",
+      "family": "tactile",
+      "familyLabel": "03 触感与表面",
+      "capabilities": [
+        "2D 刚体碰撞物理",
+        "WebAudio 唱针合成器",
+        "搓盘划碟与转速切换"
+      ],
+      "gesture": "抓抛桌面奇物 · 放上黑胶搓盘",
+      "gestureIcon": "pointer",
+      "stats": "8 张透明拆件 · 2D 刚体 · WebAudio",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "walnut-vinyl-bar",
+        "backdrop": "#0D0B0A",
+        "chrome": "dark",
+        "accent": "#F4A261",
+        "ambienceLabel": "胡桃木黑胶吧 · Walnut Listening Desk",
+        "note": "暗调胡桃木桌面衬托黄铜唱臂光泽与黑胶沟槽旋转高光"
+      },
+      "peel": {
+        "mode": "layers",
+        "headline": "胡桃木唱盘底座 + 黄铜唱臂 + 黑胶与奇物多层拆件",
+        "summary": "所有桌面物品均由高精度透明 RGBA 拆件与 2D 刚体碰撞体驱动，支持自由抛掷、碰撞声效、主轴吸合与实时唱针相位搓盘。",
+        "items": [
+          {
+            "label": "01 · 暗胡桃木桌面 (Walnut Desk)",
+            "src": "assets/walnut_desk_bg.jpg",
+            "tag": "WOOD BASE"
+          },
+          {
+            "label": "02 · 唱机底座与黄铜转盘 (Turntable Deck)",
+            "src": "assets/turntable_base.png",
+            "tag": "DECK RGBA"
+          },
+          {
+            "label": "03 · 黄铜 S 型唱臂 (Brass Tonearm)",
+            "src": "assets/brass_tonearm.png",
+            "tag": "PIVOT ARM"
+          },
+          {
+            "label": "04 · 香蕉爵士黑胶 (Banana Jazz LP)",
+            "src": "assets/vinyl_banana_jazz.png",
+            "tag": "33/45 RPM"
+          },
+          {
+            "label": "05 · 赛博合成器黑胶 (Cyber Synth LP)",
+            "src": "assets/vinyl_cyber_synth.png",
+            "tag": "SYNTH LP"
+          },
+          {
+            "label": "06 · 黄铜罗盘奇物 (Brass Compass Curio)",
+            "src": "assets/curio_compass.png",
+            "tag": "RIGID CURIO"
+          }
+        ]
+      },
+      "en": {
+        "title": "Midnight Vinyl & Curio Desk",
+        "subtitle": "2D Rigid-Body Physics & Turntable Sound Toybox",
+        "summary": "Grab and toss vinyl records and brass curios across a walnut listening desk. Drop any LP onto the spindle and lower the tonearm for 33⅓/45 RPM switching, vinyl crackle, and real-time phase scratching.",
+        "familyLabel": "03 Tactile & Surface",
+        "capabilities": [
+          "2D Rigid-Body Collisions",
+          "WebAudio Stylus Synth",
+          "Live Scratch & RPM Switch"
+        ],
+        "gesture": "Toss Curios · Spin & Scratch LP",
+        "stats": "8 RGBA Cutouts · 2D Physics · WebAudio",
+        "stage": {
+          "ambienceLabel": "Walnut Listening Desk",
+          "note": "Deep walnut wood grain sets off the brushed brass tonearm sheen and rotating vinyl groove highlights."
+        },
+        "peel": {
+          "headline": "Walnut Deck + Brass Tonearm + Vinyl & Curio RGBA Cutouts",
+          "summary": "Every object on the desk is driven by crisp RGBA cutouts and 2D rigid-body colliders with impact foley, spindle snapping, and live stylus phase scratching.",
+          "items": [
+            "01 · Dark Walnut Desk Backdrop",
+            "02 · Turntable Plinth & Brass Platter",
+            "03 · Brass S-Shaped Tonearm",
+            "04 · Banana Jazz Vinyl LP",
+            "05 · Cyber Synth Vinyl LP",
+            "06 · Brass Marine Compass Curio"
+          ]
+        }
+      },
+      "basePath": "demos/09-vinyl-curio-physics-desk"
+    },
+    {
+      "id": "10-watertown-isometric-builder",
+      "order": 10,
+      "title": "水院叠叠乐",
+      "subtitle": "30° 锁机位等轴测江南微缩沙盘造景器",
+      "summary": "6 枚 30° 等轴测江南微缩黏土切片锁死同一菱形底盘，在 6×6 沙盘上以画师 Y 深度排序实时拼装，支持悬停预览、Q 弹落位声效与晴昼/暮金/烟雨三时天光。",
+      "family": "semantic",
+      "familyLabel": "04 语义与建造",
+      "capabilities": [
+        "30° 锁机位等轴拼贴",
+        "画师 Y 深度排序",
+        "晴昼/暮金/烟雨天光"
+      ],
+      "gesture": "点选落子造水院",
+      "gestureIcon": "pointer",
+      "stats": "6 枚等轴切片 · Canvas 2D · WebAudio",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "celadon-diorama-studio",
+        "backdrop": "#ECEAE2",
+        "chrome": "light",
+        "accent": "#2A9D8F",
+        "ambienceLabel": "天青微缩沙盘台 · Celadon Diorama Studio",
+        "note": "柔和漫射天光底色让 30° 等轴测微缩地块像实体黏土模型一样悬浮于沙盘"
+      },
+      "peel": {
+        "mode": "layers",
+        "headline": "6 枚统一菱形足迹的 30° 等轴测黏土切片",
+        "summary": "所有江南建筑与水系切片均经去影抠图与统一 2:1 菱形基座配准，可在 6×6 微缩沙盘上无缝咬合拼接，并以晴昼、暮金、烟雨三时天光实时着色。",
+        "items": [
+          {
+            "label": "01 · 临水青石渠 (Canal)",
+            "src": "assets/tile_canal.png",
+            "tag": "ISO WATER"
+          },
+          {
+            "label": "02 · 江南石拱桥 (Arch Bridge)",
+            "src": "assets/tile_arch_bridge.png",
+            "tag": "ISO BRIDGE"
+          },
+          {
+            "label": "03 · 乌篷船码头 (Boat Dock)",
+            "src": "assets/tile_boat_dock.png",
+            "tag": "ISO DOCK"
+          },
+          {
+            "label": "04 · 飞檐临水茶亭 (Tea Pavilion)",
+            "src": "assets/tile_tea_pavilion.png",
+            "tag": "ISO PAVILION"
+          },
+          {
+            "label": "05 · 月洞竹石庭 (Bamboo Yard)",
+            "src": "assets/tile_bamboo_yard.png",
+            "tag": "ISO GARDEN"
+          },
+          {
+            "label": "06 · 三重天青古塔 (Celadon Pagoda)",
+            "src": "assets/tile_pagoda.png",
+            "tag": "ISO PAGODA"
+          }
+        ]
+      },
+      "en": {
+        "title": "Watertown Isometric Sandbox",
+        "subtitle": "30° Camera-Locked Jiangnan Diorama Builder",
+        "summary": "Six 30° isometric clay tiles locked to one diamond footprint snap onto a 6×6 courtyard grid with painter's Y-sorting, hover ghosts, ceramic placement chimes, and Day/Dusk/Rain moods.",
+        "familyLabel": "04 Semantic & Build",
+        "capabilities": [
+          "30° Locked Iso Tiling",
+          "Painter's Y-Depth Sort",
+          "Day / Dusk / Rain Lighting"
+        ],
+        "gesture": "Click to Build Courtyard",
+        "stats": "6 Iso Tiles · Canvas 2D · WebAudio",
+        "stage": {
+          "ambienceLabel": "Celadon Diorama Studio",
+          "note": "Soft diffused studio daylight makes the 30° isometric tiles float like physical painted clay miniatures."
+        },
+        "peel": {
+          "headline": "6 Footprint-Locked 30° Isometric Clay Tiles",
+          "summary": "All architecture and canal tiles share a de-shadowed 2:1 diamond base so they interlock seamlessly on the 6×6 grid under Day, Dusk, and Rain atmospheres.",
+          "items": [
+            "01 · Bluestone Canal",
+            "02 · Stone Arch Bridge",
+            "03 · Black-Canopy Boat Dock",
+            "04 · Waterside Tea Pavilion",
+            "05 · Bamboo Moon-Gate Yard",
+            "06 · Triple-Tier Celadon Pagoda"
+          ]
+        }
+      },
+      "basePath": "demos/10-watertown-isometric-builder"
+    },
+    {
+      "id": "11-misty-tea-parallax-scroll",
+      "order": 11,
+      "title": "雾岭茶舍",
+      "subtitle": "5 幕 2.5D 景深视差叙事画卷",
+      "summary": "六重青绿山水透明景深切片在温润宣纸底色上层叠呼吸，随滚轮推拉与指针轻晃穿梭于晨曦、飞瀑、茶垄、山寮与苍松之间。",
+      "family": "layers",
+      "familyLabel": "02 拆层与叙事",
+      "capabilities": [
+        "6 层 2.5D 景深",
+        "动态景深散焦",
+        "5 幕诗意运镜"
+      ],
+      "gesture": "滚轮推进 · 指针微视差",
+      "gestureIcon": "pointer",
+      "stats": "6 层 RGBA · Canvas 2D · 0 视频",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "xuan-mist-scroll",
+        "backdrop": "#EFECE4",
+        "chrome": "light",
+        "accent": "#4A7C59",
+        "ambienceLabel": "雾霭青绿长卷 · Misty Tea Scroll",
+        "note": "青绿水墨茶山与流动云雾在宣纸浅底上自然呼吸延展"
+      },
+      "peel": {
+        "mode": "layers",
+        "headline": "六重青绿景深层 × 宣纸雾气呼吸",
+        "summary": "由远及近拆解为晨曦天光、远黛叠嶂、崖壁飞瀑、梯田茶垄、半山茶寮与前景苍松六层 RGBA 切片，结合程序化流云、飘落茶芽与景深移轴完成 5 幕东方长卷巡游。",
+        "items": [
+          {
+            "label": "01 · 晨曦天光 (Sky & Sun)",
+            "src": "assets/layer_01_sky_sun.png",
+            "tag": "Z0 · SKY"
+          },
+          {
+            "label": "02 · 远黛叠嶂 (Far Peaks)",
+            "src": "assets/layer_02_far_peaks.png",
+            "tag": "Z1 · FAR"
+          },
+          {
+            "label": "03 · 崖壁飞瀑 (Waterfall Ridge)",
+            "src": "assets/layer_03_waterfall_ridge.png",
+            "tag": "Z2 · MID"
+          },
+          {
+            "label": "04 · 梯田茶垄 (Tea Terraces)",
+            "src": "assets/layer_04_tea_terraces.png",
+            "tag": "Z3 · FIELD"
+          },
+          {
+            "label": "05 · 半山茶寮 (Tea Pavilion)",
+            "src": "assets/layer_05_tea_pavilion.png",
+            "tag": "Z4 · FOCAL"
+          },
+          {
+            "label": "06 · 苍松迎客 (Fore Pine)",
+            "src": "assets/layer_06_fore_pine.png",
+            "tag": "Z5 · FORE"
+          }
+        ]
+      },
+      "en": {
+        "title": "Misty Tea Pavilion",
+        "subtitle": "5-Act 2.5D Depth Parallax Narrative Scroll",
+        "summary": "Six green-landscape RGBA depth slices breathe atop warm xuan paper as scroll progression and pointer tilt glide through dawn sun, cliff waterfall, tea terraces, mountain pavilion, and foreground pines.",
+        "familyLabel": "02 Layers & Story",
+        "capabilities": [
+          "6-Layer 2.5D Depth",
+          "Dynamic Tilt-Shift DOF",
+          "5-Act Poetic Camera"
+        ],
+        "gesture": "Scroll Acts · Tilt Parallax",
+        "stats": "6 RGBA Layers · Canvas 2D · 0 Video",
+        "stage": {
+          "ambienceLabel": "Misty Tea Scroll",
+          "note": "Blue-green landscape washes and drifting mountain mist breathe naturally over warm xuan-paper ground."
+        },
+        "peel": {
+          "headline": "6 Green-Ink Depth Layers × Xuan-Paper Mist",
+          "summary": "Separated from far to near into dawn sky, distant peaks, waterfall ridge, tea terraces, mid-mountain pavilion, and foreground pine, choreographed with drifting mist and tea leaves.",
+          "items": [
+            "01 · Dawn Sky & Sun (Z0)",
+            "02 · Distant Indigo Peaks (Z1)",
+            "03 · Cliff Waterfall Ridge (Z2)",
+            "04 · Terraced Tea Fields (Z3)",
+            "05 · Mid-Mountain Tea Pavilion (Z4)",
+            "06 · Foreground Pine (Z5)"
+          ]
+        }
+      },
+      "basePath": "demos/11-misty-tea-parallax-scroll"
+    },
+    {
+      "id": "12-shadow-puppet-stage",
+      "order": 12,
+      "title": "华州灯影 · 牵线戏台",
+      "subtitle": "镂空透光皮影与骨骼铰链操控舞台",
+      "summary": "以华州镂空染色牛皮拆件还原五段式皮影关节结构，三根竹签签杆驱动双骨 IK 手臂与摆锤身段物理，配合贴幕/离幕光学景深虚影、油灯呼吸明暗与 WebAudio 传统锣鼓身段编舞。",
+      "family": "tactile",
+      "familyLabel": "03 触感与表面",
+      "capabilities": [
+        "2-Bone IK 竹签牵线",
+        "贴幕/离幕光学景深",
+        "WebAudio 锣鼓点编舞"
+      ],
+      "gesture": "拖拽三根竹签签杆",
+      "gestureIcon": "pointer",
+      "stats": "6 张位图 · Canvas 2D + WebAudio · 0 视频",
+      "cover": "cover.jpg",
+      "coverFg": "cover-fg.png",
+      "entry": "index.html",
+      "stage": {
+        "mood": "backlit-shadow-screen",
+        "backdrop": "#0C0806",
+        "chrome": "dark",
+        "accent": "#E76F51",
+        "ambienceLabel": "暖灯桑皮影幕 · Backlit Shadow Screen",
+        "note": "四周暗场凸显中央油灯桑皮幕布与镂空牛皮皮影的透光染色质感"
+      },
+      "peel": {
+        "mode": "layers",
+        "headline": "桑皮影幕 + 镂空牛皮五段式关节拆件",
+        "summary": "底层为雕花红木与暖灯桑皮纸亮窗，上方依次叠合下裳战裙、龙纹甲胄、持剑水袖臂、雉鸡翎头茬与前臂骨眼拆件，镂空纹样可直接透出后方油灯暖光。",
+        "items": [
+          {
+            "label": "01 · 暖灯桑皮影幕 (Stage Screen)",
+            "src": "assets/stage_screen.jpg",
+            "tag": "MULBERRY SCREEN"
+          },
+          {
+            "label": "02 · 战裙皂靴下裳 (Legs & Skirt)",
+            "src": "assets/puppet_legs_skirt.png",
+            "tag": "RGBA FILIGREE"
+          },
+          {
+            "label": "03 · 龙纹甲胄上身 (Armored Torso)",
+            "src": "assets/puppet_torso.png",
+            "tag": "RGBA FILIGREE"
+          },
+          {
+            "label": "04 · 持剑水袖后臂 (Sword & Sleeve)",
+            "src": "assets/puppet_weapon_sleeve.png",
+            "tag": "RGBA JOINT"
+          },
+          {
+            "label": "05 · 雉鸡翎武将头茬 (Feathered Head)",
+            "src": "assets/puppet_head.png",
+            "tag": "RGBA CUTOUT"
+          },
+          {
+            "label": "06 · 骨眼开掌前臂 (Front Arm)",
+            "src": "assets/puppet_arm_front.png",
+            "tag": "RGBA JOINT"
+          }
+        ]
+      },
+      "en": {
+        "title": "Huazhou Shadow Puppet Stage",
+        "subtitle": "Backlit Filigree Leather & Articulated Rod Rig",
+        "summary": "Articulated translucent Huazhou leather segments driven by three bamboo control rods, 2-bone IK arms, pendulum robe physics, screen-distance DOF blur, oil-lamp flicker, and WebAudio percussion routines.",
+        "familyLabel": "03 Tactile & Surface",
+        "capabilities": [
+          "2-Bone IK Bamboo Rods",
+          "Screen-Distance Optical DOF",
+          "WebAudio Percussion Dance"
+        ],
+        "gesture": "Drag 3 Bamboo Control Rods",
+        "stats": "6 Assets · Canvas 2D + WebAudio · 0 Video",
+        "stage": {
+          "ambienceLabel": "Backlit Shadow Screen",
+          "note": "A pitch-dark theater focuses attention on the warm oil-lit mulberry paper screen and translucent dyed leather filigree."
+        },
+        "peel": {
+          "headline": "Mulberry Screen + 5-Part Articulated Filigree Leather Rig",
+          "summary": "A carved rosewood & lit mulberry-paper backdrop sits behind articulated legs, dragon-armored torso, sword sleeve, pheasant-plume head, and bone-joint forearm cutouts.",
+          "items": [
+            "01 · Warm Oil-Lit Mulberry Screen",
+            "02 · Armored Skirt & Boots",
+            "03 · Dragon-Patterned Torso",
+            "04 · Sword & Water-Sleeve Rear Arm",
+            "05 · Pheasant-Plume Warrior Head",
+            "06 · Articulated Front Forearm"
+          ]
+        }
+      },
+      "basePath": "demos/12-shadow-puppet-stage"
+    },
+    {
+      "id": "13-alchemist-room-anomaly",
+      "order": 13,
+      "title": "炼金密室 · 时空勘验",
+      "subtitle": "零漂移硬蒙版双态篡改与放大镜取证",
+      "summary": "单幅炼金密室手绘底图经 7 组互不相交的手术级硬蒙版局部改写为异变态 B，蒙版外像素 100% 零漂移；配合可调半径与倍率的黄铜时空裂隙镜、拉帘/闪切对照及真值热图完成 7 处异变取证。",
+      "family": "semantic",
+      "familyLabel": "04 语义与建造",
+      "capabilities": [
+        "Zero-Drift 零漂移硬蒙版",
+        "Chrono-Lens 时空裂隙镜",
+        "7 处异常像素取证"
+      ],
+      "gesture": "移动裂隙镜 · 滚轮缩放 · 点击钉选异变",
+      "gestureIcon": "pointer",
+      "stats": "4 张核心通道 · 7 处零漂移硬蒙版 · Canvas 2D",
+      "cover": "cover.jpg",
+      "entry": "index.html",
+      "stage": {
+        "mood": "forensic-dark-study",
+        "backdrop": "#0A0C10",
+        "chrome": "dark",
+        "accent": "#C77DFF",
+        "ambienceLabel": "诡秘勘验暗室 · Anomaly Study",
+        "note": "暗调密室让时空勘验透镜与局部硬蒙版异变线索更具悬疑张力"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "零漂移双态对照 + 7 组硬蒙版真值 + 差值取证热图",
+        "summary": "基准态 A 与异变态 B 严格共用同一 1440×900 像素基底，仅在 7 处硬蒙版像素域内实施局部重绘与光效篡改；通过 7 色硬蒙版 ID 图与非线性放大差值热图直观验证蒙版外零漂移。",
+        "items": [
+          {
+            "label": "01 · 基准态 A (State A Baseline)",
+            "src": "assets/state_a_baseline.jpg",
+            "tag": "BASELINE RGB"
+          },
+          {
+            "label": "02 · 异变态 B (State B Anomaly)",
+            "src": "assets/state_b_anomaly.jpg",
+            "tag": "SURGICAL B"
+          },
+          {
+            "label": "03 · 硬蒙版真值 (Hard Mask IDs)",
+            "src": "assets/hard_mask_ids.png",
+            "tag": "7-ID MASK"
+          },
+          {
+            "label": "04 · 差值取证热图 (Forensic Diff)",
+            "src": "assets/forensic_diff.png",
+            "tag": "AMPLIFIED DIFF"
+          }
+        ]
+      },
+      "en": {
+        "title": "Alchemist's Room · Chrono-Forensics",
+        "subtitle": "Zero-Drift Hard-Mask Tampering & Magnifier Inspection",
+        "summary": "Seven disjoint surgical hard masks alter State A into Anomaly State B with 100% zero pixel drift outside the masks. Inspect all 7 temporal anomalies via a brass Chrono-Lens, curtain/flicker compare, and diff heatmap.",
+        "familyLabel": "04 Semantic & Build",
+        "capabilities": [
+          "Zero-Drift Hard Masks",
+          "Brass Chrono-Lens",
+          "7-Point Pixel Forensics"
+        ],
+        "gesture": "Move Lens · Scroll Zoom · Pin Clues",
+        "stats": "4 Core Channels · 7 Zero-Drift Masks · Canvas 2D",
+        "stage": {
+          "ambienceLabel": "Anomaly Study",
+          "note": "A dimly lit study heightens the suspense of the brass Chrono-Lens and surgical hard-mask evidence."
+        },
+        "peel": {
+          "headline": "Zero-Drift Dual States + 7 Hard-Mask IDs + Diff Heatmap",
+          "summary": "Baseline A and Anomaly B share an identical 1440×900 pixel matrix outside the 7 surgical masks, proven directly by the 7-ID mask map and amplified diff heatmap.",
+          "items": [
+            "01 · State A Baseline",
+            "02 · State B Surgical Anomaly",
+            "03 · 7-ID Hard Mask Ground Truth",
+            "04 · Amplified Forensic Diff Heatmap"
+          ]
+        }
+      },
+      "basePath": "demos/13-alchemist-room-anomaly"
+    },
+    {
+      "id": "14-four-seasons-window-slider",
+      "order": 14,
+      "title": "山窗四时令",
+      "subtitle": "锁机位昼夜四季无级时相滑块与物候粒子",
+      "summary": "同一木格窗锁机位下，以 WebGL2 多通道遮罩实时驱动春樱、夏雨、秋枫、冬雪的无级时相过渡，呈现屋檐顶面优先积雪、暮色暖灯渐亮、湖面涟漪折射及四季物候粒子流变。",
+      "family": "spatial",
+      "familyLabel": "01 空间与光影",
+      "capabilities": [
+        "0px 锁机位四时相融合",
+        "R/G/B 积雪·暖灯·水映遮罩",
+        "WebGL2 涟漪与物候粒子流"
+      ],
+      "gesture": "拖拽滑窗 / 四季对比",
+      "gestureIcon": "pointer",
+      "stats": "5 张位图 · WebGL2 · 0 视频",
+      "cover": "cover.jpg",
+      "entry": "index.html",
+      "stage": {
+        "mood": "chrono-window-observatory",
+        "backdrop": "#0B0E13",
+        "chrome": "dark",
+        "accent": "#72EFDD",
+        "ambienceLabel": "山居四时观景窗 · Chrono Window",
+        "note": "深色木格窗框收束视线，凸显窗外同一机位春樱夏雨秋枫冬雪的无缝时相流转"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "同机位四时底片 + 积雪/暖灯/水映三通道控制图",
+        "summary": "四张 1440×900 像素级锁定底片分别记录春晓、夏霖、秋暝、冬夜；surface_snow_glow_mask.png 以 R 通道控制屋檐与枝头顶面优先积雪，G 通道驱动亭台障子窗暖灯渐亮，B 通道驱动湖面水波涟漪与雨夜反光。",
+        "items": [
+          {
+            "label": "01 · 春晓樱初绽 (Spring Dawn)",
+            "src": "assets/01_spring_dawn.jpg",
+            "tag": "SPRING 0%"
+          },
+          {
+            "label": "02 · 夏霖翠满枝 (Summer Rain)",
+            "src": "assets/02_summer_rain.jpg",
+            "tag": "SUMMER 33%"
+          },
+          {
+            "label": "03 · 秋暝枫燃湖 (Autumn Dusk)",
+            "src": "assets/03_autumn_dusk.jpg",
+            "tag": "AUTUMN 67%"
+          },
+          {
+            "label": "04 · 冬夜雪映灯 (Winter Night)",
+            "src": "assets/04_winter_night.jpg",
+            "tag": "WINTER 100%"
+          },
+          {
+            "label": "05 · 物理三通道遮罩 (Snow/Glow/Lake RGB)",
+            "src": "assets/surface_snow_glow_mask.png",
+            "tag": "R·G·B MASK"
+          }
+        ]
+      },
+      "en": {
+        "title": "Four Seasons Window",
+        "subtitle": "Camera-Locked Seasonal Continuum & Particle Flow",
+        "summary": "Through one pixel-locked wooden lattice window, a multi-channel WebGL2 mask smoothly transitions spring sakura, summer rain, autumn maple, and winter snow with upward snow accumulation, lantern glow, and lake ripples.",
+        "familyLabel": "01 Space & Light",
+        "capabilities": [
+          "0px Locked Seasonal Blend",
+          "R/G/B Snow·Glow·Lake Mask",
+          "WebGL2 Ripples & Particles"
+        ],
+        "gesture": "Scrub Season / Quad Split",
+        "stats": "5 Plates · WebGL2 · 0 Video",
+        "stage": {
+          "ambienceLabel": "Chrono Window",
+          "note": "A deep nocturnal wooden frame focuses the eye on seamless seasonal transitions through the locked vista."
+        },
+        "peel": {
+          "headline": "Locked 4-Season Plates + Snow / Glow / Lake RGB Mask",
+          "summary": "Four pixel-locked 1440×900 plates capture Spring, Summer, Autumn, and Winter, while surface_snow_glow_mask.png encodes upward roof snow (R), shoji lantern glow (G), and lake ripples (B).",
+          "items": [
+            "01 · Spring Dawn Sakura (0%)",
+            "02 · Summer Rain Canopy (33%)",
+            "03 · Autumn Dusk Maple Lake (67%)",
+            "04 · Winter Night Snow & Lanterns (100%)",
+            "05 · Physical R·G·B Surface Mask"
+          ]
+        }
+      },
+      "basePath": "demos/14-four-seasons-window-slider"
+    },
+    {
+      "id": "15-camera-projection-papercraft",
+      "order": 15,
+      "title": "潮玩纸模刀版台",
+      "subtitle": "2D 平面 UV 刀版贴图 ↔ 实时 3D 折叠与相机投射",
+      "summary": "左侧 2D 平面 UV 刀版图纸实时联动右侧原生 WebGL2 铰链折纸模型：支持 0%→100% 平滑折叠、双屏悬停面高亮、点击双向印制潮玩贴花，以及相机正交投射机位锁定。",
+      "family": "vector",
+      "familyLabel": "05 矢量与尺度",
+      "capabilities": [
+        "2D↔3D 双向 UV 贴花",
+        "WebGL2 铰链折纸树",
+        "相机正交投射机位锁"
+      ],
+      "gesture": "滑块折叠 · 点击贴花 · 拖拽环绕",
+      "gestureIcon": "pointer",
+      "stats": "4 张位图 · WebGL2 · 0 视频",
+      "cover": "cover.jpg",
+      "entry": "index.html",
+      "stage": {
+        "mood": "papercraft-model-bench",
+        "backdrop": "#EDEAE2",
+        "chrome": "light",
+        "accent": "#FF6B35",
+        "ambienceLabel": "纸模刀版工作台 · UV Papercraft Bench",
+        "note": "明亮工业模型台便于左右对照 2D 平面 UV 刀版图纸与实时 3D 折叠环绕实体"
+      },
+      "peel": {
+        "mode": "channels",
+        "headline": "正交立面 UV 刀版网 + 折痕 AO + 相机投射指引",
+        "summary": "单张正交立面原画拆分为零重叠 1024×1024 纸模刀版网，结合折痕环境光遮蔽通道与多机位投射指引，在纯原生 WebGL2 中实现从 0% 平铺图纸到 100% 立体拉面街亭的实时铰链折叠与双向贴花同步。",
+        "items": [
+          {
+            "label": "01 · 2D UV 刀版净图 (UV Die-Cut Sheet)",
+            "src": "assets/uv_diecut_sheet.png",
+            "tag": "UV ALBEDO"
+          },
+          {
+            "label": "02 · 折痕与环境光遮蔽 (Crease & AO Mask)",
+            "src": "assets/uv_crease_ao_mask.png",
+            "tag": "CREASE AO"
+          },
+          {
+            "label": "03 · 相机正交投射指引 (Camera Projection Guide)",
+            "src": "assets/camera_projection_guide.png",
+            "tag": "PROJECTION"
+          },
+          {
+            "label": "04 · 正交立面原画母版 (Orthographic Facade Plate)",
+            "src": "assets/facade_elevations_raw.jpg",
+            "tag": "SOURCE PLATE"
+          }
+        ]
+      },
+      "en": {
+        "title": "Papercraft Die-Cut Bench",
+        "subtitle": "2D UV Die-Cut Net ↔ Live 3D Fold & Camera Projection",
+        "summary": "A 2D flat UV die-cut net on the left syncs live with an articulated WebGL2 origami model on the right: smooth 0%→100% folding, synchronized hover highlights, bidirectional sticker stamping, and orthographic camera projection locks.",
+        "familyLabel": "05 Vector & Scale",
+        "capabilities": [
+          "2D↔3D Bidirectional UV Stamps",
+          "WebGL2 Articulated Fold Tree",
+          "Orthographic Projection Lock"
+        ],
+        "gesture": "Fold Slider · Stamp Stickers · Orbit",
+        "stats": "4 Plates · WebGL2 · 0 Video",
+        "stage": {
+          "ambienceLabel": "UV Papercraft Bench",
+          "note": "A bright industrial modeler bench makes comparing the flat 2D UV die-cut sheet and folded 3D ramen kiosk effortless."
+        },
+        "peel": {
+          "headline": "Orthographic UV Die-Cut Net + Crease AO + Projection Guide",
+          "summary": "Orthographic facade artwork is unpacked into a zero-overlap 1024×1024 UV sheet with crease AO and projection guides for live 0%→100% WebGL2 hinged folding and bidirectional stamping.",
+          "items": [
+            "01 · 2D UV Die-Cut Net",
+            "02 · Crease & Ambient Occlusion Mask",
+            "03 · Orthographic Camera Projection Guide",
+            "04 · Raw Orthographic Facade Plate"
+          ]
+        }
+      },
+      "basePath": "demos/15-camera-projection-papercraft"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "04-retro-garage-reskin",
+  "order": 4,
+  "title": "复古未来改装间",
+  "subtitle": "密集语义分割 × 万物实时无损换肤",
+  "summary": "像素严格对齐的密集实例分割 ID 图与明暗分离通道，滑过车身、轮毂、天幕或灯牌立即勾勒异形发光轮廓，点击即可保留原始金属高光与环境反射实时换肤。",
+  "family": "semantic",
+  "familyLabel": "04 语义与建造",
+  "capabilities": [
+    "密集实例分割 ID 图",
+    "O(1) 像素级异形拾取",
+    "明暗分离无损换肤"
+  ],
+  "gesture": "🎯 异形拾取 + 点击换肤",
+  "stats": "3 张对齐通道图 · WebGL2 · 0 视频",
+  "cover": "cover.jpg",
+  "entry": "index.html",
+  "stage": {
+    "mood": "industrial-studio",
+    "backdrop": "#EAE6DF",
+    "chrome": "light",
+    "accent": "#EA580C",
+    "ambienceLabel": "明亮设计工坊 · Daylight Atelier",
+    "note": "汽车造型评审室故意采用高显色浅暖灰明亮环境（非暗黑），才能最准确地判断金属车漆的冷暖色偏、碳纤维纹理与高光反射。"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "原车白棚图 + 密集实例分割 ID 图 + 明度反射通道",
+    "summary": "无需手写多边形热区：前端在离屏 Canvas 上对分割图执行单像素 O(1) 取色即可识别任意异形部件，同时在 WebGL2 中把新材质乘算到原车光影通道上。",
+    "items": [
+      {
+        "label": "01 · 原车白棚造型底图",
+        "src": "assets/garage_base.jpg",
+        "tag": "STUDIO BASE"
+      },
+      {
+        "label": "02 · 密集实例分割 ID 图",
+        "src": "assets/garage_seg_id.png",
+        "tag": "INSTANCE SEG ID"
+      },
+      {
+        "label": "03 · 明度与反射分离通道",
+        "src": "assets/garage_shading.png",
+        "tag": "SHADING + SPECULAR"
+      }
+    ]
+  },
+  "en": {
+    "title": "Retro-Future Garage",
+    "subtitle": "Dense Instance Segmentation × Lossless Live Reskin",
+    "summary": "Pixel-locked dense instance ID map and shading/specular separation channel. Hover highlights sculpted bodywork, wheels, canopy, neon, or floor; click swaps materials while preserving original reflections.",
+    "familyLabel": "04 Semantic & Build",
+    "capabilities": [
+      "Dense Instance Seg ID",
+      "O(1) Pixel Shape Picking",
+      "Lossless Shading Reskin"
+    ],
+    "gesture": "🎯 Hover Pick + Click Reskin",
+    "stats": "3 Aligned Channels · WebGL2 · 0 Video",
+    "stage": {
+      "ambienceLabel": "Daylight Atelier",
+      "note": "Automotive styling studios deliberately use bright neutral warm gray rather than darkroom black to judge metallic paint temperature, carbon weave, and specular roll-off."
+    },
+    "peel": {
+      "headline": "Studio Base + Dense Instance ID + Shading/Specular Channel",
+      "summary": "No hand-drawn polygons: an offscreen canvas reads single-pixel instance IDs in O(1) while WebGL2 multiplies new materials onto the separated shading & specular pass.",
+      "items": [
+        "01 · Studio White-Sweep Car Base",
+        "02 · Dense Instance Segmentation ID",
+        "03 · Shading & Specular Separation"
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "14-four-seasons-window-slider",
+  "order": 14,
+  "title": "山窗四时令",
+  "subtitle": "锁机位昼夜四季无级时相滑块与物候粒子",
+  "summary": "同一木格窗锁机位下，以 WebGL2 多通道遮罩实时驱动春樱、夏雨、秋枫、冬雪的无级时相过渡，呈现屋檐顶面优先积雪、暮色暖灯渐亮、湖面涟漪折射及四季物候粒子流变。",
+  "family": "spatial",
+  "familyLabel": "01 空间与光影",
+  "capabilities": [
+    "0px 锁机位四时相融合",
+    "R/G/B 积雪·暖灯·水映遮罩",
+    "WebGL2 涟漪与物候粒子流"
+  ],
+  "gesture": "拖拽滑窗 / 四季对比",
+  "gestureIcon": "pointer",
+  "stats": "5 张位图 · WebGL2 · 0 视频",
+  "cover": "cover.jpg",
+  "entry": "index.html",
+  "stage": {
+    "mood": "chrono-window-observatory",
+    "backdrop": "#0B0E13",
+    "chrome": "dark",
+    "accent": "#72EFDD",
+    "ambienceLabel": "山居四时观景窗 · Chrono Window",
+    "note": "深色木格窗框收束视线，凸显窗外同一机位春樱夏雨秋枫冬雪的无缝时相流转"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "同机位四时底片 + 积雪/暖灯/水映三通道控制图",
+    "summary": "四张 1440×900 像素级锁定底片分别记录春晓、夏霖、秋暝、冬夜；surface_snow_glow_mask.png 以 R 通道控制屋檐与枝头顶面优先积雪，G 通道驱动亭台障子窗暖灯渐亮，B 通道驱动湖面水波涟漪与雨夜反光。",
+    "items": [
+      {
+        "label": "01 · 春晓樱初绽 (Spring Dawn)",
+        "src": "assets/01_spring_dawn.jpg",
+        "tag": "SPRING 0%"
+      },
+      {
+        "label": "02 · 夏霖翠满枝 (Summer Rain)",
+        "src": "assets/02_summer_rain.jpg",
+        "tag": "SUMMER 33%"
+      },
+      {
+        "label": "03 · 秋暝枫燃湖 (Autumn Dusk)",
+        "src": "assets/03_autumn_dusk.jpg",
+        "tag": "AUTUMN 67%"
+      },
+      {
+        "label": "04 · 冬夜雪映灯 (Winter Night)",
+        "src": "assets/04_winter_night.jpg",
+        "tag": "WINTER 100%"
+      },
+      {
+        "label": "05 · 物理三通道遮罩 (Snow/Glow/Lake RGB)",
+        "src": "assets/surface_snow_glow_mask.png",
+        "tag": "R·G·B MASK"
+      }
+    ]
+  },
+  "en": {
+    "title": "Four Seasons Window",
+    "subtitle": "Camera-Locked Seasonal Continuum & Particle Flow",
+    "summary": "Through one pixel-locked wooden lattice window, a multi-channel WebGL2 mask smoothly transitions spring sakura, summer rain, autumn maple, and winter snow with upward snow accumulation, lantern glow, and lake ripples.",
+    "familyLabel": "01 Space & Light",
+    "capabilities": [
+      "0px Locked Seasonal Blend",
+      "R/G/B Snow·Glow·Lake Mask",
+      "WebGL2 Ripples & Particles"
+    ],
+    "gesture": "Scrub Season / Quad Split",
+    "stats": "5 Plates · WebGL2 · 0 Video",
+    "stage": {
+      "ambienceLabel": "Chrono Window",
+      "note": "A deep nocturnal wooden frame focuses the eye on seamless seasonal transitions through the locked vista."
+    },
+    "peel": {
+      "headline": "Locked 4-Season Plates + Snow / Glow / Lake RGB Mask",
+      "summary": "Four pixel-locked 1440×900 plates capture Spring, Summer, Autumn, and Winter, while surface_snow_glow_mask.png encodes upward roof snow (R), shoji lantern glow (G), and lake ripples (B).",
+      "items": [
+        "01 · Spring Dawn Sakura (0%)",
+        "02 · Summer Rain Canopy (33%)",
+        "03 · Autumn Dusk Maple Lake (67%)",
+        "04 · Winter Night Snow & Lanterns (100%)",
+        "05 · Physical R·G·B Surface Mask"
+      ]
+    }
+  }
+}

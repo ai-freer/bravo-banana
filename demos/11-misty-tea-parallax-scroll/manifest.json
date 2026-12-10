@@ -1,0 +1,94 @@
+{
+  "id": "11-misty-tea-parallax-scroll",
+  "order": 11,
+  "title": "雾岭茶舍",
+  "subtitle": "5 幕 2.5D 景深视差叙事画卷",
+  "summary": "六重青绿山水透明景深切片在温润宣纸底色上层叠呼吸，随滚轮推拉与指针轻晃穿梭于晨曦、飞瀑、茶垄、山寮与苍松之间。",
+  "family": "layers",
+  "familyLabel": "02 拆层与叙事",
+  "capabilities": [
+    "6 层 2.5D 景深",
+    "动态景深散焦",
+    "5 幕诗意运镜"
+  ],
+  "gesture": "滚轮推进 · 指针微视差",
+  "gestureIcon": "pointer",
+  "stats": "6 层 RGBA · Canvas 2D · 0 视频",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "xuan-mist-scroll",
+    "backdrop": "#EFECE4",
+    "chrome": "light",
+    "accent": "#4A7C59",
+    "ambienceLabel": "雾霭青绿长卷 · Misty Tea Scroll",
+    "note": "青绿水墨茶山与流动云雾在宣纸浅底上自然呼吸延展"
+  },
+  "peel": {
+    "mode": "layers",
+    "headline": "六重青绿景深层 × 宣纸雾气呼吸",
+    "summary": "由远及近拆解为晨曦天光、远黛叠嶂、崖壁飞瀑、梯田茶垄、半山茶寮与前景苍松六层 RGBA 切片，结合程序化流云、飘落茶芽与景深移轴完成 5 幕东方长卷巡游。",
+    "items": [
+      {
+        "label": "01 · 晨曦天光 (Sky & Sun)",
+        "src": "assets/layer_01_sky_sun.png",
+        "tag": "Z0 · SKY"
+      },
+      {
+        "label": "02 · 远黛叠嶂 (Far Peaks)",
+        "src": "assets/layer_02_far_peaks.png",
+        "tag": "Z1 · FAR"
+      },
+      {
+        "label": "03 · 崖壁飞瀑 (Waterfall Ridge)",
+        "src": "assets/layer_03_waterfall_ridge.png",
+        "tag": "Z2 · MID"
+      },
+      {
+        "label": "04 · 梯田茶垄 (Tea Terraces)",
+        "src": "assets/layer_04_tea_terraces.png",
+        "tag": "Z3 · FIELD"
+      },
+      {
+        "label": "05 · 半山茶寮 (Tea Pavilion)",
+        "src": "assets/layer_05_tea_pavilion.png",
+        "tag": "Z4 · FOCAL"
+      },
+      {
+        "label": "06 · 苍松迎客 (Fore Pine)",
+        "src": "assets/layer_06_fore_pine.png",
+        "tag": "Z5 · FORE"
+      }
+    ]
+  },
+  "en": {
+    "title": "Misty Tea Pavilion",
+    "subtitle": "5-Act 2.5D Depth Parallax Narrative Scroll",
+    "summary": "Six green-landscape RGBA depth slices breathe atop warm xuan paper as scroll progression and pointer tilt glide through dawn sun, cliff waterfall, tea terraces, mountain pavilion, and foreground pines.",
+    "familyLabel": "02 Layers & Story",
+    "capabilities": [
+      "6-Layer 2.5D Depth",
+      "Dynamic Tilt-Shift DOF",
+      "5-Act Poetic Camera"
+    ],
+    "gesture": "Scroll Acts · Tilt Parallax",
+    "stats": "6 RGBA Layers · Canvas 2D · 0 Video",
+    "stage": {
+      "ambienceLabel": "Misty Tea Scroll",
+      "note": "Blue-green landscape washes and drifting mountain mist breathe naturally over warm xuan-paper ground."
+    },
+    "peel": {
+      "headline": "6 Green-Ink Depth Layers × Xuan-Paper Mist",
+      "summary": "Separated from far to near into dawn sky, distant peaks, waterfall ridge, tea terraces, mid-mountain pavilion, and foreground pine, choreographed with drifting mist and tea leaves.",
+      "items": [
+        "01 · Dawn Sky & Sun (Z0)",
+        "02 · Distant Indigo Peaks (Z1)",
+        "03 · Cliff Waterfall Ridge (Z2)",
+        "04 · Terraced Tea Fields (Z3)",
+        "05 · Mid-Mountain Tea Pavilion (Z4)",
+        "06 · Foreground Pine (Z5)"
+      ]
+    }
+  }
+}

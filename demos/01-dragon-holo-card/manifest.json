@@ -1,0 +1,87 @@
+{
+  "id": "01-dragon-holo-card",
+  "order": 1,
+  "title": "山海鎏金 · 应龙",
+  "subtitle": "裸眼 3D 破框全息闪卡",
+  "summary": "单张应龙底图叠加深度、法线与局部烫金遮罩，配合破框透明前景层在 WebGL2 中实时解算薄膜干涉彩虹流光与 3D 立体悬浮。",
+  "family": "spatial",
+  "familyLabel": "01 空间与光影",
+  "capabilities": [
+    "Depth + Normal 重打光",
+    "RGBA 破框透明前景",
+    "Foil Mask 薄膜干涉"
+  ],
+  "gesture": "🖱️ 晃动倾转追光",
+  "stats": "5 张对齐通道图 · WebGL2 · 0 视频",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "obsidian-darkroom",
+    "backdrop": "#07080C",
+    "chrome": "dark",
+    "accent": "#F5C518",
+    "ambienceLabel": "漆黑暗房 · Obsidian Darkroom",
+    "note": "全息薄膜干涉与鎏金高光需要低环境反光的深黑底色，才能呈现接近实体 SAR 闪卡的高动态衍射对比度。"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "卡盒背板 + 深度/法线/镭射通道 + 破框 Alpha 前景",
+    "summary": "卡框内由 WebGL2 实时采样深度视差、Blinn-Phong 法线高光与薄膜干涉遮罩；应龙头部、双翼与前爪以独立透明 PNG 置于卡框 Z 轴上方 54px 处实现真实破框。",
+    "items": [
+      {
+        "label": "01 · 星宿暗云卡盒底板",
+        "src": "assets/card_bg.jpg",
+        "tag": "RGB BACKDROP"
+      },
+      {
+        "label": "02 · 切线空间法线图 (Normal)",
+        "src": "assets/dragon_normal.png",
+        "tag": "TANGENT NORMAL"
+      },
+      {
+        "label": "03 · 相对深度图 (Depth Z)",
+        "src": "assets/dragon_depth.png",
+        "tag": "MONO DEPTH"
+      },
+      {
+        "label": "04 · 局部烫金镭射遮罩",
+        "src": "assets/foil_mask.png",
+        "tag": "FOIL MASK"
+      },
+      {
+        "label": "05 · 破框应龙透明层",
+        "src": "assets/dragon_popout.png",
+        "tag": "RGBA POPOUT"
+      }
+    ]
+  },
+  "en": {
+    "title": "Gilded Shan-Hai · Yinglong",
+    "subtitle": "Naked-Eye 3D Pop-Out Holo Card",
+    "summary": "A single Yinglong card plate paired with depth, normal, and selective foil masks, plus an RGBA pop-out layer for real-time thin-film interference and 3D parallax.",
+    "familyLabel": "01 Space & Light",
+    "capabilities": [
+      "Depth + Normal Relighting",
+      "RGBA Pop-Out Foreground",
+      "Foil Mask Interference"
+    ],
+    "gesture": "🖱️ Tilt & Sweep Light",
+    "stats": "5 Aligned Channels · WebGL2 · 0 Video",
+    "stage": {
+      "ambienceLabel": "Obsidian Darkroom",
+      "note": "Holographic thin-film interference and gilded highlights require a low-reflection dark backdrop to achieve physical SAR-card dynamic range."
+    },
+    "peel": {
+      "headline": "Card Backdrop + Depth / Normal / Foil + RGBA Pop-Out",
+      "summary": "WebGL2 samples depth parallax, Blinn-Phong normal highlights, and foil interference masks inside the frame, while the dragon head, wings, and claws float 54px forward in RGBA.",
+      "items": [
+        "01 · Starlight Cloud Card Backdrop",
+        "02 · Tangent-Space Normal Map",
+        "03 · Relative Depth Map (Depth Z)",
+        "04 · Selective Gilded Foil Mask",
+        "05 · Pop-Out Yinglong RGBA Layer"
+      ]
+    }
+  }
+}

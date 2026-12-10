@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>雾岭茶舍 · 5 幕 2.5D 景深视差叙事画卷</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --paper: #EFECE4;
+      --paper-soft: rgba(247, 244, 236, 0.78);
+      --paper-border: rgba(74, 124, 89, 0.18);
+      --ink: #222B24;
+      --ink-muted: #5A665C;
+      --tea: #4A7C59;
+      --tea-deep: #2E523A;
+      --gold: #B68D40;
+      --cinnabar: #A83B2E;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", "PingFang SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: grab;
+    }
+
+    #stage:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle Xuan paper vignette */
+    .paper-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(226, 220, 206, 0.42) 100%),
+        linear-gradient(180deg, rgba(239, 236, 228, 0.28) 0%, transparent 14%, transparent 86%, rgba(239, 236, 228, 0.38) 100%);
+      z-index: 2;
+    }
+
+    /* Poetic chapter overlay (top-left, spacious & quiet) */
+    .chapter-card {
+      position: fixed;
+      top: 28px;
+      left: 32px;
+      z-index: 10;
+      max-width: 340px;
+      padding: 16px 20px 18px;
+      background: var(--paper-soft);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--paper-border);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(34, 43, 36, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chapter-card.fading {
+      opacity: 0.4;
+      transform: translateY(4px);
+    }
+
+    .chapter-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .seal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--cinnabar);
+      color: #FBF6EE;
+      font-family: var(--serif);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 6px rgba(168, 59, 46, 0.25);
+      flex-shrink: 0;
+    }
+
+    .act-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--tea);
+      text-transform: uppercase;
+    }
+
+    .chapter-title {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .chapter-verse {
+      font-family: var(--serif);
+      font-size: 13.5px;
+      line-height: 1.75;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .depth-readout {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(74, 124, 89, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .depth-readout strong {
+      color: var(--tea-deep);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right side vertical 5-act scroll rail */
+    .act-rail {
+      position: fixed;
+      right: 26px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 10px;
+      background: var(--paper-soft);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--paper-border);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(34, 43, 36, 0.06);
+    }
+
+    .act-dot-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--serif);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .act-dot-btn:hover {
+      background: rgba(74, 124, 89, 0.12);
+      color: var(--tea-deep);
+    }
+
+    .act-dot-btn.active {
+      background: var(--tea);
+      color: #F8F6F0;
+      box-shadow: 0 3px 10px rgba(74, 124, 89, 0.32);
+    }
+
+    .act-dot-btn .tooltip {
+      position: absolute;
+      right: 40px;
+      white-space: nowrap;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(248, 245, 238, 0.94);
+      border: 1px solid var(--paper-border);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 6px 16px rgba(34, 43, 36, 0.08);
+      opacity: 0;
+      transform: translateX(6px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .act-dot-btn:hover .tooltip,
+    .act-dot-btn.active .tooltip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Bottom floating HUD controls */
+    .hud-dock {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--paper-soft);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--paper-border);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(34, 43, 36, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      max-width: calc(100vw - 32px);
+      overflow-x: auto;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(74, 124, 89, 0.1);
+      color: var(--tea-deep);
+    }
+
+    .hud-btn.active {
+      background: var(--tea);
+      color: #FAF8F2;
+      box-shadow: 0 2px 8px rgba(74, 124, 89, 0.28);
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(74, 124, 89, 0.18);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px;
+    }
+
+    .progress-bar {
+      width: 96px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(74, 124, 89, 0.16);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--tea), var(--gold));
+      transition: width 0.08s linear;
+    }
+
+    .gesture-hint {
+      position: fixed;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(247, 244, 236, 0.72);
+      border: 1px solid rgba(74, 124, 89, 0.14);
+      color: var(--ink-muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.6s ease;
+    }
+
+    .gesture-hint.hidden {
+      opacity: 0;
+    }
+
+    /* Loading curtain */
+    .loading-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--paper);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .loading-veil.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loading-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--cinnabar);
+      color: #FBF6EE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(168, 59, 46, 0.2);
+      animation: breathe 2s ease-in-out infinite;
+    }
+
+    .loading-text {
+      font-family: var(--serif);
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @media (max-width: 720px) {
+      .chapter-card {
+        top: 16px;
+        left: 16px;
+        right: 64px;
+        max-width: none;
+        padding: 12px 14px;
+      }
+      .chapter-title { font-size: 20px; }
+      .chapter-verse { font-size: 12px; }
+      .act-rail { right: 12px; padding: 8px 6px; }
+      .act-dot-btn .tooltip { display: none; }
+      .progress-bar { width: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="paper-vignette"></div>
+
+  <div class="loading-veil" id="loadingVeil">
+    <div class="loading-seal">茶</div>
+    <div class="loading-text">青绿长卷展卷中…</div>
+  </div>
+
+  <aside class="chapter-card" id="chapterCard">
+    <div class="chapter-meta">
+      <span class="seal-badge">雾</span>
+      <span class="act-label" id="actLabel">第一幕 · ACT I</span>
+    </div>
+    <h1 class="chapter-title" id="chapterTitle">初入云麓</h1>
+    <p class="chapter-verse" id="chapterVerse">晨光破岫，千嶂入翠微<br>山气日夕佳，云起青绿间</p>
+    <div class="depth-readout">
+      <span>对焦层 <strong id="focusName">Z1 · 远黛叠嶂</strong></span>
+      <span>推进 <strong id="scrollPct">0%</strong></span>
+    </div>
+  </aside>
+
+  <nav class="act-rail" id="actRail" aria-label="五幕章节导航">
+    <button class="act-dot-btn active" data-act="0">一<span class="tooltip">一 · 初入云麓</span></button>
+    <button class="act-dot-btn" data-act="1">二<span class="tooltip">二 · 涧底听泉</span></button>
+    <button class="act-dot-btn" data-act="2">三<span class="tooltip">三 · 半山茶寮</span></button>
+    <button class="act-dot-btn" data-act="3">四<span class="tooltip">四 · 松风煮茗</span></button>
+    <button class="act-dot-btn" data-act="4">五<span class="tooltip">五 · 云海归鸿</span></button>
+  </nav>
+
+  <div class="gesture-hint" id="gestureHint">滚轮 / 拖拽推进五幕画卷 · 移动指针晃动景深</div>
+
+  <div class="hud-dock" id="hudDock">
+    <button class="hud-btn active" id="btnAuto" title="自动巡游画卷">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+      <span>自动巡游</span>
+    </button>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar" title="点击跳转画卷进度">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <button class="hud-btn active" id="btnDof" title="切换动态景深散焦">
+      <span>景深：移轴</span>
+    </button>
+
+    <button class="hud-btn" id="btnMist" title="切换山岚雾气浓度">
+      <span>岚雾：适中</span>
+    </button>
+
+    <button class="hud-btn active" id="btnAudio" title="开启松风泉韵环境音">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+      <span>松风泉韵</span>
+    </button>
+
+    <button class="hud-btn" id="btnReset" title="回到第一幕起始视角">
+      <span>归零</span>
+    </button>
+  </div>
+
+  <script>
+    // Mandatory parent theater keyboard bridge
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    (() => {
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // UI references
+      const loadingVeil = document.getElementById("loadingVeil");
+      const chapterCard = document.getElementById("chapterCard");
+      const actLabelEl = document.getElementById("actLabel");
+      const chapterTitleEl = document.getElementById("chapterTitle");
+      const chapterVerseEl = document.getElementById("chapterVerse");
+      const focusNameEl = document.getElementById("focusName");
+      const scrollPctEl = document.getElementById("scrollPct");
+      const progressBar = document.getElementById("progressBar");
+      const progressFill = document.getElementById("progressFill");
+      const gestureHint = document.getElementById("gestureHint");
+      const actButtons = Array.from(document.querySelectorAll(".act-dot-btn"));
+
+      const btnAuto = document.getElementById("btnAuto");
+      const btnDof = document.getElementById("btnDof");
+      const btnMist = document.getElementById("btnMist");
+      const btnAudio = document.getElementById("btnAudio");
+      const btnReset = document.getElementById("btnReset");
+
+      // 6 Depth layers spec (z in [0..1])
+      const LAYER_SPECS = [
+        { key: "sky",       src: "assets/layer_01_sky_sun.png",         name: "Z0 · 晨曦天光", z: 0.06, parallax: 14,  baseScale: 1.03 },
+        { key: "peaks",     src: "assets/layer_02_far_peaks.png",       name: "Z1 · 远黛叠嶂", z: 0.22, parallax: 34,  baseScale: 1.06 },
+        { key: "waterfall", src: "assets/layer_03_waterfall_ridge.png", name: "Z2 · 崖壁飞瀑", z: 0.42, parallax: 64,  baseScale: 1.09 },
+        { key: "terraces",  src: "assets/layer_04_tea_terraces.png",    name: "Z3 · 梯田茶垄", z: 0.62, parallax: 96,  baseScale: 1.12 },
+        { key: "pavilion",  src: "assets/layer_05_tea_pavilion.png",    name: "Z4 · 半山茶寮", z: 0.80, parallax: 132, baseScale: 1.15 },
+        { key: "pine",      src: "assets/layer_06_fore_pine.png",       name: "Z5 · 苍松迎客", z: 0.98, parallax: 185, baseScale: 1.19 }
+      ];
+
+      // 5 Narrative Acts with explicit per-layer depth, framing, blur & visibility choreography
+      const ACTS = [
+        {
+          id: 0,
+          t: 0.0,
+          label: "第一幕 · ACT I",
+          title: "初入云麓",
+          verse: "晨光破岫，千嶂入翠微<br>山气日夕佳，云起青绿间",
+          camZ: 0.0,
+          focusZ: 0.22,
+          focusLabel: "Z1 · 远黛叠嶂",
+          mistBoost: 1.08,
+          cloudFloor: 0.55,
+          layers: [
+            { alpha: 1.0,  blur: 0.0,  scale: 1.02, x:  0.00, y:  0.00 }, // L0 sky
+            { alpha: 1.0,  blur: 0.0,  scale: 1.06, x:  0.00, y:  0.03 }, // L1 far peaks (hero)
+            { alpha: 0.34, blur: 0.80, scale: 1.02, x:  0.00, y:  0.22 }, // L2 soft distant foothills
+            { alpha: 0.0,  blur: 1.0,  scale: 1.08, x: -0.22, y:  0.36 }, // L3 hidden
+            { alpha: 0.0,  blur: 1.0,  scale: 1.06, x:  0.22, y:  0.36 }, // L4 hidden
+            { alpha: 0.16, blur: 0.94, scale: 1.32, x: -0.05, y: -0.05 }  // L5 subtle outer pine bokeh
+          ]
+        },
+        {
+          id: 1,
+          t: 0.25,
+          label: "第二幕 · ACT II",
+          title: "涧底听泉",
+          verse: "素练悬崖落，空谷响清湍<br>飞瀑穿云过，松风洗耳尘",
+          camZ: 0.34,
+          focusZ: 0.42,
+          focusLabel: "Z2 · 崖壁飞瀑",
+          mistBoost: 1.12,
+          cloudFloor: 0.15,
+          layers: [
+            { alpha: 1.0,  blur: 0.22, scale: 1.03, x:  0.00, y:  0.00 },
+            { alpha: 0.40, blur: 0.86, scale: 1.08, x:  0.02, y: -0.04 },
+            { alpha: 1.0,  blur: 0.0,  scale: 1.18, x:  0.07, y: -0.02 }, // L2 waterfall (hero)
+            { alpha: 0.0,  blur: 1.0,  scale: 1.16, x: -0.32, y:  0.28 },
+            { alpha: 0.0,  blur: 1.0,  scale: 1.14, x:  0.32, y:  0.26 },
+            { alpha: 0.0,  blur: 1.0,  scale: 1.25, x:  0.00, y: -0.18 }
+          ]
+        },
+        {
+          id: 2,
+          t: 0.50,
+          label: "第三幕 · ACT III",
+          title: "半山茶寮",
+          verse: "梯田叠翠色，石径绕云阶<br>竹炉初沸水，一盏待归人",
+          camZ: 0.66,
+          focusZ: 0.62,
+          focusLabel: "Z3 · 梯田茶垄",
+          mistBoost: 0.94,
+          cloudFloor: 0.0,
+          layers: [
+            { alpha: 1.0,  blur: 0.36, scale: 1.04, x:  0.00, y:  0.00 },
+            { alpha: 0.28, blur: 0.95, scale: 1.10, x: -0.03, y: -0.06 },
+            { alpha: 0.18, blur: 0.98, scale: 1.14, x: -0.04, y: -0.05 }, // L2 dissolved behind mist
+            { alpha: 1.0,  blur: 0.0,  scale: 1.26, x:  0.16, y: -0.04 }, // L3 tea terraces (hero)
+            { alpha: 0.54, blur: 0.72, scale: 0.94, x:  0.12, y:  0.02 }, // L4 soft distant pavilion
+            { alpha: 0.26, blur: 0.76, scale: 0.94, x:  0.12, y:  0.02 }  // L5 locked to L4 cutout
+          ]
+        },
+        {
+          id: 3,
+          t: 0.75,
+          label: "第四幕 · ACT IV",
+          title: "松风煮茗",
+          verse: "苍松笼翠幄，清茗浮幽香<br>坐看云舒卷，尘心自此忘",
+          camZ: 0.92,
+          focusZ: 0.82,
+          focusLabel: "Z4 · 半山茶寮",
+          mistBoost: 0.85,
+          cloudFloor: 0.0,
+          layers: [
+            { alpha: 1.0,  blur: 0.45, scale: 1.05, x:  0.00, y:  0.00 },
+            { alpha: 0.16, blur: 1.0,  scale: 1.12, x: -0.06, y: -0.06 },
+            { alpha: 0.08, blur: 1.0,  scale: 1.16, x: -0.08, y: -0.06 },
+            { alpha: 0.20, blur: 0.96, scale: 1.34, x: -0.28, y:  0.22 }, // L3 blurred far down-left
+            { alpha: 1.0,  blur: 0.0,  scale: 1.32, x: -0.15, y:  0.03 }, // L4 pavilion close-up (hero)
+            { alpha: 1.0,  blur: 0.0,  scale: 1.32, x: -0.15, y:  0.03 }  // L5 pine locked 1:1 to L4
+          ]
+        },
+        {
+          id: 4,
+          t: 1.00,
+          label: "第五幕 · ACT V",
+          title: "云海归鸿",
+          verse: "云海漫苍岭，孤鸿入杳冥<br>山中无甲子，长卷意未穷",
+          camZ: 0.14,
+          focusZ: 0.16,
+          focusLabel: "Z0 · 云海归鸿",
+          mistBoost: 1.35,
+          cloudFloor: 0.92,
+          layers: [
+            { alpha: 1.0,  blur: 0.0,  scale: 1.02, x:  0.00, y:  0.00 }, // L0 sky
+            { alpha: 1.0,  blur: 0.0,  scale: 1.14, x:  0.00, y:  0.07 }, // L1 peaks above cloud sea
+            { alpha: 0.0,  blur: 1.0,  scale: 1.06, x:  0.00, y:  0.34 }, // L2 submerged under clouds
+            { alpha: 0.0,  blur: 1.0,  scale: 1.08, x: -0.20, y:  0.38 },
+            { alpha: 0.0,  blur: 1.0,  scale: 1.08, x:  0.20, y:  0.38 },
+            { alpha: 0.0,  blur: 1.0,  scale: 1.24, x:  0.00, y: -0.20 }
+          ]
+        }
+      ];
+
+      // State
+      let width = 1280;
+      let height = 800;
+      let dpr = 1;
+
+      const state = {
+        targetScroll: 0,
+        scroll: 0,
+        autoCruise: true,
+        autoDir: 1,
+        dofMode: 1,      // 0: off, 1: auto tilt-shift, 2: crisp macro
+        mistMode: 1,     // 0: light (0.6), 1: balanced (1.0), 2: sea of clouds (1.55)
+        pointerX: 0,
+        pointerY: 0,
+        smoothPX: 0,
+        smoothPY: 0,
+        dragging: false,
+        dragLastY: 0,
+        dragLastX: 0,
+        activeAct: 0,
+        hintDismissed: false,
+        time: 0
+      };
+
+      const dofLabels = ["景深：全清", "景深：移轴", "景深：微距"];
+      const mistLabels = ["岚雾：轻岚", "岚雾：适中", "岚雾：漫山"];
+      const mistMultipliers = [0.55, 1.0, 1.55];
+
+      // Loaded layers + two-tier optical bokeh canvases for 60fps DoF & mist wash
+      const layers = LAYER_SPECS.map((spec) => ({
+        ...spec,
+        img: null,
+        blurMid: null,
+        blurHeavy: null,
+        loaded: false
+      }));
+
+      // Procedural Xuan paper grain tile
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 160;
+      grainCanvas.height = 160;
+      (() => {
+        const gctx = grainCanvas.getContext("2d");
+        const imgData = gctx.createImageData(160, 160);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const v = 232 + ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 18;
+          d[i] = v;
+          d[i + 1] = v - 3;
+          d[i + 2] = v - 9;
+          d[i + 3] = 16;
+        }
+        gctx.putImageData(imgData, 0, 0);
+      })();
+
+      // Procedural mist puffs interleaved between depth planes
+      const MIST_PUFFS = [];
+      for (let i = 0; i < 34; i++) {
+        MIST_PUFFS.push({
+          layerIndex: Math.floor((i / 34) * 5), // interleaved after layer 0..4
+          x: Math.random(),
+          y: 0.25 + Math.random() * 0.62,
+          rx: 0.24 + Math.random() * 0.26,
+          ry: 0.07 + Math.random() * 0.09,
+          speed: (0.008 + Math.random() * 0.016) * (i % 2 === 0 ? 1 : -0.7),
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.16 + Math.random() * 0.22
+        });
+      }
+
+      // Floating tea leaves & sunlit pollen motes
+      const PARTICLES = [];
+      for (let i = 0; i < 42; i++) {
+        const isLeaf = i < 14;
+        PARTICLES.push({
+          isLeaf,
+          x: Math.random(),
+          y: Math.random(),
+          z: 0.35 + Math.random() * 0.65,
+          vx: (Math.random() - 0.35) * 0.018,
+          vy: (0.008 + Math.random() * 0.016),
+          size: isLeaf ? (4.5 + Math.random() * 5) : (1.2 + Math.random() * 2.1),
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 1.4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Build two-tier soft-blurred offscreen canvases with Xuan-mist aerial wash
+      function makeBlurredTier(img, downscale, blurPx, mistAlpha) {
+        const bw = Math.max(64, Math.round(img.naturalWidth * downscale));
+        const bh = Math.max(64, Math.round(img.naturalHeight * downscale));
+        const c = document.createElement("canvas");
+        c.width = bw;
+        c.height = bh;
+        const bctx = c.getContext("2d");
+        bctx.filter = `blur(${blurPx}px)`;
+        bctx.drawImage(img, 0, 0, bw, bh);
+        bctx.filter = "none";
+        if (mistAlpha > 0) {
+          bctx.globalCompositeOperation = "source-atop";
+          bctx.fillStyle = `rgba(239, 236, 228, ${mistAlpha})`;
+          bctx.fillRect(0, 0, bw, bh);
+          bctx.globalCompositeOperation = "source-over";
+        }
+        return c;
+      }
+
+      // Load all 6 layers
+      let loadedCount = 0;
+      layers.forEach((layer) => {
+        const img = new Image();
+        img.onload = () => {
+          layer.img = img;
+          layer.blurMid = makeBlurredTier(img, 0.30, 5.5, 0.30);
+          layer.blurHeavy = makeBlurredTier(img, 0.16, 10.5, 0.58);
+          layer.loaded = true;
+          loadedCount++;
+          if (loadedCount >= layers.length) {
+            setTimeout(() => loadingVeil.classList.add("done"), 180);
+          }
+        };
+        img.onerror = () => {
+          loadedCount++;
+          if (loadedCount >= layers.length) {
+            loadingVeil.classList.add("done");
+          }
+        };
+        img.src = layer.src;
+      });
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Smooth Catmull-Rom / cubic Hermite interpolation across the 5 acts
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function smoothstep(t) {
+        return t * t * (3 - 2 * t);
+      }
+
+      function sampleCamera(scroll) {
+        const clamped = Math.max(0, Math.min(1, scroll));
+        const scaled = clamped * (ACTS.length - 1);
+        const idx = Math.min(ACTS.length - 2, Math.floor(scaled));
+        const localT = smoothstep(scaled - idx);
+        const a = ACTS[idx];
+        const b = ACTS[idx + 1];
+        const layerStates = a.layers.map((la, i) => {
+          const lb = b.layers[i];
+          return {
+            alpha: lerp(la.alpha, lb.alpha, localT),
+            blur: lerp(la.blur, lb.blur, localT),
+            scale: lerp(la.scale, lb.scale, localT),
+            x: lerp(la.x, lb.x, localT),
+            y: lerp(la.y, lb.y, localT)
+          };
+        });
+        return {
+          camZ: lerp(a.camZ, b.camZ, localT),
+          focusZ: lerp(a.focusZ, b.focusZ, localT),
+          mistBoost: lerp(a.mistBoost, b.mistBoost, localT),
+          cloudFloor: lerp(a.cloudFloor, b.cloudFloor, localT),
+          layerStates,
+          nearestAct: Math.round(scaled)
+        };
+      }
+
+      function updateActUI(actIdx, scroll) {
+        scrollPctEl.textContent = `${Math.round(scroll * 100)}%`;
+        progressFill.style.width = `${(scroll * 100).toFixed(2)}%`;
+
+        if (actIdx !== state.activeAct) {
+          state.activeAct = actIdx;
+          const act = ACTS[actIdx];
+          chapterCard.classList.add("fading");
+          setTimeout(() => {
+            actLabelEl.textContent = act.label;
+            chapterTitleEl.textContent = act.title;
+            chapterVerseEl.innerHTML = act.verse;
+            focusNameEl.textContent = act.focusLabel;
+            chapterCard.classList.remove("fading");
+          }, 180);
+
+          actButtons.forEach((btn, i) => {
+            btn.classList.toggle("active", i === actIdx);
+          });
+        }
+      }
+
+      function dismissHint() {
+        if (!state.hintDismissed) {
+          state.hintDismissed = true;
+          gestureHint.classList.add("hidden");
+        }
+      }
+
+      function pauseAutoOnInteract() {
+        if (state.autoCruise) {
+          state.autoCruise = false;
+          btnAuto.classList.remove("active");
+        }
+        dismissHint();
+      }
+
+      // Input handlers
+      window.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        pauseAutoOnInteract();
+        const delta = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX);
+        state.targetScroll = Math.max(0, Math.min(1, state.targetScroll + delta * 0.00055));
+      }, { passive: false });
+
+      window.addEventListener("pointermove", (e) => {
+        const nx = (e.clientX / width) * 2 - 1;
+        const ny = (e.clientY / height) * 2 - 1;
+        state.pointerX = Math.max(-1, Math.min(1, nx));
+        state.pointerY = Math.max(-1, Math.min(1, ny));
+
+        if (state.dragging) {
+          const dy = e.clientY - state.dragLastY;
+          state.dragLastY = e.clientY;
+          state.dragLastX = e.clientX;
+          state.targetScroll = Math.max(0, Math.min(1, state.targetScroll - dy * 0.0014));
+        }
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        pauseAutoOnInteract();
+        state.dragging = true;
+        state.dragLastY = e.clientY;
+        state.dragLastX = e.clientX;
+      });
+
+      window.addEventListener("pointerup", () => {
+        state.dragging = false;
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "ArrowDown" || e.code === "ArrowRight" || e.code === "Space") {
+          pauseAutoOnInteract();
+          state.targetScroll = Math.min(1, state.targetScroll + 0.08);
+        } else if (e.code === "ArrowUp" || e.code === "ArrowLeft") {
+          pauseAutoOnInteract();
+          state.targetScroll = Math.max(0, state.targetScroll - 0.08);
+        } else if (e.key >= "1" && e.key <= "5") {
+          pauseAutoOnInteract();
+          const idx = parseInt(e.key, 10) - 1;
+          state.targetScroll = ACTS[idx].t;
+        }
+      });
+
+      actButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pauseAutoOnInteract();
+          const idx = parseInt(btn.dataset.act, 10);
+          state.targetScroll = ACTS[idx].t;
+        });
+      });
+
+      progressBar.addEventListener("click", (e) => {
+        pauseAutoOnInteract();
+        const rect = progressBar.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        state.targetScroll = ratio;
+      });
+
+      btnAuto.addEventListener("click", () => {
+        state.autoCruise = !state.autoCruise;
+        btnAuto.classList.toggle("active", state.autoCruise);
+        dismissHint();
+      });
+
+      btnDof.addEventListener("click", () => {
+        state.dofMode = (state.dofMode + 1) % 3;
+        btnDof.querySelector("span").textContent = dofLabels[state.dofMode];
+        btnDof.classList.toggle("active", state.dofMode !== 0);
+      });
+
+      btnMist.addEventListener("click", () => {
+        state.mistMode = (state.mistMode + 1) % 3;
+        btnMist.querySelector("span").textContent = mistLabels[state.mistMode];
+        btnMist.classList.toggle("active", state.mistMode === 2);
+      });
+
+      btnReset.addEventListener("click", () => {
+        state.targetScroll = 0;
+        state.autoCruise = false;
+        state.autoDir = 1;
+        btnAuto.classList.remove("active");
+      });
+
+      // Pure WebAudio synthesis: gentle mountain breeze + waterfall stream + pentatonic tea-chime
+      let audioCtx = null;
+      let audioOn = true;
+      let masterGain = null;
+      let streamGain = null;
+      let chimeTimer = null;
+      let autoUnlockPending = false;
+
+      function ensureTeaAudio() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0;
+        masterGain.connect(audioCtx.destination);
+
+        // Pink-ish noise buffer for pine wind & waterfall stream (boosted amplitude)
+        const bufSize = audioCtx.sampleRate * 3;
+        const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = Math.max(-0.95, Math.min(0.95, (b0 + b1 + b2 + white * 0.02) * 1.9));
+        }
+
+        // Voice 1: Pine wind
+        const windSrc = audioCtx.createBufferSource();
+        windSrc.buffer = noiseBuf;
+        windSrc.loop = true;
+        const windFilter = audioCtx.createBiquadFilter();
+        windFilter.type = "bandpass";
+        windFilter.frequency.value = 380;
+        windFilter.Q.value = 0.65;
+        const windGain = audioCtx.createGain();
+        windGain.gain.value = 0.52;
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        lfo.frequency.value = 0.09;
+        lfoGain.gain.value = 170;
+        lfo.connect(lfoGain);
+        lfoGain.connect(windFilter.frequency);
+        windSrc.connect(windFilter).connect(windGain).connect(masterGain);
+        windSrc.start();
+        lfo.start();
+
+        // Voice 2: Mountain waterfall stream
+        const streamSrc = audioCtx.createBufferSource();
+        streamSrc.buffer = noiseBuf;
+        streamSrc.loop = true;
+        const streamFilter = audioCtx.createBiquadFilter();
+        streamFilter.type = "bandpass";
+        streamFilter.frequency.value = 1150;
+        streamFilter.Q.value = 0.55;
+        streamGain = audioCtx.createGain();
+        streamGain.gain.value = 0.24;
+        streamSrc.connect(streamFilter).connect(streamGain).connect(masterGain);
+        streamSrc.start();
+
+        audioCtx.addEventListener("statechange", () => {
+          if (audioCtx && audioCtx.state === "running" && audioOn) {
+            autoUnlockPending = false;
+            const now = audioCtx.currentTime;
+            masterGain.gain.setTargetAtTime(0.76, now, 0.25);
+          }
+        });
+      }
+
+      const pentatonic = [293.66, 329.63, 392.00, 440.00, 523.25, 587.33]; // D major pentatonic
+      function playChime() {
+        if (!audioOn || !audioCtx || audioCtx.state !== "running" || !masterGain) return;
+        const osc = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const freq = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        over.type = "triangle";
+        over.frequency.value = freq * 2;
+        const og = audioCtx.createGain();
+        og.gain.value = 0.22;
+        const t = audioCtx.currentTime;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+        osc.connect(g);
+        over.connect(og).connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        over.start(t);
+        osc.stop(t + 4.0);
+        over.stop(t + 4.0);
+      }
+
+      function setTeaAudio(on) {
+        ensureTeaAudio();
+        if (!audioCtx) return;
+        audioOn = Boolean(on);
+        btnAudio.classList.toggle("active", audioOn);
+
+        if (audioOn && audioCtx.state === "suspended") {
+          autoUnlockPending = true;
+          audioCtx.resume().catch(() => {});
+        } else if (!audioOn) {
+          autoUnlockPending = false;
+        }
+
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(audioOn ? 0.76 : 0.0, now, 0.28);
+
+        if (audioOn && !chimeTimer) {
+          if (audioCtx.state === "running") playChime();
+          chimeTimer = setInterval(playChime, 4400);
+        } else if (!audioOn && chimeTimer) {
+          clearInterval(chimeTimer);
+          chimeTimer = null;
+        }
+      }
+
+      function toggleAudio() {
+        if (audioOn && audioCtx && audioCtx.state === "suspended") {
+          setTeaAudio(true);
+          return;
+        }
+        setTeaAudio(!audioOn);
+      }
+
+      function unlockTeaAudio(e) {
+        if (!autoUnlockPending || !audioOn || !audioCtx) return;
+        if (e && e.target && btnAudio.contains(e.target)) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().then(() => playChime()).catch(() => {});
+        }
+      }
+
+      window.addEventListener("pointerdown", unlockTeaAudio, { capture: true, passive: true });
+      window.addEventListener("keydown", unlockTeaAudio, { capture: true, passive: true });
+      window.addEventListener("wheel", unlockTeaAudio, { capture: true, passive: true });
+      window.addEventListener("pagehide", () => {
+        if (chimeTimer) clearInterval(chimeTimer);
+        if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+      });
+
+      btnAudio.addEventListener("click", toggleAudio);
+      setTeaAudio(true);
+
+      // Draw volumetric procedural mist puffs between depth layers
+      function drawMistLayer(layerIdx, t, cam, baseW, baseH, px, py) {
+        const boost = cam.mistBoost * mistMultipliers[state.mistMode];
+        for (let i = 0; i < MIST_PUFFS.length; i++) {
+          const p = MIST_PUFFS[i];
+          if (p.layerIndex !== layerIdx) continue;
+          const depthFactor = 0.25 + layerIdx * 0.16;
+          const xNorm = ((p.x + t * p.speed) % 1.4 + 1.4) % 1.4 - 0.2;
+          const cx = xNorm * width - px * 42 * depthFactor;
+          const cy = (p.y + Math.sin(t * 0.28 + p.phase) * 0.025) * height - py * 24 * depthFactor;
+          const rx = p.rx * baseW * (1 + cam.camZ * 0.12 * depthFactor);
+          const ry = p.ry * baseH;
+
+          const grad = ctx.createRadialGradient(cx, cy, ry * 0.1, cx, cy, rx);
+          const a = Math.min(0.62, p.alpha * boost);
+          grad.addColorStop(0, `rgba(241, 238, 229, ${a.toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(239, 236, 228, ${(a * 0.55).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(239, 236, 228, 0)");
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / rx);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Subtle atmospheric effects tied to specific acts/layers
+      function drawAtmosphereEffects(t, cam, px, py) {
+        // Distant flying wild geese silhouette near Act I & Act V
+        const geeseVis = Math.max(0, 1 - Math.abs(state.scroll - 0.94) * 5.2) * 0.72
+                       + Math.max(0, 1 - state.scroll * 4.5) * 0.45;
+        if (geeseVis > 0.02) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(48, 59, 52, ${geeseVis.toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.lineCap = "round";
+          const gxBase = width * 0.64 - (t * 14 % (width * 0.55)) - px * 16;
+          const gyBase = height * 0.24 - py * 10;
+          for (let g = 0; g < 5; g++) {
+            const gx = gxBase + g * 24 + Math.sin(t * 0.8 + g) * 3;
+            const gy = gyBase + Math.abs(g - 1.5) * 10 + Math.cos(t * 2.2 + g) * 2.5;
+            const flap = Math.sin(t * 4.2 + g * 0.9) * 3.2;
+            ctx.beginPath();
+            ctx.moveTo(gx - 7, gy + flap);
+            ctx.quadraticCurveTo(gx - 3, gy - 3, gx, gy);
+            ctx.quadraticCurveTo(gx + 3, gy - 3, gx + 7, gy + flap);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Floating tea leaves & sunlit dust motes
+        ctx.save();
+        for (let i = 0; i < PARTICLES.length; i++) {
+          const pt = PARTICLES[i];
+          const pxPos = ((pt.x + t * pt.vx + Math.sin(t * 0.5 + pt.phase) * 0.02) % 1 + 1) % 1;
+          const pyPos = ((pt.y + t * pt.vy) % 1 + 1) % 1;
+          const sx = pxPos * width - px * 110 * pt.z;
+          const sy = pyPos * height - py * 70 * pt.z;
+
+          if (pt.isLeaf) {
+            const leafVis = 0.28 + 0.42 * cam.camZ;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(pt.rot + t * pt.vrot);
+            ctx.fillStyle = `rgba(74, 124, 89, ${leafVis.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pt.size, pt.size * 0.42, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            const glow = 0.22 + 0.18 * Math.sin(t * 1.8 + pt.phase);
+            ctx.fillStyle = `rgba(218, 186, 118, ${glow.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        state.time += dt;
+
+        // Auto-cruise gentle oscillation through the 5 acts
+        if (state.autoCruise) {
+          state.targetScroll += state.autoDir * dt * 0.036;
+          if (state.targetScroll >= 1) {
+            state.targetScroll = 1;
+            state.autoDir = -1;
+          } else if (state.targetScroll <= 0) {
+            state.targetScroll = 0;
+            state.autoDir = 1;
+          }
+        }
+
+        // Spring smoothing for scroll & pointer
+        state.scroll += (state.targetScroll - state.scroll) * Math.min(1, dt * 6.5);
+        state.smoothPX += (state.pointerX - state.smoothPX) * Math.min(1, dt * 7.5);
+        state.smoothPY += (state.pointerY - state.smoothPY) * Math.min(1, dt * 7.5);
+
+        const cam = sampleCamera(state.scroll);
+        updateActUI(cam.nearestAct, state.scroll);
+
+        // Warm Xuan paper base fill
+        ctx.fillStyle = "#EFECE4";
+        ctx.fillRect(0, 0, width, height);
+
+        // Cover-fit aspect for 1440x900 (1.6) layers
+        const aspect = 1440 / 900;
+        let baseW = width;
+        let baseH = width / aspect;
+        if (baseH < height) {
+          baseH = height;
+          baseW = height * aspect;
+        }
+
+        // Modulate waterfall stream volume near Act II
+        const waterfallGainBoost = Math.exp(-Math.pow((state.scroll - 0.25) / 0.18, 2));
+        if (streamGain && audioCtx && audioCtx.state === "running") {
+          streamGain.gain.setTargetAtTime(0.18 + waterfallGainBoost * 0.46, audioCtx.currentTime, 0.12);
+        }
+
+        // Draw each of the 6 depth layers using explicit per-act framing, alpha, and 2-tier optical bokeh
+        for (let i = 0; i < layers.length; i++) {
+          const layer = layers[i];
+          const ls = cam.layerStates[i];
+          if (layer.loaded && layer.img && ls.alpha > 0.01) {
+            const swayX = (i === 5) ? Math.sin(state.time * 0.75) * 5 : 0;
+            const swayY = (i === 5) ? Math.cos(state.time * 0.62) * 3 : 0;
+
+            const drawW = baseW * ls.scale;
+            const drawH = baseH * ls.scale;
+
+            const offsetX =
+              -state.smoothPX * layer.parallax * 0.48 +
+              ls.x * width +
+              swayX;
+            const offsetY =
+              -state.smoothPY * layer.parallax * 0.30 +
+              ls.y * height +
+              swayY;
+
+            const dx = (width - drawW) * 0.5 + offsetX;
+            const dy = (height - drawH) * 0.5 + offsetY;
+
+            // Compute DoF blur level [0..1]
+            let blurMix = 0;
+            if (state.dofMode === 1) {
+              blurMix = Math.max(0, Math.min(1, ls.blur));
+            } else if (state.dofMode === 2) {
+              blurMix = Math.min(1, Math.abs(layer.z - 0.85) * 1.85);
+            }
+
+            const alpha = ls.alpha;
+            if (blurMix <= 0.02) {
+              ctx.globalAlpha = alpha;
+              ctx.drawImage(layer.img, dx, dy, drawW, drawH);
+            } else if (blurMix < 0.5) {
+              const tMid = blurMix / 0.5;
+              ctx.globalAlpha = alpha * (1 - tMid);
+              ctx.drawImage(layer.img, dx, dy, drawW, drawH);
+              if (layer.blurMid) {
+                ctx.globalAlpha = alpha * tMid;
+                ctx.drawImage(layer.blurMid, dx, dy, drawW, drawH);
+              }
+            } else {
+              const tHeavy = (blurMix - 0.5) / 0.5;
+              if (layer.blurMid) {
+                ctx.globalAlpha = alpha * (1 - tHeavy);
+                ctx.drawImage(layer.blurMid, dx, dy, drawW, drawH);
+              }
+              if (layer.blurHeavy) {
+                ctx.globalAlpha = alpha * tHeavy;
+                ctx.drawImage(layer.blurHeavy, dx, dy, drawW, drawH);
+              }
+            }
+            ctx.globalAlpha = 1;
+
+            // Layer-anchored micro-animations: waterfall shimmer (layer 2) & lantern/steam (layer 4)
+            if (i === 2 && blurMix < 0.55) {
+              const wfX = dx + drawW * 0.345;
+              const wfY = dy + drawH * 0.78;
+              const wfPulse = (0.25 + 0.2 * Math.sin(state.time * 3.1)) * alpha * (1 - blurMix);
+              const wfGrad = ctx.createRadialGradient(wfX, wfY, 2, wfX, wfY, drawW * 0.07);
+              wfGrad.addColorStop(0, `rgba(248, 249, 245, ${(0.45 * wfPulse).toFixed(3)})`);
+              wfGrad.addColorStop(1, "rgba(248, 249, 245, 0)");
+              ctx.fillStyle = wfGrad;
+              ctx.beginPath();
+              ctx.arc(wfX, wfY, drawW * 0.07, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (i === 4 && blurMix < 0.55) {
+              // Warm breathing lantern glow inside the wooden tea pavilion
+              const lx = dx + drawW * 0.688;
+              const ly = dy + drawH * 0.445;
+              const glow = (0.75 + 0.25 * Math.sin(state.time * 2.1)) * alpha * (1 - blurMix);
+              const lGrad = ctx.createRadialGradient(lx, ly, 2, lx, ly, drawW * 0.065);
+              lGrad.addColorStop(0, `rgba(255, 206, 108, ${(0.34 * glow).toFixed(3)})`);
+              lGrad.addColorStop(0.5, `rgba(246, 178, 72, ${(0.14 * glow).toFixed(3)})`);
+              lGrad.addColorStop(1, "rgba(246, 178, 72, 0)");
+              ctx.fillStyle = lGrad;
+              ctx.beginPath();
+              ctx.arc(lx, ly, drawW * 0.065, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Subtle rising tea steam above the low table
+              const sx0 = dx + drawW * 0.732;
+              const sy0 = dy + drawH * 0.505;
+              ctx.save();
+              ctx.strokeStyle = `rgba(252, 250, 244, ${(0.36 * alpha * (1 - blurMix)).toFixed(3)})`;
+              ctx.lineWidth = 1.6;
+              ctx.lineCap = "round";
+              for (let s = 0; s < 2; s++) {
+                ctx.beginPath();
+                for (let k = 0; k <= 12; k++) {
+                  const prog = k / 12;
+                  const wx = sx0 + s * 6 + Math.sin(state.time * 1.9 + prog * 4.5 + s) * (3 + prog * 5);
+                  const wy = sy0 - prog * drawH * 0.048;
+                  if (k === 0) ctx.moveTo(wx, wy);
+                  else ctx.lineTo(wx, wy);
+                }
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+
+          // Sea-of-clouds grounding veil above lower foothills in Act I & Act V
+          if (i === 1 && cam.cloudFloor > 0.02) {
+            const cloudGrad = ctx.createLinearGradient(0, height * 0.44, 0, height);
+            cloudGrad.addColorStop(0, "rgba(239, 236, 228, 0)");
+            cloudGrad.addColorStop(0.38, `rgba(239, 236, 228, ${(0.55 * cam.cloudFloor).toFixed(3)})`);
+            cloudGrad.addColorStop(0.76, `rgba(239, 236, 228, ${(0.92 * cam.cloudFloor).toFixed(3)})`);
+            cloudGrad.addColorStop(1, `rgba(239, 236, 228, ${Math.min(0.98, cam.cloudFloor).toFixed(3)})`);
+            ctx.fillStyle = cloudGrad;
+            ctx.fillRect(0, height * 0.44, width, height * 0.56);
+          }
+
+          // Interleave mist between layers 0..4
+          if (i < 5) {
+            drawMistLayer(i, state.time, cam, baseW, baseH, state.smoothPX, state.smoothPY);
+          }
+        }
+
+        // Foreground atmospheric effects & tea leaves
+        drawAtmosphereEffects(state.time, cam, state.smoothPX, state.smoothPY);
+
+        // Subtle Xuan paper texture overlay
+        const pat = ctx.createPattern(grainCanvas, "repeat");
+        if (pat) {
+          ctx.save();
+          ctx.globalAlpha = 0.25;
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, width, height);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

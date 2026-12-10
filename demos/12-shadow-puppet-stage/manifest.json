@@ -1,0 +1,94 @@
+{
+  "id": "12-shadow-puppet-stage",
+  "order": 12,
+  "title": "华州灯影 · 牵线戏台",
+  "subtitle": "镂空透光皮影与骨骼铰链操控舞台",
+  "summary": "以华州镂空染色牛皮拆件还原五段式皮影关节结构，三根竹签签杆驱动双骨 IK 手臂与摆锤身段物理，配合贴幕/离幕光学景深虚影、油灯呼吸明暗与 WebAudio 传统锣鼓身段编舞。",
+  "family": "tactile",
+  "familyLabel": "03 触感与表面",
+  "capabilities": [
+    "2-Bone IK 竹签牵线",
+    "贴幕/离幕光学景深",
+    "WebAudio 锣鼓点编舞"
+  ],
+  "gesture": "拖拽三根竹签签杆",
+  "gestureIcon": "pointer",
+  "stats": "6 张位图 · Canvas 2D + WebAudio · 0 视频",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "backlit-shadow-screen",
+    "backdrop": "#0C0806",
+    "chrome": "dark",
+    "accent": "#E76F51",
+    "ambienceLabel": "暖灯桑皮影幕 · Backlit Shadow Screen",
+    "note": "四周暗场凸显中央油灯桑皮幕布与镂空牛皮皮影的透光染色质感"
+  },
+  "peel": {
+    "mode": "layers",
+    "headline": "桑皮影幕 + 镂空牛皮五段式关节拆件",
+    "summary": "底层为雕花红木与暖灯桑皮纸亮窗，上方依次叠合下裳战裙、龙纹甲胄、持剑水袖臂、雉鸡翎头茬与前臂骨眼拆件，镂空纹样可直接透出后方油灯暖光。",
+    "items": [
+      {
+        "label": "01 · 暖灯桑皮影幕 (Stage Screen)",
+        "src": "assets/stage_screen.jpg",
+        "tag": "MULBERRY SCREEN"
+      },
+      {
+        "label": "02 · 战裙皂靴下裳 (Legs & Skirt)",
+        "src": "assets/puppet_legs_skirt.png",
+        "tag": "RGBA FILIGREE"
+      },
+      {
+        "label": "03 · 龙纹甲胄上身 (Armored Torso)",
+        "src": "assets/puppet_torso.png",
+        "tag": "RGBA FILIGREE"
+      },
+      {
+        "label": "04 · 持剑水袖后臂 (Sword & Sleeve)",
+        "src": "assets/puppet_weapon_sleeve.png",
+        "tag": "RGBA JOINT"
+      },
+      {
+        "label": "05 · 雉鸡翎武将头茬 (Feathered Head)",
+        "src": "assets/puppet_head.png",
+        "tag": "RGBA CUTOUT"
+      },
+      {
+        "label": "06 · 骨眼开掌前臂 (Front Arm)",
+        "src": "assets/puppet_arm_front.png",
+        "tag": "RGBA JOINT"
+      }
+    ]
+  },
+  "en": {
+    "title": "Huazhou Shadow Puppet Stage",
+    "subtitle": "Backlit Filigree Leather & Articulated Rod Rig",
+    "summary": "Articulated translucent Huazhou leather segments driven by three bamboo control rods, 2-bone IK arms, pendulum robe physics, screen-distance DOF blur, oil-lamp flicker, and WebAudio percussion routines.",
+    "familyLabel": "03 Tactile & Surface",
+    "capabilities": [
+      "2-Bone IK Bamboo Rods",
+      "Screen-Distance Optical DOF",
+      "WebAudio Percussion Dance"
+    ],
+    "gesture": "Drag 3 Bamboo Control Rods",
+    "stats": "6 Assets · Canvas 2D + WebAudio · 0 Video",
+    "stage": {
+      "ambienceLabel": "Backlit Shadow Screen",
+      "note": "A pitch-dark theater focuses attention on the warm oil-lit mulberry paper screen and translucent dyed leather filigree."
+    },
+    "peel": {
+      "headline": "Mulberry Screen + 5-Part Articulated Filigree Leather Rig",
+      "summary": "A carved rosewood & lit mulberry-paper backdrop sits behind articulated legs, dragon-armored torso, sword sleeve, pheasant-plume head, and bone-joint forearm cutouts.",
+      "items": [
+        "01 · Warm Oil-Lit Mulberry Screen",
+        "02 · Armored Skirt & Boots",
+        "03 · Dragon-Patterned Torso",
+        "04 · Sword & Water-Sleeve Rear Arm",
+        "05 · Pheasant-Plume Warrior Head",
+        "06 · Articulated Front Forearm"
+      ]
+    }
+  }
+}

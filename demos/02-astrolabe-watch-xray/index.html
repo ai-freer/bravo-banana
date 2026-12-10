@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天工浑天怀表 — X 光透视镜 & 12 层 2.5D 机械爆炸图</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: #F4F4F5;
+      font-family: "Space Grotesk", "PingFang SC", system-ui, sans-serif;
+      user-select: none;
+    }
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      perspective: 1650px;
+      position: relative;
+      padding-bottom: 64px;
+      cursor: grab;
+    }
+    .stage.is-dragging { cursor: grabbing; }
+    .watch-rig {
+      position: relative;
+      width: min(440px, 74vw, 64vh);
+      aspect-ratio: 1 / 1;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .xray-view {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: opacity 0.22s ease;
+    }
+    .xray-view img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .interior-tick {
+      transform-origin: 50% 71.6%;
+      animation: subtleTick 22s linear infinite;
+    }
+    @keyframes subtleTick {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .exterior-masked {
+      position: absolute;
+      inset: 0;
+    }
+    .lens-ring {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      margin-left: -98px;
+      margin-top: -98px;
+      border-radius: 50%;
+      pointer-events: none;
+      border: 2px solid rgba(255, 224, 115, 0.85);
+      box-shadow:
+        0 0 28px rgba(234, 179, 8, 0.42),
+        inset 0 0 24px rgba(56, 189, 248, 0.3),
+        inset 10px 10px 20px rgba(255, 255, 255, 0.16);
+      background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.14), transparent 58%);
+      transform: translateZ(26px);
+      transition: opacity 0.2s ease;
+    }
+    .lens-crosshair {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 224, 115, 0.45);
+    }
+
+    /* 12-Layer 2.5D Exploded Stack */
+    .explode-stack {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+    /* Central glowing optical guide-axis connecting all 12 layers */
+    .optical-axis {
+      position: absolute;
+      left: 50%;
+      top: 58.1%;
+      width: 960px;
+      height: 2px;
+      margin-left: -480px;
+      background: linear-gradient(90deg, transparent, rgba(234, 179, 8, 0.72) 15%, rgba(255, 244, 180, 0.9) 50%, rgba(234, 179, 8, 0.72) 85%, transparent);
+      box-shadow: 0 0 14px rgba(234, 179, 8, 0.65);
+      transform: rotateY(90deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .exp-layer {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+    .layer-art {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.58));
+      will-change: transform;
+    }
+    /* Non-rotating upright horizontal callouts */
+    .callout {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .callout.is-right {
+      left: 92%;
+    }
+    .callout.is-left {
+      right: 92%;
+      flex-direction: row-reverse;
+    }
+    .callout-line {
+      width: 28px;
+      height: 1.5px;
+      background: #EAB308;
+      box-shadow: 0 0 8px rgba(234, 179, 8, 0.75);
+    }
+    .callout-tag {
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(11, 16, 27, 0.9);
+      border: 1px solid rgba(234, 179, 8, 0.68);
+      font-family: ui-monospace, "PingFang SC", monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FEF08A;
+      letter-spacing: 0.01em;
+    }
+    .explode-stack.hide-labels .callout {
+      display: none;
+    }
+
+    .hud {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 99px;
+      background: rgba(11, 16, 27, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      max-width: 96vw;
+    }
+    .hud label {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      color: #E2E8F0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .hud input[type="range"] {
+      width: 120px;
+      accent-color: #EAB308;
+    }
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 99px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hud-btn.is-active {
+      background: #EAB308;
+      color: #0B101B;
+      border-color: #EAB308;
+    }
+    .hint {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(11, 16, 27, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="hint" id="mode-hint">🔍 移动鼠标启动 X 光透视镜 · 向下滚动拆解 12 层精密机械</div>
+
+  <div class="stage" id="stage">
+    <div class="watch-rig" id="watch-rig">
+      <!-- Closed/X-Ray Mode -->
+      <div class="xray-view" id="xray-view">
+        <img src="assets/watch_interior.png" alt="怀表机芯内部" />
+        <img class="interior-tick" src="assets/layer_06_tourbillon_cage.png" alt="" style="opacity:0.75;" />
+        <img class="exterior-masked" id="exterior-img" src="assets/watch_exterior.png" alt="怀表景泰蓝表盖" />
+        <div class="lens-ring" id="lens-ring"><div class="lens-crosshair"></div></div>
+      </div>
+
+      <!-- 12-Layer 2.5D Exploded Stack -->
+      <div class="explode-stack" id="explode-stack">
+        <div class="optical-axis" id="optical-axis"></div>
+        <!-- L01..L12 populated cleanly with per-layer Z, radial fanout, local gear pivot, and upright callout placement -->
+      </div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <label>
+      12 层爆炸进度
+      <input id="explode-slider" type="range" min="0" max="100" value="0" />
+      <span id="explode-pct">0%</span>
+    </label>
+    <button type="button" class="hud-btn" id="toggle-explode">💥 一键爆炸拆解</button>
+    <button type="button" class="hud-btn" id="hyper-btn">🔭 超距爆炸 (1.6×)</button>
+    <button type="button" class="hud-btn is-active" id="labels-btn">🏷️ 标注：开</button>
+  </div>
+
+  <script>
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    const LAYER_SPECS = [
+      { src: "assets/layer_01_caseback.png",         tag: "L01 · 鎏金雕花底盖",     z: -440, dx:   0, dy:   0, spin:  0, origin: "50% 58.1%", side: "left",  top: "70%" },
+      { src: "assets/layer_02_crown_bow.png",        tag: "L02 · 蟠龙表冠与吊环",   z: -360, dx:   0, dy: -74, spin:  0, origin: "50% 14%", side: "right", top: "10%" },
+      { src: "assets/layer_03_mainplate.png",        tag: "L03 · 镂空黑金主夹板",   z: -280, dx:   0, dy:   0, spin:  0, origin: "50% 58.1%", side: "left",  top: "54%" },
+      { src: "assets/layer_04_going_train.png",      tag: "L04 · 九点发条传动轮系", z: -200, dx: -52, dy:  -6, spin: -9, origin: "30.6% 55.4%", side: "left", top: "38%" },
+      { src: "assets/layer_05_blued_star_wheel.png", tag: "L05 · 三点烤蓝星象轮",   z: -120, dx:  54, dy:   4, spin: 12, origin: "68.1% 57.4%", side: "right", top: "56%" },
+      { src: "assets/layer_06_tourbillon_cage.png",  tag: "L06 · 六点陀飞轮擒纵笼", z:  -40, dx:   0, dy:  56, spin: 18, origin: "50.0% 71.6%", side: "left", top: "78%" },
+      { src: "assets/layer_07_sun_moon_subdial.png", tag: "L07 · 十二点日月星轨盘", z:   40, dx:   0, dy: -52, spin: -5, origin: "50.0% 43.6%", side: "right", top: "24%" },
+      { src: "assets/layer_08_skeleton_bridges.png", tag: "L08 · 雕花鎏金过桥骨架", z:  120, dx:   0, dy:   0, spin:  0, origin: "50% 58.1%", side: "right", top: "72%" },
+      { src: "assets/layer_09_ruby_jewels.png",      tag: "L09 · 红宝石轴眼与螺钉", z:  200, dx:   0, dy:   0, spin:  0, origin: "50% 58.1%", side: "left",  top: "24%" },
+      { src: "assets/layer_10_astrolabe_ring.png",   tag: "L10 · 浑天周天刻度内圈", z:  280, dx:   0, dy:   0, spin:  2, origin: "50% 58.1%", side: "right", top: "40%" },
+      { src: "assets/layer_11_dragon_bezel.png",     tag: "L11 · 双龙戏珠雕花外圈", z:  360, dx:   0, dy:   0, spin:  0, origin: "50% 58.1%", side: "left",  top: "64%" },
+      { src: "assets/layer_12_cloisonne_cover.png",  tag: "L12 · 景泰蓝星宿表盖",   z:  440, dx:   0, dy:   0, spin:  0, origin: "50% 58.1%", side: "right", top: "30%" }
+    ];
+
+    const stage = document.getElementById("stage");
+    const rig = document.getElementById("watch-rig");
+    const xrayView = document.getElementById("xray-view");
+    const exteriorImg = document.getElementById("exterior-img");
+    const lensRing = document.getElementById("lens-ring");
+    const explodeStack = document.getElementById("explode-stack");
+    const opticalAxis = document.getElementById("optical-axis");
+    const slider = document.getElementById("explode-slider");
+    const pctEl = document.getElementById("explode-pct");
+    const toggleBtn = document.getElementById("toggle-explode");
+    const hyperBtn = document.getElementById("hyper-btn");
+    const labelsBtn = document.getElementById("labels-btn");
+    const modeHint = document.getElementById("mode-hint");
+
+    const layerNodes = LAYER_SPECS.map((spec) => {
+      const wrap = document.createElement("div");
+      wrap.className = "exp-layer";
+
+      const art = document.createElement("img");
+      art.className = "layer-art";
+      art.src = spec.src;
+      art.alt = spec.tag;
+      art.draggable = false;
+      art.style.transformOrigin = spec.origin;
+
+      const callout = document.createElement("div");
+      callout.className = `callout ${spec.side === "left" ? "is-left" : "is-right"}`;
+      callout.style.top = spec.top;
+      callout.innerHTML = `<span class="callout-line"></span><span class="callout-tag">${spec.tag}</span>`;
+
+      wrap.appendChild(art);
+      wrap.appendChild(callout);
+      explodeStack.appendChild(wrap);
+      return { wrap, art, callout, spec };
+    });
+
+    let explodeTarget = 0;
+    let explodeCur = 0;
+    let hyperMode = false;
+    let showLabels = true;
+    let lx = 0.5, ly = 0.5;
+    let orbitYaw = -36;
+    let orbitPitch = 22;
+    let dragging = false;
+    let dragStart = null;
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (explodeCur < 0.08) return;
+      dragging = true;
+      stage.classList.add("is-dragging");
+      stage.setPointerCapture(e.pointerId);
+      dragStart = { x: e.clientX, y: e.clientY, yaw: orbitYaw, pitch: orbitPitch };
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (dragging && dragStart) {
+        orbitYaw = Math.max(-72, Math.min(72, dragStart.yaw + (e.clientX - dragStart.x) * 0.22));
+        orbitPitch = Math.max(-45, Math.min(55, dragStart.pitch - (e.clientY - dragStart.y) * 0.18));
+        return;
+      }
+      const rect = rig.getBoundingClientRect();
+      if (!rect.width) return;
+      lx = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+      ly = Math.max(0.08, Math.min(0.92, (e.clientY - rect.top) / rect.height));
+    });
+    const endDrag = () => {
+      dragging = false;
+      dragStart = null;
+      stage.classList.remove("is-dragging");
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+
+    window.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      explodeTarget = Math.max(0, Math.min(1, explodeTarget + e.deltaY * 0.0012));
+      slider.value = String(Math.round(explodeTarget * 100));
+    }, { passive: false });
+
+    slider.addEventListener("input", () => {
+      explodeTarget = Number(slider.value) / 100;
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      explodeTarget = explodeTarget > 0.5 ? 0 : 1;
+      slider.value = String(Math.round(explodeTarget * 100));
+    });
+
+    hyperBtn.addEventListener("click", () => {
+      hyperMode = !hyperMode;
+      hyperBtn.classList.toggle("is-active", hyperMode);
+      if (hyperMode && explodeTarget < 0.5) {
+        explodeTarget = 1;
+        slider.value = "100";
+      }
+    });
+
+    labelsBtn.addEventListener("click", () => {
+      showLabels = !showLabels;
+      labelsBtn.classList.toggle("is-active", showLabels);
+      labelsBtn.textContent = showLabels ? "🏷️ 标注：开" : "🏷️ 标注：关";
+      explodeStack.classList.toggle("hide-labels", !showLabels);
+    });
+
+    function tick(now) {
+      const t = now * 0.001;
+      explodeCur += (explodeTarget - explodeCur) * 0.1;
+
+      const pct = Math.round(explodeCur * 100);
+      pctEl.textContent = `${pct}%`;
+      toggleBtn.classList.toggle("is-active", explodeTarget > 0.5);
+      toggleBtn.textContent = explodeTarget > 0.5 ? "🔧 复位合盖" : "💥 一键爆炸拆解";
+
+      const px = lx * 100;
+      const py = ly * 100;
+      const mask = `radial-gradient(circle 96px at ${px.toFixed(1)}% ${py.toFixed(1)}%, transparent 0%, transparent 72%, rgba(0,0,0,0.4) 88%, black 100%)`;
+      exteriorImg.style.webkitMaskImage = mask;
+      exteriorImg.style.maskImage = mask;
+
+      lensRing.style.left = `${px.toFixed(1)}%`;
+      lensRing.style.top = `${py.toFixed(1)}%`;
+
+      const inExplode = explodeCur > 0.05;
+      xrayView.style.opacity = String(Math.max(0, 1 - explodeCur * 4.5));
+      lensRing.style.opacity = String(Math.max(0, 1 - explodeCur * 5.0));
+      explodeStack.style.opacity = String(Math.min(1, explodeCur * 4.5));
+      opticalAxis.style.opacity = String(Math.max(0, (explodeCur - 0.15) * 0.85));
+
+      const spreadMul = hyperMode ? 1.32 : 1.0;
+      const rotX = explodeCur * orbitPitch + (1 - explodeCur) * (ly - 0.5) * -10;
+      const rotY = explodeCur * (orbitYaw + Math.sin(t * 0.55) * 3.0) + (1 - explodeCur) * (lx - 0.5) * 12;
+      const scale = 1 - explodeCur * (hyperMode ? 0.40 : 0.26);
+      rig.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+
+      layerNodes.forEach(({ wrap, art, callout, spec }) => {
+        const z = spec.z * explodeCur * spreadMul;
+        const dx = spec.dx * explodeCur * spreadMul;
+        const dy = spec.dy * explodeCur * spreadMul;
+        wrap.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, ${z.toFixed(1)}px)`;
+        if (spec.spin !== 0) {
+          art.style.transform = `rotateZ(${(t * spec.spin * explodeCur).toFixed(2)}deg)`;
+        }
+        callout.style.opacity = explodeCur > 0.55 ? String((explodeCur - 0.55) / 0.45) : "0";
+      });
+
+      modeHint.textContent = inExplode
+        ? "💥 12 层精密机械爆炸 · 滚轮控制深度 / 拖拽画面可 3D 环绕视角"
+        : "🔍 移动鼠标启动 X 光透视镜 · 向下滚动拆解 12 层精密机械";
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

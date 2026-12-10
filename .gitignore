@@ -1,0 +1,8 @@
+/.firebase/
+/dist/
+.DS_Store
+__pycache__/
+node_modules/
+firebase-debug*.log
+.env
+.env.*

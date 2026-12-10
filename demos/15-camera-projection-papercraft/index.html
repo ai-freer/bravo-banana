@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>潮玩纸模刀版台 · Bravo Banana #15</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --bg: #EDEAE2;
+      --panel-bg: #F6F3EC;
+      --card-bg: rgba(252, 250, 245, 0.88);
+      --ink: #1E2430;
+      --ink-muted: #666D7A;
+      --line: rgba(30, 36, 48, 0.14);
+      --accent: #FF6B35;
+      --teal: #2EC4B6;
+      --yellow: #FFD166;
+      --shadow: 0 10px 30px rgba(30, 36, 48, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    .bench {
+      display: grid;
+      grid-template-columns: minmax(340px, 45%) 1fr;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* Left 2D UV Pane */
+    .pane-2d {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #F4F0E7;
+      border-right: 1px solid var(--line);
+      padding: 64px 16px 14px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .pane-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.18);
+    }
+
+    .badge-dot.teal {
+      background: var(--teal);
+      box-shadow: 0 0 0 3px rgba(46, 196, 182, 0.18);
+    }
+
+    .face-pill {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 36, 48, 0.07);
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .face-pill.active {
+      background: var(--accent);
+      color: #FFF;
+    }
+
+    .uv-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FAF8F2;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 4px rgba(30, 36, 48, 0.05);
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    #uvCanvas {
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      cursor: crosshair;
+      box-shadow: 0 4px 18px rgba(30, 36, 48, 0.08);
+    }
+
+    .stamp-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .group-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+      margin-right: 2px;
+    }
+
+    .stamp-btn, .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #FFF;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .stamp-btn:hover, .ctrl-btn:hover {
+      border-color: rgba(30, 36, 48, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .stamp-btn.active {
+      background: var(--ink);
+      color: #FFD166;
+      border-color: var(--ink);
+      box-shadow: 0 3px 10px rgba(30, 36, 48, 0.18);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent);
+      color: #FFF;
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #EB5A25;
+      border-color: #EB5A25;
+    }
+
+    .ctrl-btn.teal-active {
+      background: var(--teal);
+      color: #FFF;
+      border-color: var(--teal);
+    }
+
+    .swatch-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #FFF;
+      box-shadow: 0 0 0 1px rgba(30, 36, 48, 0.22);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      padding: 0;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px var(--ink);
+      transform: scale(1.12);
+    }
+
+    /* Right 3D WebGL2 Pane */
+    .pane-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      background:
+        radial-gradient(circle at 52% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(237, 234, 226, 0.0) 68%),
+        linear-gradient(180deg, #EFECE4 0%, #E7E3D9 100%);
+    }
+
+    #glCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #glCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    #glCanvas.can-stamp {
+      cursor: crosshair;
+    }
+
+    /* Top Right Stage Header inside 3D pane */
+    .hud-top-right {
+      position: absolute;
+      top: 64px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 10px;
+    }
+
+    .hud-chip {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .hud-mono {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Bottom 3D Control Dock */
+    .hud-dock {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fold-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .fold-label {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .fold-val {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--pct, 100%), rgba(30, 36, 48, 0.14) var(--pct, 100%));
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFF;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(30, 36, 48, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Subtle floating center badge linking 2D <-> 3D */
+    .bridge-pill {
+      position: absolute;
+      left: 45%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFF;
+      border: 3px solid #FAF8F2;
+      box-shadow: 0 4px 14px rgba(255, 107, 53, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    /* Subtle top brand strip clear of theater chrome */
+    .bench-ribbon {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(30, 36, 48, 0.90);
+      color: #F6F3EC;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(30, 36, 48, 0.16);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .bench-ribbon strong {
+      color: var(--yellow);
+    }
+
+    .toast {
+      position: absolute;
+      top: 108px;
+      right: 20px;
+      background: rgba(30, 36, 48, 0.92);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .bench {
+        grid-template-columns: 1fr;
+        grid-template-rows: 46% 54%;
+      }
+      .pane-2d {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        padding: 50px 12px 8px;
+      }
+      .bridge-pill {
+        left: 50%;
+        top: 46%;
+      }
+      .hud-top-right {
+        top: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bench-ribbon">
+    <span><strong>#15</strong> 潮玩纸模刀版台</span>
+    <span style="opacity:0.4">|</span>
+    <span>2D UV 平面贴花 ↔ 3D 实时折叠与相机投射</span>
+  </div>
+
+  <div class="bridge-pill" title="2D UV ↔ 3D 同步">↔</div>
+
+  <main class="bench">
+    <!-- LEFT PANE: 2D UV DIE-CUT NET -->
+    <section class="pane-2d">
+      <div class="pane-header">
+        <div class="pane-title">
+          <span class="badge-dot"></span>
+          <span>2D UV 刀版图纸 · DIE-CUT NET</span>
+        </div>
+        <div id="hoverPill2D" class="face-pill">悬停面预览 · 点击贴花</div>
+      </div>
+
+      <div class="uv-stage">
+        <canvas id="uvCanvas" width="1024" height="1024"></canvas>
+      </div>
+
+      <div class="stamp-bar">
+        <div class="tool-group">
+          <span class="group-label">贴花</span>
+          <button class="stamp-btn active" data-stamp="banana">🍌 香蕉徽章</button>
+          <button class="stamp-btn" data-stamp="star">★ 霓虹星</button>
+          <button class="stamp-btn" data-stamp="ramen">赛博拉面</button>
+          <button class="stamp-btn" data-stamp="soldout">SOLD OUT</button>
+          <button class="stamp-btn" data-stamp="open24">24H</button>
+        </div>
+
+        <div class="tool-group">
+          <span class="group-label">配色</span>
+          <button class="swatch-btn active" data-tint="none" title="原色卡纸" style="background: #F5F1E8;"></button>
+          <button class="swatch-btn" data-tint="coral" title="珊瑚橘滤镜" style="background: #FF6B35;"></button>
+          <button class="swatch-btn" data-tint="mint" title="薄荷青滤镜" style="background: #2EC4B6;"></button>
+          <button class="swatch-btn" data-tint="cyber" title="赛博夜靛" style="background: #5E60CE;"></button>
+        </div>
+
+        <div class="tool-group">
+          <button id="btnUndo" class="ctrl-btn" title="撤销上一次贴花">撤销</button>
+          <button id="btnReset" class="ctrl-btn" title="重置刀版原图">重置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: WEBGL2 3D FOLDING & PROJECTION STAGE -->
+    <section class="pane-3d">
+      <canvas id="glCanvas"></canvas>
+
+      <div class="hud-top-right">
+        <div class="hud-chip">
+          <span class="badge-dot teal"></span>
+          <span>WebGL2 实时折纸</span>
+          <span id="camReadout" class="hud-mono">YAW -32° · PITCH 15°</span>
+        </div>
+        <div class="hud-chip">
+          <span id="stampCount" class="hud-mono">贴花 0 枚 · 拖拽环绕 / 滚轮缩放</span>
+        </div>
+      </div>
+
+      <div id="toast" class="toast">已锁定相机投射 Sweet-Spot 机位</div>
+
+      <div class="hud-dock">
+        <div class="dock-row">
+          <div class="fold-slider-wrap">
+            <span class="fold-label">折叠进度 Fold</span>
+            <input id="foldSlider" type="range" min="0" max="100" step="0.5" value="100" />
+            <span id="foldVal" class="fold-val">100%</span>
+          </div>
+          <div class="tool-group">
+            <button class="ctrl-btn" data-fold="0">展开 0%</button>
+            <button class="ctrl-btn" data-fold="55">半折 55%</button>
+            <button class="ctrl-btn" data-fold="100">成盒 100%</button>
+          </div>
+        </div>
+
+        <div class="dock-row">
+          <div class="tool-group">
+            <button id="btnSweetSpot" class="ctrl-btn primary">🎯 投射机位锁 Sweet-Spot</button>
+            <button id="btnRays" class="ctrl-btn teal-active">投射视线框 ON</button>
+            <button id="btnAutoFold" class="ctrl-btn">自动折叠动画</button>
+          </div>
+          <div class="tool-group">
+            <span class="group-label">正交机位</span>
+            <button class="ctrl-btn" data-view="front">正立面</button>
+            <button class="ctrl-btn" data-view="left">街机侧</button>
+            <button class="ctrl-btn" data-view="right">贩卖机</button>
+            <button class="ctrl-btn" data-view="back">后门</button>
+            <button class="ctrl-btn" data-view="top">俯视</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Parent Bravo Banana theater keyboard bridge (mandatory)
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    (() => {
+      "use strict";
+
+      // ================================================================
+      // 1. SHARED PAPERCRAFT GEOMETRY & UV DEFINITION (1024x1024)
+      // ================================================================
+      const S = 184.0;
+      const W = 258 / S;         // 1.40217
+      const D = 184 / S;         // 1.00000
+      const H = 206 / S;         // 1.11957
+      const R_SLOPE = 107 / S;   // 0.58152
+      const A_LEN = 44 / S;      // 0.23913
+      const G_H = Math.sqrt(Math.max(0.001, R_SLOPE * R_SLOPE - (D * 0.5) * (D * 0.5))); // ~0.2969
+      const TAB_W = 24 / S;      // 0.13043
+
+      const PANELS = [
+        { id: 1, key: "front",       label: "01 · 正门拉面柜台 (FRONT)",      uv: [254, 440, 512, 646], kind: "rect", stampable: true },
+        { id: 2, key: "left",        label: "02 · 左侧街机墙面 (LEFT)",       uv: [70,  440, 254, 646], kind: "rect", stampable: true },
+        { id: 3, key: "right",       label: "03 · 右侧自动贩卖机 (RIGHT)",    uv: [512, 440, 696, 646], kind: "rect", stampable: true },
+        { id: 4, key: "back",        label: "04 · 后部维修门 (BACK)",         uv: [696, 440, 954, 646], kind: "rect", stampable: true },
+        { id: 5, key: "base",        label: "05 · 底部平面地台 (BASE)",       uv: [254, 646, 512, 830], kind: "rect", stampable: true },
+        { id: 6, key: "awning",      label: "06 · 条纹遮阳雨棚 (AWNING)",     uv: [254, 396, 512, 440], kind: "rect", stampable: true },
+        { id: 7, key: "roof_back",   label: "07 · 后坡浪板屋顶 (ROOF BACK)",  uv: [696, 333, 954, 440], kind: "rect", stampable: true },
+        { id: 8, key: "roof_front",  label: "08 · 前坡赤陶瓦顶 (ROOF FRONT)", uv: [696, 226, 954, 333], kind: "rect", stampable: true },
+        { id: 9, key: "gable_left",  label: "09 · 左山墙三角 (GABLE L)",      uvPts: [[70, 440], [254, 440], [162, 386]], kind: "tri", stampable: true },
+        { id: 10, key: "gable_right",label: "10 · 右山墙三角 (GABLE R)",      uvPts: [[512, 440], [696, 440], [604, 386]], kind: "tri", stampable: true },
+      ];
+
+      // ================================================================
+      // 2. WEBAUDIO TACTILE PAPER SOUND SYNTH (Zero external files)
+      // ================================================================
+      let audioCtx = null;
+      function playTactileClick(freq = 540, dur = 0.045, gainVal = 0.06) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.45, now + dur);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (_) {}
+      }
+
+      // ================================================================
+      // 3. STATE & OFFSCREEN 1024x1024 PAINT CANVAS
+      // ================================================================
+      const uvCanvas = document.getElementById("uvCanvas");
+      const uvCtx = uvCanvas.getContext("2d");
+      const paintCanvas = document.createElement("canvas");
+      paintCanvas.width = 1024;
+      paintCanvas.height = 1024;
+      const paintCtx = paintCanvas.getContext("2d");
+
+      const baseImg = new Image();
+      const aoImg = new Image();
+      let baseLoaded = false;
+      let aoLoaded = false;
+
+      const state = {
+        fold: 1.0,
+        targetFold: 1.0,
+        autoFold: false,
+        autoDir: -1,
+        yaw: -32 * Math.PI / 180,
+        pitch: 17 * Math.PI / 180,
+        dist: 4.75,
+        targetYaw: -32 * Math.PI / 180,
+        targetPitch: 17 * Math.PI / 180,
+        targetDist: 4.75,
+        camAnimating: false,
+        hoveredPanelId: 0,
+        uvCursor: null, // {x, y} in 0..1024
+        activeStamp: "banana",
+        activeTint: "none",
+        stampCount: 0,
+        showRays: true,
+        undoStack: [],
+        sheetDirty: true,
+      };
+
+      const TINT_COLORS = {
+        none: null,
+        coral: "rgba(255, 107, 53, 0.22)",
+        mint:  "rgba(46, 196, 182, 0.22)",
+        cyber: "rgba(94, 96, 206, 0.24)",
+      };
+
+      function resetPaintCanvas() {
+        if (!baseLoaded) return;
+        paintCtx.clearRect(0, 0, 1024, 1024);
+        paintCtx.drawImage(baseImg, 0, 0, 1024, 1024);
+        state.undoStack = [];
+        state.stampCount = 0;
+        updateStampCounter();
+        state.sheetDirty = true;
+      }
+
+      function pushUndo() {
+        if (state.undoStack.length >= 16) state.undoStack.shift();
+        state.undoStack.push({
+          img: paintCtx.getImageData(0, 0, 1024, 1024),
+          count: state.stampCount,
+        });
+      }
+
+      function undoStamp() {
+        const snap = state.undoStack.pop();
+        if (!snap) return;
+        paintCtx.putImageData(snap.img, 0, 0);
+        state.stampCount = snap.count;
+        updateStampCounter();
+        state.sheetDirty = true;
+        playTactileClick(420, 0.05, 0.05);
+      }
+
+      function updateStampCounter() {
+        document.getElementById("stampCount").textContent =
+          `贴花 ${state.stampCount} 枚 · 拖拽环绕 / 滚轮缩放`;
+      }
+
+      function pointInTri(px, py, a, b, c) {
+        const v0x = c[0] - a[0], v0y = c[1] - a[1];
+        const v1x = b[0] - a[0], v1y = b[1] - a[1];
+        const v2x = px - a[0], v2y = py - a[1];
+        const dot00 = v0x * v0x + v0y * v0y;
+        const dot01 = v0x * v1x + v0y * v1y;
+        const dot02 = v0x * v2x + v0y * v2y;
+        const dot11 = v1x * v1x + v1y * v1y;
+        const dot12 = v1x * v2x + v1y * v2y;
+        const denom = dot00 * dot11 - dot01 * dot01;
+        if (Math.abs(denom) < 1e-6) return false;
+        const inv = 1 / denom;
+        const u = (dot11 * dot02 - dot01 * dot12) * inv;
+        const v = (dot00 * dot12 - dot01 * dot02) * inv;
+        return u >= 0 && v >= 0 && u + v <= 1;
+      }
+
+      function findPanelAtUV(px, py) {
+        for (const p of PANELS) {
+          if (p.kind === "rect") {
+            const [x0, y0, x1, y1] = p.uv;
+            if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return p;
+          } else if (p.kind === "tri") {
+            const [a, b, c] = p.uvPts;
+            if (pointInTri(px, py, a, b, c)) return p;
+          }
+        }
+        return null;
+      }
+
+      function drawStampGraphic(ctx, stampType, x, y, alpha = 1.0, scale = 1.0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
+
+        if (stampType === "banana") {
+          ctx.rotate(-0.18);
+          ctx.beginPath();
+          ctx.arc(0, 0, 21, 0, Math.PI * 2);
+          ctx.fillStyle = "#1E2430";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#FFD166";
+          ctx.stroke();
+          // Cute crescent banana icon
+          ctx.beginPath();
+          ctx.moveTo(-8, 8);
+          ctx.quadraticCurveTo(4, 10, 10, -8);
+          ctx.quadraticCurveTo(6, -12, 4, -8);
+          ctx.quadraticCurveTo(-1, 2, -10, 4);
+          ctx.closePath();
+          ctx.fillStyle = "#FFD166";
+          ctx.fill();
+          ctx.fillStyle = "#FF6B35";
+          ctx.beginPath();
+          ctx.arc(5, -8, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (stampType === "star") {
+          ctx.rotate(0.12);
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 22 : 10;
+            const a = (i * Math.PI) / 5 - Math.PI / 2;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath();
+          ctx.fillStyle = "#FFD166";
+          ctx.fill();
+          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = "#1E2430";
+          ctx.stroke();
+          ctx.fillStyle = "#FF6B35";
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (stampType === "ramen") {
+          ctx.rotate(-0.06);
+          ctx.fillStyle = "#FF6B35";
+          ctx.strokeStyle = "#1E2430";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-36, -13, 72, 26, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "bold 13px -apple-system, PingFang SC, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("赛博拉面", 0, 1);
+        } else if (stampType === "soldout") {
+          ctx.rotate(-0.22);
+          ctx.fillStyle = "rgba(255, 245, 240, 0.92)";
+          ctx.strokeStyle = "#E63946";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-38, -12, 76, 24, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#E63946";
+          ctx.font = "900 12px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("SOLD OUT", 0, 1);
+        } else if (stampType === "open24") {
+          ctx.rotate(0.08);
+          ctx.fillStyle = "#1E2430";
+          ctx.strokeStyle = "#2EC4B6";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-24, -13, 48, 26, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#2EC4B6";
+          ctx.font = "900 13px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("24H", 0, 1);
+        }
+
+        ctx.restore();
+      }
+
+      function applyStampAtUV(px, py) {
+        const panel = findPanelAtUV(px, py);
+        if (!panel || !baseLoaded) return false;
+        pushUndo();
+
+        paintCtx.save();
+        // Clip strictly to the target panel so stickers never bleed across fold cuts
+        paintCtx.beginPath();
+        if (panel.kind === "rect") {
+          const [x0, y0, x1, y1] = panel.uv;
+          paintCtx.rect(x0, y0, x1 - x0, y1 - y0);
+        } else {
+          const [a, b, c] = panel.uvPts;
+          paintCtx.moveTo(a[0], a[1]);
+          paintCtx.lineTo(b[0], b[1]);
+          paintCtx.lineTo(c[0], c[1]);
+          paintCtx.closePath();
+        }
+        paintCtx.clip();
+
+        // Optional colorway accent wash on panel if selected
+        if (state.activeTint !== "none") {
+          paintCtx.fillStyle = TINT_COLORS[state.activeTint];
+          paintCtx.globalCompositeOperation = "multiply";
+          paintCtx.fillRect(0, 0, 1024, 1024);
+          paintCtx.globalCompositeOperation = "source-over";
+        }
+
+        drawStampGraphic(paintCtx, state.activeStamp, px, py, 0.96, 1.0);
+        paintCtx.restore();
+
+        state.stampCount += 1;
+        updateStampCounter();
+        state.sheetDirty = true;
+        playTactileClick(680 + Math.random() * 120, 0.045, 0.07);
+        return true;
+      }
+
+      function render2DOverlay() {
+        uvCtx.clearRect(0, 0, 1024, 1024);
+        if (baseLoaded) {
+          uvCtx.drawImage(paintCanvas, 0, 0);
+        }
+
+        // Highlight hovered panel (works whether hovered in 2D OR 3D!)
+        if (state.hoveredPanelId > 0) {
+          const p = PANELS.find((item) => item.id === state.hoveredPanelId);
+          if (p) {
+            uvCtx.save();
+            uvCtx.beginPath();
+            if (p.kind === "rect") {
+              const [x0, y0, x1, y1] = p.uv;
+              uvCtx.rect(x0, y0, x1 - x0, y1 - y0);
+            } else {
+              const [a, b, c] = p.uvPts;
+              uvCtx.moveTo(a[0], a[1]);
+              uvCtx.lineTo(b[0], b[1]);
+              uvCtx.lineTo(c[0], c[1]);
+              uvCtx.closePath();
+            }
+            uvCtx.fillStyle = "rgba(255, 107, 53, 0.14)";
+            uvCtx.fill();
+            uvCtx.lineWidth = 4;
+            uvCtx.strokeStyle = "#FF6B35";
+            uvCtx.stroke();
+            uvCtx.restore();
+          }
+        }
+
+        // Ghost stamp preview under 2D mouse
+        if (state.uvCursor && state.hoveredPanelId > 0) {
+          drawStampGraphic(uvCtx, state.activeStamp, state.uvCursor.x, state.uvCursor.y, 0.72, 1.0);
+        }
+      }
+
+      // ================================================================
+      // 4. MATRIX MATH & HIERARCHICAL HINGE TREE (3D PAPERCRAFT)
+      // ================================================================
+      function matIdentity() {
+        return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+      }
+
+      function matMul(a, b) {
+        const out = new Float32Array(16);
+        for (let col = 0; col < 4; col++) {
+          const b0 = b[col * 4], b1 = b[col * 4 + 1], b2 = b[col * 4 + 2], b3 = b[col * 4 + 3];
+          out[col * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+          out[col * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+          out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+          out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+        }
+        return out;
+      }
+
+      function matTranslate(x, y, z) {
+        const m = matIdentity();
+        m[12] = x; m[13] = y; m[14] = z;
+        return m;
+      }
+
+      function matRotX(rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+      }
+
+      function matRotY(rad) {
+        const c = Math.cos(rad), s = Math.sin(rad);
+        return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+      }
+
+      function matPerspective(fovy, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovy * 0.5);
+        const nf = 1.0 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0,
+        ]);
+      }
+
+      function matLookAt(eye, center, up) {
+        let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+        return new Float32Array([
+          xx, yx, zx, 0,
+          xy, yy, zy, 0,
+          xz, yz, zz, 0,
+          -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+          -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+          -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+          1,
+        ]);
+      }
+
+      function matInvert4(m) {
+        const inv = new Float32Array(16);
+        inv[0]  =  m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+        inv[4]  = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+        inv[8]  =  m[4]*m[9]*m[15]  - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+        inv[12] = -m[4]*m[9]*m[14]  + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+        inv[1]  = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+        inv[5]  =  m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+        inv[9]  = -m[0]*m[9]*m[15]  + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+        inv[13] =  m[0]*m[9]*m[14]  - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+        inv[2]  =  m[1]*m[6]*m[15]  - m[1]*m[7]*m[14]  - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7]  - m[13]*m[3]*m[6];
+        inv[6]  = -m[0]*m[6]*m[15]  + m[0]*m[7]*m[14]  + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7]  + m[12]*m[3]*m[6];
+        inv[10] =  m[0]*m[5]*m[15]  - m[0]*m[7]*m[13]  - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7]  - m[12]*m[3]*m[5];
+        inv[14] = -m[0]*m[5]*m[14]  + m[0]*m[6]*m[13]  + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6]  + m[12]*m[2]*m[5];
+        inv[3]  = -m[1]*m[6]*m[11]  + m[1]*m[7]*m[10]  + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7]   + m[9]*m[3]*m[6];
+        inv[7]  =  m[0]*m[6]*m[11]  - m[0]*m[7]*m[10]  - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7]   - m[8]*m[3]*m[6];
+        inv[11] = -m[0]*m[5]*m[11]  + m[0]*m[7]*m[9]   + m[4]*m[1]*m[11] - m[4]*m[3]*m[9]  - m[8]*m[1]*m[7]   + m[8]*m[3]*m[5];
+        inv[15] =  m[0]*m[5]*m[10]  - m[0]*m[6]*m[9]   - m[4]*m[1]*m[10] + m[4]*m[2]*m[9]  + m[8]*m[1]*m[6]   - m[8]*m[2]*m[5];
+        let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+        if (Math.abs(det) < 1e-8) return null;
+        det = 1.0 / det;
+        for (let i = 0; i < 16; i++) inv[i] *= det;
+        return inv;
+      }
+
+      function transformPoint(m, p) {
+        const x = p[0], y = p[1], z = p[2];
+        const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1;
+        return [
+          (m[0] * x + m[4] * y + m[8]  * z + m[12]) / w,
+          (m[1] * x + m[5] * y + m[9]  * z + m[13]) / w,
+          (m[2] * x + m[6] * y + m[10] * z + m[14]) / w,
+        ];
+      }
+
+      function smoothstep(a, b, x) {
+        const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function buildFoldedParts(t) {
+        const fWall = smoothstep(0.0, 0.72, t);
+        const fBase = smoothstep(0.04, 0.78, t);
+        const fRoof = smoothstep(0.28, 0.95, t);
+        const fAwn  = smoothstep(0.45, 1.00, t);
+        const fTab  = smoothstep(0.15, 0.85, t);
+
+        const zShift = (H * 0.5) * (1 - fWall) + (D * 0.5) * fWall;
+        const mFront = matMul(matTranslate(0, 0, zShift), matRotX(-Math.PI * 0.5 * (1 - fWall)));
+        const mBase  = matMul(mFront, matRotX(Math.PI * 0.5 * fBase));
+        const mAwn   = matMul(mFront, matMul(matTranslate(0, H, 0), matRotX(96 * Math.PI / 180 * fAwn)));
+
+        const mLeft  = matMul(mFront, matMul(matTranslate(-W * 0.5, 0, 0), matRotY(-Math.PI * 0.5 * fWall)));
+        const mRight = matMul(mFront, matMul(matTranslate( W * 0.5, 0, 0), matRotY( Math.PI * 0.5 * fWall)));
+        const mBack  = matMul(mRight, matMul(matTranslate(D, 0, 0), matRotY(Math.PI * 0.5 * fWall)));
+
+        const roofAlpha = Math.acos(G_H / R_SLOPE); // ~59.3 deg
+        const mRoofBack  = matMul(mBack, matMul(matTranslate(0, H, 0), matRotX(-roofAlpha * fRoof)));
+        const mRoofFront = matMul(mRoofBack, matMul(matTranslate(0, R_SLOPE, 0), matRotX(-(Math.PI - 2 * roofAlpha) * fRoof)));
+
+        // Glue tabs
+        const mTabLeft   = matMul(mLeft, matMul(matTranslate(-D, 0, 0), matRotY(-88 * Math.PI / 180 * fTab)));
+        const mTabBack   = matMul(mBack, matMul(matTranslate( W, 0, 0), matRotY( 88 * Math.PI / 180 * fTab)));
+        const mTabBaseB  = matMul(mBase, matMul(matTranslate(0, -D, 0), matRotX( 88 * Math.PI / 180 * fTab)));
+        const mTabBaseL  = matMul(mBase, matMul(matTranslate(-W * 0.5, 0, 0), matRotY(-88 * Math.PI / 180 * fTab)));
+        const mTabBaseR  = matMul(mBase, matMul(matTranslate( W * 0.5, 0, 0), matRotY( 88 * Math.PI / 180 * fTab)));
+        const mTabRoof   = matMul(mRoofFront, matMul(matTranslate(0, R_SLOPE, 0), matRotX(-88 * Math.PI / 180 * fTab)));
+
+        const uv = (px, py) => [px / 1024, py / 1024];
+
+        const rawParts = [
+          // Main walls & panels
+          {
+            id: 1, name: "front", mat: mFront, doubleAwning: 0,
+            tris: [
+              [[-W/2, H, 0], [W/2, H, 0], [W/2, 0, 0], uv(254, 440), uv(512, 440), uv(512, 646)],
+              [[-W/2, H, 0], [W/2, 0, 0], [-W/2, 0, 0], uv(254, 440), uv(512, 646), uv(254, 646)],
+            ],
+          },
+          {
+            id: 2, name: "left", mat: mLeft, doubleAwning: 0,
+            tris: [
+              [[-D, H, 0], [0, H, 0], [0, 0, 0], uv(70, 440), uv(254, 440), uv(254, 646)],
+              [[-D, H, 0], [0, 0, 0], [-D, 0, 0], uv(70, 440), uv(254, 646), uv(70, 646)],
+            ],
+          },
+          {
+            id: 3, name: "right", mat: mRight, doubleAwning: 0,
+            tris: [
+              [[0, H, 0], [D, H, 0], [D, 0, 0], uv(512, 440), uv(696, 440), uv(696, 646)],
+              [[0, H, 0], [D, 0, 0], [0, 0, 0], uv(512, 440), uv(696, 646), uv(512, 646)],
+            ],
+          },
+          {
+            id: 4, name: "back", mat: mBack, doubleAwning: 0,
+            tris: [
+              [[0, H, 0], [W, H, 0], [W, 0, 0], uv(696, 440), uv(954, 440), uv(954, 646)],
+              [[0, H, 0], [W, 0, 0], [0, 0, 0], uv(696, 440), uv(954, 646), uv(696, 646)],
+            ],
+          },
+          {
+            id: 5, name: "base", mat: mBase, doubleAwning: 0,
+            tris: [
+              [[-W/2, 0, 0], [W/2, 0, 0], [W/2, -D, 0], uv(254, 646), uv(512, 646), uv(512, 830)],
+              [[-W/2, 0, 0], [W/2, -D, 0], [-W/2, -D, 0], uv(254, 646), uv(512, 830), uv(254, 830)],
+            ],
+          },
+          {
+            id: 6, name: "awning", mat: mAwn, doubleAwning: 1,
+            tris: [
+              [[-W/2, A_LEN, 0], [W/2, A_LEN, 0], [W/2, 0, 0], uv(254, 396), uv(512, 396), uv(512, 440)],
+              [[-W/2, A_LEN, 0], [W/2, 0, 0], [-W/2, 0, 0], uv(254, 396), uv(512, 440), uv(254, 440)],
+            ],
+          },
+          {
+            id: 7, name: "roof_back", mat: mRoofBack, doubleAwning: 0,
+            tris: [
+              [[0, R_SLOPE, 0], [W, R_SLOPE, 0], [W, 0, 0], uv(696, 333), uv(954, 333), uv(954, 440)],
+              [[0, R_SLOPE, 0], [W, 0, 0], [0, 0, 0], uv(696, 333), uv(954, 440), uv(696, 440)],
+            ],
+          },
+          {
+            id: 8, name: "roof_front", mat: mRoofFront, doubleAwning: 0,
+            tris: [
+              [[0, R_SLOPE, 0], [W, R_SLOPE, 0], [W, 0, 0], uv(696, 226), uv(954, 226), uv(954, 333)],
+              [[0, R_SLOPE, 0], [W, 0, 0], [0, 0, 0], uv(696, 226), uv(954, 333), uv(696, 333)],
+            ],
+          },
+          {
+            id: 9, name: "gable_left", mat: mLeft, doubleAwning: 0,
+            tris: [
+              [[-D, H, 0], [-D * 0.5, H + G_H, 0], [0, H, 0], uv(70, 440), uv(162, 386), uv(254, 440)],
+            ],
+          },
+          {
+            id: 10, name: "gable_right", mat: mRight, doubleAwning: 0,
+            tris: [
+              [[0, H, 0], [D * 0.5, H + G_H, 0], [D, H, 0], uv(512, 440), uv(604, 386), uv(696, 440)],
+            ],
+          },
+          // Glue tabs (id = 0, not stampable)
+          {
+            id: 0, name: "tab_left", mat: mTabLeft, doubleAwning: 0,
+            tris: [
+              [[-TAB_W, H - 0.065, 0], [0, H, 0], [0, 0, 0], uv(46, 452), uv(70, 440), uv(70, 646)],
+              [[-TAB_W, H - 0.065, 0], [0, 0, 0], [-TAB_W, 0.065, 0], uv(46, 452), uv(70, 646), uv(46, 634)],
+            ],
+          },
+          {
+            id: 0, name: "tab_back", mat: mTabBack, doubleAwning: 0,
+            tris: [
+              [[0, H, 0], [TAB_W, H - 0.065, 0], [TAB_W, 0.065, 0], uv(954, 440), uv(978, 452), uv(978, 634)],
+              [[0, H, 0], [TAB_W, 0.065, 0], [0, 0, 0], uv(954, 440), uv(978, 634), uv(954, 646)],
+            ],
+          },
+          {
+            id: 0, name: "tab_base_b", mat: mTabBaseB, doubleAwning: 0,
+            tris: [
+              [[-W/2, 0, 0], [W/2, 0, 0], [W/2 - 0.07, -TAB_W, 0], uv(254, 830), uv(512, 830), uv(498, 854)],
+              [[-W/2, 0, 0], [W/2 - 0.07, -TAB_W, 0], [-W/2 + 0.07, -TAB_W, 0], uv(254, 830), uv(498, 854), uv(268, 854)],
+            ],
+          },
+          {
+            id: 0, name: "tab_base_l", mat: mTabBaseL, doubleAwning: 0,
+            tris: [
+              [[-TAB_W, -0.065, 0], [0, 0, 0], [0, -D, 0], uv(230, 658), uv(254, 646), uv(254, 830)],
+              [[-TAB_W, -0.065, 0], [0, -D, 0], [-TAB_W, -D + 0.065, 0], uv(230, 658), uv(254, 830), uv(230, 818)],
+            ],
+          },
+          {
+            id: 0, name: "tab_base_r", mat: mTabBaseR, doubleAwning: 0,
+            tris: [
+              [[0, 0, 0], [TAB_W, -0.065, 0], [TAB_W, -D + 0.065, 0], uv(512, 646), uv(536, 658), uv(536, 818)],
+              [[0, 0, 0], [TAB_W, -D + 0.065, 0], [0, -D, 0], uv(512, 646), uv(536, 818), uv(512, 830)],
+            ],
+          },
+          {
+            id: 0, name: "tab_roof", mat: mTabRoof, doubleAwning: 0,
+            tris: [
+              [[0.07, TAB_W, 0], [W - 0.07, TAB_W, 0], [W, 0, 0], uv(710, 202), uv(940, 202), uv(954, 226)],
+              [[0.07, TAB_W, 0], [W, 0, 0], [0, 0, 0], uv(710, 202), uv(954, 226), uv(696, 226)],
+            ],
+          },
+        ];
+
+        // Transform all triangles to world space and clamp minY >= 0.005 so paper never clips floor
+        let minY = Infinity;
+        const worldTris = [];
+        for (const part of rawParts) {
+          for (const tri of part.tris) {
+            const p0 = transformPoint(part.mat, tri[0]);
+            const p1 = transformPoint(part.mat, tri[1]);
+            const p2 = transformPoint(part.mat, tri[2]);
+            minY = Math.min(minY, p0[1], p1[1], p2[1]);
+            worldTris.push({
+              id: part.id,
+              doubleAwning: part.doubleAwning,
+              p0, p1, p2,
+              uv0: tri[3], uv1: tri[4], uv2: tri[5],
+            });
+          }
+        }
+        const yLift = -minY + 0.004;
+        for (const wt of worldTris) {
+          wt.p0[1] += yLift;
+          wt.p1[1] += yLift;
+          wt.p2[1] += yLift;
+          // Compute outward face normal (CW winding -> (p2-p0) x (p1-p0))
+          const ux = wt.p1[0] - wt.p0[0], uy = wt.p1[1] - wt.p0[1], uz = wt.p1[2] - wt.p0[2];
+          const vx = wt.p2[0] - wt.p0[0], vy = wt.p2[1] - wt.p0[1], vz = wt.p2[2] - wt.p0[2];
+          let nx = vy * uz - vz * uy;
+          let ny = vz * ux - vx * uz;
+          let nz = vx * uy - vy * ux;
+          const nlen = Math.hypot(nx, ny, nz) || 1;
+          wt.n = [nx / nlen, ny / nlen, nz / nlen];
+        }
+        return worldTris;
+      }
+
+      // ================================================================
+      // 5. WEBGL2 RENDERER (Cardstock Shader + Cutting Mat + Ray Guides)
+      // ================================================================
+      const glCanvas = document.getElementById("glCanvas");
+      const gl = glCanvas.getContext("webgl2", { antialias: true, alpha: true });
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(sh));
+        }
+        return sh;
+      }
+
+      function createProgram(vsSrc, fsSrc) {
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        return prog;
+      }
+
+      // Paper Mesh Shader (double-sided cardstock + AO + hover highlight)
+      const paperProg = createProgram(
+        `#version 300 es
+        layout(location = 0) in vec3 a_pos;
+        layout(location = 1) in vec3 a_norm;
+        layout(location = 2) in vec2 a_uv;
+        layout(location = 3) in float a_panelId;
+        layout(location = 4) in float a_doubleAwning;
+
+        uniform mat4 u_mvp;
+        out vec3 v_pos;
+        out vec3 v_norm;
+        out vec2 v_uv;
+        out float v_panelId;
+        out float v_doubleAwning;
+
+        void main() {
+          gl_Position = u_mvp * vec4(a_pos, 1.0);
+          v_pos = a_pos;
+          v_norm = a_norm;
+          v_uv = a_uv;
+          v_panelId = a_panelId;
+          v_doubleAwning = a_doubleAwning;
+        }`,
+        `#version 300 es
+        precision highp float;
+
+        uniform sampler2D u_texSheet;
+        uniform sampler2D u_texAO;
+        uniform float u_fold;
+        uniform float u_hoverId;
+
+        in vec3 v_pos;
+        in vec3 v_norm;
+        in vec2 v_uv;
+        in float v_panelId;
+        in float v_doubleAwning;
+        out vec4 fragColor;
+
+        void main() {
+          vec3 N = normalize(v_norm);
+          if (!gl_FrontFacing) N = -N;
+
+          vec3 lightKey  = normalize(vec3(0.55, 0.82, 0.62));
+          vec3 lightFill = normalize(vec3(-0.65, 0.45, -0.35));
+          float diffKey  = max(dot(N, lightKey), 0.0);
+          float diffFill = max(dot(N, lightFill), 0.0);
+          float hemi     = 0.5 + 0.5 * N.y;
+
+          vec3 lighting = vec3(0.46) + vec3(0.52) * diffKey + vec3(0.18) * diffFill + vec3(0.14) * hemi;
+
+          vec3 texCol = texture(u_texSheet, v_uv).rgb;
+          float aoVal = texture(u_texAO, v_uv).r;
+          float creaseMix = mix(1.0, aoVal, 0.35 + 0.65 * u_fold);
+
+          // Inner cardstock back face vs printed outer face (awning prints both sides)
+          bool showPrint = gl_FrontFacing || (v_doubleAwning > 0.5);
+          vec3 baseCol;
+          if (showPrint) {
+            baseCol = texCol * creaseMix;
+          } else {
+            // Subtle warm Bristol cardstock inner texture with faint grid watermark
+            float grain = fract(sin(dot(v_uv * 420.0, vec2(12.9898, 78.233))) * 43758.5453);
+            vec3 card = vec3(0.945, 0.922, 0.875) - (grain - 0.5) * 0.024;
+            baseCol = card * mix(1.0, aoVal, 0.55);
+          }
+
+          vec3 finalCol = baseCol * lighting;
+
+          // Contact shadow near Y=0 when folded
+          float floorProx = smoothstep(0.0, 0.14, v_pos.y);
+          finalCol *= mix(0.86, 1.0, floorProx);
+
+          // Hover highlight across 2D <-> 3D
+          if (u_hoverId > 0.5 && abs(v_panelId - u_hoverId) < 0.25) {
+            finalCol = mix(finalCol, vec3(1.0, 0.42, 0.21), 0.24);
+          }
+
+          fragColor = vec4(finalCol, 1.0);
+        }`
+      );
+
+      // Workbench Mat & Projection Ray Line Shader
+      const lineProg = createProgram(
+        `#version 300 es
+        layout(location = 0) in vec3 a_pos;
+        layout(location = 1) in vec4 a_col;
+        uniform mat4 u_mvp;
+        out vec4 v_col;
+        void main() {
+          gl_Position = u_mvp * vec4(a_pos, 1.0);
+          v_col = a_col;
+        }`,
+        `#version 300 es
+        precision highp float;
+        in vec4 v_col;
+        out vec4 fragColor;
+        void main() { fragColor = v_col; }`
+      );
+
+      // Cutting Mat Floor Shader (soft architectural radial shadow + grid)
+      const floorProg = createProgram(
+        `#version 300 es
+        layout(location = 0) in vec3 a_pos;
+        uniform mat4 u_mvp;
+        out vec3 v_pos;
+        void main() {
+          gl_Position = u_mvp * vec4(a_pos, 1.0);
+          v_pos = a_pos;
+        }`,
+        `#version 300 es
+        precision highp float;
+        uniform float u_fold;
+        in vec3 v_pos;
+        out vec4 fragColor;
+        void main() {
+          vec2 p = v_pos.xz;
+          float r = length(p);
+          float alpha = smoothstep(4.2, 1.2, r);
+
+          // Subtle cutting mat grid lines
+          vec2 grid = abs(fract(p * 4.0 - 0.5) - 0.5) / fwidth(p * 4.0);
+          float line = 1.0 - min(min(grid.x, grid.y), 1.0);
+          vec2 major = abs(fract(p * 1.0 - 0.5) - 0.5) / fwidth(p * 1.0);
+          float majLine = 1.0 - min(min(major.x, major.y), 1.0);
+
+          vec3 matCol = vec3(0.914, 0.902, 0.871);
+          matCol = mix(matCol, vec3(0.84, 0.825, 0.79), line * 0.45);
+          matCol = mix(matCol, vec3(0.76, 0.74, 0.70), majLine * 0.65);
+
+          // Soft ambient shadow under kiosk footprint
+          float sx = max(abs(p.x) - mix(1.4, 0.72, u_fold), 0.0);
+          float sz = max(abs(p.y) - mix(1.0, 0.52, u_fold), 0.0);
+          float shadow = exp(-(sx * sx + sz * sz) * 14.0);
+          matCol *= (1.0 - shadow * 0.16);
+
+          fragColor = vec4(matCol, alpha * 0.92);
+        }`
+      );
+
+      const paperVAO = gl.createVertexArray();
+      const paperVBO = gl.createBuffer();
+      gl.bindVertexArray(paperVAO);
+      gl.bindBuffer(gl.ARRAY_BUFFER, paperVBO);
+      const STRIDE = 10 * 4;
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, STRIDE, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, STRIDE, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, STRIDE, 24);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, STRIDE, 32);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, STRIDE, 36);
+
+      const floorVAO = gl.createVertexArray();
+      const floorVBO = gl.createBuffer();
+      gl.bindVertexArray(floorVAO);
+      gl.bindBuffer(gl.ARRAY_BUFFER, floorVBO);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -4.5, 0, -4.5,  4.5, 0, -4.5,  4.5, 0,  4.5,
+        -4.5, 0, -4.5,  4.5, 0,  4.5, -4.5, 0,  4.5,
+      ]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+
+      const lineVAO = gl.createVertexArray();
+      const lineVBO = gl.createBuffer();
+      gl.bindVertexArray(lineVAO);
+      gl.bindBuffer(gl.ARRAY_BUFFER, lineVBO);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+
+      // Textures
+      function makeTexture() {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+          new Uint8Array([245,241,232,255, 245,241,232,255, 245,241,232,255, 245,241,232,255]));
+        return tex;
+      }
+
+      const texSheet = makeTexture();
+      const texAO = makeTexture();
+
+      function uploadSheetTexture() {
+        if (!baseLoaded) return;
+        gl.bindTexture(gl.TEXTURE_2D, texSheet);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paintCanvas);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        state.sheetDirty = false;
+      }
+
+      baseImg.onload = () => {
+        baseLoaded = true;
+        resetPaintCanvas();
+        uploadSheetTexture();
+        render2DOverlay();
+      };
+      baseImg.src = "assets/uv_diecut_sheet.png";
+
+      aoImg.onload = () => {
+        aoLoaded = true;
+        gl.bindTexture(gl.TEXTURE_2D, texAO);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, aoImg);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      };
+      aoImg.src = "assets/uv_crease_ao_mask.png";
+
+      // ================================================================
+      // 6. 3D RAYCAST PICKING (Click 3D face -> stamp 2D UV live!)
+      // ================================================================
+      let latestWorldTris = [];
+      let latestMVP = matIdentity();
+
+      function rayTriangleIntersect(orig, dir, p0, p1, p2) {
+        const EPS = 1e-6;
+        const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+        const e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+        const h = [
+          dir[1] * e2[2] - dir[2] * e2[1],
+          dir[2] * e2[0] - dir[0] * e2[2],
+          dir[0] * e2[1] - dir[1] * e2[0],
+        ];
+        const a = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
+        if (Math.abs(a) < EPS) return null;
+        const f = 1.0 / a;
+        const s = [orig[0] - p0[0], orig[1] - p0[1], orig[2] - p0[2]];
+        const u = f * (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]);
+        if (u < 0 || u > 1) return null;
+        const q = [
+          s[1] * e1[2] - s[2] * e1[1],
+          s[2] * e1[0] - s[0] * e1[2],
+          s[0] * e1[1] - s[1] * e1[0],
+        ];
+        const v = f * (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]);
+        if (v < 0 || u + v > 1) return null;
+        const t = f * (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]);
+        if (t > EPS) return { t, u, v };
+        return null;
+      }
+
+      function pick3DAtClient(clientX, clientY) {
+        const rect = glCanvas.getBoundingClientRect();
+        const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+        const invMVP = matInvert4(latestMVP);
+        if (!invMVP) return null;
+
+        const nearPt = transformPoint(invMVP, [ndcX, ndcY, -1]);
+        const farPt  = transformPoint(invMVP, [ndcX, ndcY,  1]);
+        let dx = farPt[0] - nearPt[0], dy = farPt[1] - nearPt[1], dz = farPt[2] - nearPt[2];
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const dir = [dx / len, dy / len, dz / len];
+
+        let best = null;
+        for (const tri of latestWorldTris) {
+          if (tri.id <= 0) continue;
+          const hit = rayTriangleIntersect(nearPt, dir, tri.p0, tri.p1, tri.p2);
+          if (hit && (!best || hit.t < best.t)) {
+            const w = 1 - hit.u - hit.v;
+            const uTex = w * tri.uv0[0] + hit.u * tri.uv1[0] + hit.v * tri.uv2[0];
+            const vTex = w * tri.uv0[1] + hit.u * tri.uv1[1] + hit.v * tri.uv2[1];
+            best = { t: hit.t, id: tri.id, px: uTex * 1024, py: vTex * 1024 };
+          }
+        }
+        return best;
+      }
+
+      // ================================================================
+      // 7. BUILD PROJECTION FRUSTUM RAYS (Visual Camera Projection Guide)
+      // ================================================================
+      function buildProjectionLines(t) {
+        const lines = [];
+        const pushLine = (a, b, col) => {
+          lines.push(a[0], a[1], a[2], col[0], col[1], col[2], col[3]);
+          lines.push(b[0], b[1], b[2], col[0], col[1], col[2], col[3]);
+        };
+        const coral = [1.0, 0.42, 0.21, 0.72];
+        const teal  = [0.18, 0.77, 0.71, 0.72];
+        const fade = smoothstep(0.35, 1.0, t);
+        if (fade < 0.05) return new Float32Array(0);
+
+        coral[3] *= fade;
+        teal[3] *= fade;
+
+        // Front (+Z) orthographic projection frame & rays
+        const fz = D * 0.5 + 0.95;
+        const fw = W * 0.5, fh = H;
+        const fCorners = [[-fw, 0.05, fz], [fw, 0.05, fz], [fw, fh, fz], [-fw, fh, fz]];
+        const fTargets = [[-fw, 0.05, D * 0.5], [fw, 0.05, D * 0.5], [fw, fh, D * 0.5], [-fw, fh, D * 0.5]];
+        for (let i = 0; i < 4; i++) {
+          pushLine(fCorners[i], fCorners[(i + 1) % 4], coral);
+          pushLine(fCorners[i], fTargets[i], coral);
+        }
+
+        // Left (-X) orthographic projection frame & rays
+        const lx = -W * 0.5 - 0.85;
+        const ld = D * 0.5;
+        const lCorners = [[lx, 0.05, -ld], [lx, 0.05, ld], [lx, fh, ld], [lx, fh, -ld]];
+        const lTargets = [[-W * 0.5, 0.05, -ld], [-W * 0.5, 0.05, ld], [-W * 0.5, fh, ld], [-W * 0.5, fh, -ld]];
+        for (let i = 0; i < 4; i++) {
+          pushLine(lCorners[i], lCorners[(i + 1) % 4], teal);
+          pushLine(lCorners[i], lTargets[i], teal);
+        }
+
+        return new Float32Array(lines);
+      }
+
+      // ================================================================
+      // 8. RENDER LOOP (60fps)
+      // ================================================================
+      let lastTime = performance.now();
+
+      function updateHoverPill() {
+        const pill = document.getElementById("hoverPill2D");
+        const p = PANELS.find((item) => item.id === state.hoveredPanelId);
+        if (p) {
+          pill.textContent = p.label;
+          pill.classList.add("active");
+        } else {
+          pill.textContent = "悬停面预览 · 点击贴花";
+          pill.classList.remove("active");
+        }
+      }
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTime) * 0.001);
+        lastTime = now;
+
+        // Auto fold oscillation
+        if (state.autoFold) {
+          state.targetFold += state.autoDir * dt * 0.36;
+          if (state.targetFold <= 0.0) { state.targetFold = 0.0; state.autoDir = 1; }
+          if (state.targetFold >= 1.0) { state.targetFold = 1.0; state.autoDir = -1; }
+          syncFoldUI(state.targetFold);
+        }
+
+        // Smooth fold interpolation
+        state.fold += (state.targetFold - state.fold) * Math.min(1, dt * 12);
+
+        // Smooth camera preset glide
+        if (state.camAnimating) {
+          const k = Math.min(1, dt * 8);
+          state.yaw   += (state.targetYaw - state.yaw) * k;
+          state.pitch += (state.targetPitch - state.pitch) * k;
+          state.dist  += (state.targetDist - state.dist) * k;
+          if (
+            Math.abs(state.targetYaw - state.yaw) < 0.002 &&
+            Math.abs(state.targetPitch - state.pitch) < 0.002 &&
+            Math.abs(state.targetDist - state.dist) < 0.005
+          ) {
+            state.yaw = state.targetYaw;
+            state.pitch = state.targetPitch;
+            state.dist = state.targetDist;
+            state.camAnimating = false;
+          }
+        }
+
+        // Resize WebGL2 canvas cleanly to DPR
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(glCanvas.clientWidth * dpr));
+        const h = Math.max(1, Math.floor(glCanvas.clientHeight * dpr));
+        if (glCanvas.width !== w || glCanvas.height !== h) {
+          glCanvas.width = w;
+          glCanvas.height = h;
+        }
+
+        if (state.sheetDirty && baseLoaded) {
+          uploadSheetTexture();
+        }
+
+        render2DOverlay();
+
+        // Update camera readout
+        const yawDeg = Math.round(state.yaw * 180 / Math.PI);
+        const pitchDeg = Math.round(state.pitch * 180 / Math.PI);
+        document.getElementById("camReadout").textContent = `YAW ${yawDeg}° · PITCH ${pitchDeg}°`;
+
+        // WebGL2 Clear & Matrices
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        const aspect = w / Math.max(1, h);
+        const aspectPullback = aspect < 1.15 ? Math.pow(1.15 / Math.max(0.45, aspect), 0.70) : 1.0;
+        const effDist = (state.dist + (1.0 - state.fold) * 1.15) * aspectPullback;
+        const targetX = 0.50 * (1.0 - state.fold);
+        const targetY = 0.05 + 0.66 * state.fold;
+        const eye = [
+          targetX + effDist * Math.cos(state.pitch) * Math.sin(state.yaw),
+          targetY + effDist * Math.sin(state.pitch),
+          effDist * Math.cos(state.pitch) * Math.cos(state.yaw),
+        ];
+        const proj = matPerspective(36 * Math.PI / 180, aspect, 0.1, 40.0);
+        proj[9] = -0.08;
+        const view = matLookAt(eye, [targetX, targetY, 0], [0, 1, 0]);
+        latestMVP = matMul(proj, view);
+
+        // 1. Draw Floor Cutting Mat
+        gl.useProgram(floorProg);
+        gl.bindVertexArray(floorVAO);
+        gl.uniformMatrix4fv(gl.getUniformLocation(floorProg, "u_mvp"), false, latestMVP);
+        gl.uniform1f(gl.getUniformLocation(floorProg, "u_fold"), state.fold);
+        gl.depthMask(false);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.depthMask(true);
+
+        // 2. Build & Draw Folded Papercraft Kiosk
+        latestWorldTris = buildFoldedParts(state.fold);
+        const verts = new Float32Array(latestWorldTris.length * 3 * 10);
+        let ptr = 0;
+        for (const tri of latestWorldTris) {
+          const pts = [tri.p0, tri.p1, tri.p2];
+          const uvs = [tri.uv0, tri.uv1, tri.uv2];
+          for (let i = 0; i < 3; i++) {
+            verts[ptr++] = pts[i][0];
+            verts[ptr++] = pts[i][1];
+            verts[ptr++] = pts[i][2];
+            verts[ptr++] = tri.n[0];
+            verts[ptr++] = tri.n[1];
+            verts[ptr++] = tri.n[2];
+            verts[ptr++] = uvs[i][0];
+            verts[ptr++] = uvs[i][1];
+            verts[ptr++] = tri.id;
+            verts[ptr++] = tri.doubleAwning;
+          }
+        }
+
+        gl.useProgram(paperProg);
+        gl.bindVertexArray(paperVAO);
+        gl.bindBuffer(gl.ARRAY_BUFFER, paperVBO);
+        gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW);
+
+        gl.uniformMatrix4fv(gl.getUniformLocation(paperProg, "u_mvp"), false, latestMVP);
+        gl.uniform1f(gl.getUniformLocation(paperProg, "u_fold"), state.fold);
+        gl.uniform1f(gl.getUniformLocation(paperProg, "u_hoverId"), state.hoveredPanelId);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texSheet);
+        gl.uniform1i(gl.getUniformLocation(paperProg, "u_texSheet"), 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, texAO);
+        gl.uniform1i(gl.getUniformLocation(paperProg, "u_texAO"), 1);
+
+        gl.frontFace(gl.CW);
+        gl.drawArrays(gl.TRIANGLES, 0, latestWorldTris.length * 3);
+        gl.frontFace(gl.CCW);
+
+        // 3. Draw Orthographic Camera Projection Frustum Guides (when toggled on)
+        if (state.showRays) {
+          const lineData = buildProjectionLines(state.fold);
+          if (lineData.length > 0) {
+            gl.useProgram(lineProg);
+            gl.bindVertexArray(lineVAO);
+            gl.bindBuffer(gl.ARRAY_BUFFER, lineVBO);
+            gl.bufferData(gl.ARRAY_BUFFER, lineData, gl.DYNAMIC_DRAW);
+            gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "u_mvp"), false, latestMVP);
+            gl.drawArrays(gl.LINES, 0, lineData.length / 7);
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // ================================================================
+      // 9. INTERACTION HANDLERS (2D Canvas, 3D Orbit/Pick, Controls)
+      // ================================================================
+      function getUVFrom2DEvent(e) {
+        const rect = uvCanvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 1024;
+        const y = ((e.clientY - rect.top) / rect.height) * 1024;
+        return { x, y };
+      }
+
+      uvCanvas.addEventListener("mousemove", (e) => {
+        const pt = getUVFrom2DEvent(e);
+        state.uvCursor = pt;
+        const p = findPanelAtUV(pt.x, pt.y);
+        state.hoveredPanelId = p ? p.id : 0;
+        updateHoverPill();
+      });
+
+      uvCanvas.addEventListener("mouseleave", () => {
+        state.uvCursor = null;
+        state.hoveredPanelId = 0;
+        updateHoverPill();
+      });
+
+      uvCanvas.addEventListener("click", (e) => {
+        const pt = getUVFrom2DEvent(e);
+        applyStampAtUV(pt.x, pt.y);
+      });
+
+      // 3D Orbit + Hover + Click-to-Stamp
+      let isDragging = false;
+      let dragMoved = 0;
+      let lastPointer = { x: 0, y: 0 };
+
+      glCanvas.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        dragMoved = 0;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        state.camAnimating = false;
+        glCanvas.classList.add("dragging");
+        glCanvas.setPointerCapture(e.pointerId);
+      });
+
+      glCanvas.addEventListener("pointermove", (e) => {
+        if (isDragging) {
+          const dx = e.clientX - lastPointer.x;
+          const dy = e.clientY - lastPointer.y;
+          dragMoved += Math.hypot(dx, dy);
+          lastPointer = { x: e.clientX, y: e.clientY };
+          state.yaw   -= dx * 0.008;
+          state.pitch = Math.max(0.06, Math.min(1.42, state.pitch + dy * 0.007));
+          state.targetYaw = state.yaw;
+          state.targetPitch = state.pitch;
+        } else {
+          const hit = pick3DAtClient(e.clientX, e.clientY);
+          state.hoveredPanelId = hit ? hit.id : 0;
+          state.uvCursor = hit ? { x: hit.px, y: hit.py } : null;
+          glCanvas.classList.toggle("can-stamp", !!hit);
+          updateHoverPill();
+        }
+      });
+
+      glCanvas.addEventListener("pointerup", (e) => {
+        if (isDragging && dragMoved < 6) {
+          const hit = pick3DAtClient(e.clientX, e.clientY);
+          if (hit) applyStampAtUV(hit.px, hit.py);
+        }
+        isDragging = false;
+        glCanvas.classList.remove("dragging");
+      });
+
+      glCanvas.addEventListener("pointerleave", () => {
+        if (!isDragging) {
+          state.hoveredPanelId = 0;
+          state.uvCursor = null;
+          glCanvas.classList.remove("can-stamp");
+          updateHoverPill();
+        }
+      });
+
+      glCanvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.camAnimating = false;
+        state.dist = Math.max(2.2, Math.min(8.8, state.dist + e.deltaY * 0.003));
+        state.targetDist = state.dist;
+      }, { passive: false });
+
+      // Fold slider & presets
+      const foldSlider = document.getElementById("foldSlider");
+      const foldVal = document.getElementById("foldVal");
+
+      function syncFoldUI(norm) {
+        const pct = Math.round(norm * 100);
+        foldSlider.value = norm * 100;
+        foldSlider.style.setProperty("--pct", `${pct}%`);
+        foldVal.textContent = `${pct}%`;
+      }
+
+      foldSlider.addEventListener("input", () => {
+        state.autoFold = false;
+        document.getElementById("btnAutoFold").classList.remove("teal-active");
+        const norm = parseFloat(foldSlider.value) / 100;
+        state.targetFold = norm;
+        syncFoldUI(norm);
+      });
+
+      document.querySelectorAll("[data-fold]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.autoFold = false;
+          document.getElementById("btnAutoFold").classList.remove("teal-active");
+          const norm = parseFloat(btn.dataset.fold) / 100;
+          state.targetFold = norm;
+          syncFoldUI(norm);
+          playTactileClick(500 + norm * 180, 0.05, 0.05);
+        });
+      });
+
+      // Stamp & Colorway buttons
+      document.querySelectorAll("[data-stamp]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-stamp]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activeStamp = btn.dataset.stamp;
+          playTactileClick(600, 0.04, 0.04);
+        });
+      });
+
+      document.querySelectorAll("[data-tint]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-tint]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activeTint = btn.dataset.tint;
+          playTactileClick(520, 0.04, 0.04);
+        });
+      });
+
+      document.getElementById("btnUndo").addEventListener("click", undoStamp);
+      document.getElementById("btnReset").addEventListener("click", () => {
+        resetPaintCanvas();
+        playTactileClick(360, 0.06, 0.05);
+        showToast("已恢复出厂 2D UV 刀版净图");
+      });
+
+      // Camera Projection Sweet-Spot & Views
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      document.getElementById("btnSweetSpot").addEventListener("click", () => {
+        state.autoFold = false;
+        document.getElementById("btnAutoFold").classList.remove("teal-active");
+        state.targetFold = 1.0;
+        syncFoldUI(1.0);
+        state.targetYaw = -32 * Math.PI / 180;
+        state.targetPitch = 17 * Math.PI / 180;
+        state.targetDist = 4.75;
+        state.camAnimating = true;
+        state.showRays = true;
+        document.getElementById("btnRays").classList.add("teal-active");
+        document.getElementById("btnRays").textContent = "投射视线框 ON";
+        playTactileClick(740, 0.05, 0.06);
+        showToast("已锁定相机投射 Sweet-Spot 机位 (YAW -32° / FOLD 100%)");
+      });
+
+      document.getElementById("btnRays").addEventListener("click", (e) => {
+        state.showRays = !state.showRays;
+        e.currentTarget.classList.toggle("teal-active", state.showRays);
+        e.currentTarget.textContent = state.showRays ? "投射视线框 ON" : "投射视线框 OFF";
+        playTactileClick(580, 0.04, 0.04);
+      });
+
+      document.getElementById("btnAutoFold").addEventListener("click", (e) => {
+        state.autoFold = !state.autoFold;
+        e.currentTarget.classList.toggle("teal-active", state.autoFold);
+        if (state.autoFold && state.targetFold > 0.9) state.autoDir = -1;
+        playTactileClick(620, 0.05, 0.05);
+      });
+
+      const VIEW_PRESETS = {
+        front: { yaw: 0,                  pitch: 0.14, dist: 4.55, label: "正立面相机 (+Z)" },
+        left:  { yaw: -Math.PI * 0.5,     pitch: 0.14, dist: 4.55, label: "街机左侧相机 (-X)" },
+        right: { yaw:  Math.PI * 0.5,     pitch: 0.14, dist: 4.55, label: "贩卖机右侧相机 (+X)" },
+        back:  { yaw:  Math.PI,           pitch: 0.14, dist: 4.55, label: "后门维修相机 (-Z)" },
+        top:   { yaw: 0,                  pitch: 1.38, dist: 5.35, label: "俯视正交投射 (+Y)" },
+      };
+
+      document.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = VIEW_PRESETS[btn.dataset.view];
+          if (!v) return;
+          state.targetYaw = v.yaw;
+          state.targetPitch = v.pitch;
+          state.targetDist = v.dist;
+          state.camAnimating = true;
+          playTactileClick(640, 0.045, 0.05);
+          showToast(`切换至 ${v.label}`);
+        });
+      });
+
+      syncFoldUI(1.0);
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

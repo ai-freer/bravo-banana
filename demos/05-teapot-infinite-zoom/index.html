@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>镜廊回响 · Bravo Banana #05</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #EFECE4;
+      color: #1A1D24;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      user-select: none;
+    }
+
+    .stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 20px 68px;
+      perspective: 1200px;
+    }
+
+    .portal-stage {
+      position: relative;
+      width: min(92vw, calc((100vh - 138px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #13161F;
+      border: 2px solid #181A20;
+      box-shadow: 0 24px 64px rgba(18, 22, 32, 0.24), 0 0 0 6px rgba(255, 255, 255, 0.55);
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      cursor: ns-resize;
+    }
+
+    #droste-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .telemetry-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(24, 26, 32, 0.18);
+      color: #181A20;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .telemetry-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1D4ED8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+      flex-shrink: 0;
+    }
+
+    .telemetry-dot.is-night {
+      background: #4338CA;
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.22);
+    }
+
+    .telemetry-sep {
+      opacity: 0.3;
+    }
+
+    .loading-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #13161F;
+      color: #EFECE4;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: opacity 0.25s ease;
+    }
+    .loading-veil.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 2px solid #181A20;
+      box-shadow: 0 6px 20px rgba(18, 22, 32, 0.16);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dock::-webkit-scrollbar { display: none; }
+
+    .dock-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(24, 26, 32, 0.16);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(24, 26, 32, 0.18);
+      background: #F7F5EE;
+      color: #181A20;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    .pill-btn:hover {
+      background: #EFECE4;
+      border-color: #181A20;
+    }
+    .pill-btn:active {
+      transform: translateY(1px);
+    }
+    .pill-btn.is-active {
+      background: #181A20;
+      color: #FFE135;
+      border-color: #181A20;
+    }
+    .pill-btn.is-cruise {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      border-color: #1D4ED8;
+    }
+
+    .speed-wrap {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(24, 26, 32, 0.14);
+      background: #F7F5EE;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .speed-wrap input[type="range"] {
+      width: 66px;
+      accent-color: #1D4ED8;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stage-wrap">
+    <div class="portal-stage" id="portal-stage">
+      <canvas id="droste-canvas" width="2400" height="1350"></canvas>
+      <div class="telemetry-badge" id="telemetry-badge">
+        <span class="telemetry-dot" id="telemetry-dot"></span>
+        <span id="telemetry-mode">白昼 ⇄ 暮蓝同构回廊</span>
+        <span class="telemetry-sep">·</span>
+        <span id="telemetry-zoom">× 1.00</span>
+        <span class="telemetry-sep">·</span>
+        <span id="telemetry-level">第 00 层</span>
+      </div>
+      <div class="loading-veil" id="loading-veil">正在加载 2400×1350 镂空 RGBA 建筑门廊…</div>
+    </div>
+  </div>
+
+  <div class="dock" role="toolbar" aria-label="镜廊回响控制栏">
+    <button type="button" class="pill-btn is-active" data-mode="alt">🌗 昼夜同构穿越</button>
+    <button type="button" class="pill-btn" data-mode="day">☀️ 纯白昼单图</button>
+    <button type="button" class="pill-btn" data-mode="night">🌙 纯暮蓝单图</button>
+    <span class="dock-sep"></span>
+    <button type="button" class="pill-btn is-cruise" id="btn-cruise">⏸ 自动巡航</button>
+    <button type="button" class="pill-btn" id="btn-dir">⟲ 反向穿越</button>
+    <label class="speed-wrap" title="调节穿越速度">
+      <span>速度</span>
+      <input type="range" id="speed-range" min="0.2" max="2.2" step="0.1" value="0.7" />
+      <span id="speed-val">0.7×</span>
+    </label>
+  </div>
+
+  <script>
+    (() => {
+      const CANVAS_W = 2400;
+      const CANVAS_H = 1350;
+      const CX = CANVAS_W * 0.5;
+      const CY = CANVAS_H * 0.5;
+      // Exact 1 / 2.5 center aperture in 2400x1350 RGBA frames: (720, 405, 1680, 945)
+      const AP_X = 720;
+      const AP_Y = 405;
+      const AP_W = 960;
+      const AP_H = 540;
+      const RATIO = 2.5;
+      const LEVELS_DRAWN = 8; // Draw k = 7 down to k = 0 back-to-front (<4px vanishing point)
+
+      const canvas = document.getElementById("droste-canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const stageEl = document.getElementById("portal-stage");
+      const stageWrap = document.getElementById("stage-wrap");
+      const veilEl = document.getElementById("loading-veil");
+
+      const dotEl = document.getElementById("telemetry-dot");
+      const modeTextEl = document.getElementById("telemetry-mode");
+      const zoomTextEl = document.getElementById("telemetry-zoom");
+      const levelTextEl = document.getElementById("telemetry-level");
+
+      const btnCruise = document.getElementById("btn-cruise");
+      const btnDir = document.getElementById("btn-dir");
+      const speedRange = document.getElementById("speed-range");
+      const speedValEl = document.getElementById("speed-val");
+      const modeBtns = Array.from(document.querySelectorAll("[data-mode]"));
+
+      const imgDay = new Image();
+      const imgNight = new Image();
+      let readyCount = 0;
+      let isReady = false;
+
+      let state = {
+        mode: "alt",       // "alt" | "day" | "night"
+        cruising: true,
+        direction: 1,      // +1 zoom in, -1 zoom out
+        speed: 0.7,        // cycles per ~2.4 seconds scaled
+        depth: 0.14,       // continuous log2.5 depth
+        vel: 0,            // manual wheel / drag velocity
+        dragging: false,
+        lastY: 0,
+        lastTs: performance.now(),
+      };
+
+      function onAssetReady() {
+        readyCount += 1;
+        if (readyCount >= 2) {
+          isReady = true;
+          veilEl.classList.add("is-hidden");
+        }
+      }
+      imgDay.onload = onAssetReady;
+      imgNight.onload = onAssetReady;
+      imgDay.src = "assets/portal_day_rgba.png";
+      imgNight.src = "assets/portal_night_rgba.png";
+
+      function pickImageForLevel(globalIndex) {
+        if (state.mode === "day") return imgDay;
+        if (state.mode === "night") return imgNight;
+        // Positive modulo parity so alternating never stutters across negative depths
+        return (((globalIndex % 2) + 2) % 2 === 0) ? imgDay : imgNight;
+      }
+
+      function drawPortalRimShadow(ox, oy, s) {
+        // Inner aperture bounds scaled to current level s (depends strictly on s and fades cleanly to 0 before s=2.5)
+        const fadeOut = s <= 1.5 ? 1 : Math.max(0, 1 - (s - 1.5) / 0.8);
+        if (fadeOut <= 0.005) return;
+        const rx = ox + AP_X * s;
+        const ry = oy + AP_Y * s;
+        const rw = AP_W * s;
+        const rh = AP_H * s;
+        if (rw < 4 || rh < 4) return;
+        const depthPad = Math.max(2, Math.min(34, rw * 0.032));
+        ctx.save();
+        ctx.strokeStyle = `rgba(8, 11, 18, ${(0.26 * fadeOut).toFixed(3)})`;
+        ctx.lineWidth = depthPad;
+        ctx.strokeRect(rx + depthPad * 0.5, ry + depthPad * 0.5, Math.max(0, rw - depthPad), Math.max(0, rh - depthPad));
+        ctx.restore();
+      }
+
+      function renderFrame() {
+        ctx.fillStyle = "#13161F";
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        if (!isReady) return;
+
+        const baseIdx = Math.floor(state.depth);
+        const frac = state.depth - baseIdx; // [0, 1)
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.globalAlpha = 1.0;
+
+        // Back-to-front painter's order: deepest room first (k = 5 down to k = 0).
+        // When frac -> 1.0, k = 0 reaches s = 2.5 so its hollow center (960x540) fills
+        // the exact 2400x1350 frame seamlessly while k = 1 reaches s = 1.0!
+        for (let k = LEVELS_DRAWN - 1; k >= 0; k--) {
+          const s = Math.pow(RATIO, frac - k);
+          const dw = CANVAS_W * s;
+          const dh = CANVAS_H * s;
+          const ox = CX - dw * 0.5;
+          const oy = CY - dh * 0.5;
+          const img = pickImageForLevel(baseIdx + k);
+          drawPortalRimShadow(ox, oy, s);
+          ctx.drawImage(img, ox, oy, dw, dh);
+        }
+
+        updateTelemetry(baseIdx, frac);
+      }
+
+      function updateTelemetry(baseIdx, frac) {
+        const displayMod = Math.pow(RATIO, ((state.depth % 4) + 4) % 4);
+        zoomTextEl.textContent = `× ${displayMod.toFixed(2)}`;
+        const absLevel = Math.max(0, baseIdx);
+        levelTextEl.textContent = `第 ${String(absLevel).padStart(2, "0")} 层`;
+
+        const currentIdx = frac > 0.5 ? baseIdx + 1 : baseIdx;
+        const isNightNow = state.mode === "night" || (state.mode === "alt" && (((currentIdx % 2) + 2) % 2 === 1));
+        dotEl.classList.toggle("is-night", isNightNow);
+
+        if (state.mode === "alt") {
+          modeTextEl.textContent = isNightNow ? "暮蓝夜展厅 → 白昼天光厅" : "白昼天光厅 → 暮蓝夜展厅";
+        } else if (state.mode === "day") {
+          modeTextEl.textContent = "纯白昼单图自相似回廊";
+        } else {
+          modeTextEl.textContent = "纯暮蓝单图自相似回廊";
+        }
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.0, (now - state.lastTs) / 1000));
+        state.lastTs = now;
+
+        if (state.cruising && !state.dragging) {
+          state.depth += state.direction * state.speed * 0.42 * dt;
+        }
+        if (Math.abs(state.vel) > 0.0001) {
+          state.depth += state.vel * dt * 60;
+          state.vel *= Math.pow(0.86, dt * 60);
+        }
+
+        renderFrame();
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      // Gentle CSS 3D architectural parallax on frame
+      stageWrap.addEventListener("pointermove", (e) => {
+        if (state.dragging) return;
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        stageEl.style.transform = `rotateY(${(nx * 2.4).toFixed(2)}deg) rotateX(${(-ny * 2.0).toFixed(2)}deg)`;
+      });
+      stageWrap.addEventListener("pointerleave", () => {
+        stageEl.style.transform = "rotateY(0deg) rotateX(0deg)";
+      });
+
+      // Scroll wheel zooms smoothly into/out of corridor
+      stageEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.vel += (-e.deltaY) * 0.00065;
+      }, { passive: false });
+
+      // Drag up/down to manually scrub depth
+      stageEl.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        state.lastY = e.clientY;
+        state.vel = 0;
+        stageEl.setPointerCapture(e.pointerId);
+      });
+      stageEl.addEventListener("pointermove", (e) => {
+        if (!state.dragging) return;
+        const dy = e.clientY - state.lastY;
+        state.lastY = e.clientY;
+        state.depth += (-dy) * 0.0045;
+      });
+      const endDrag = () => { state.dragging = false; };
+      stageEl.addEventListener("pointerup", endDrag);
+      stageEl.addEventListener("pointercancel", endDrag);
+
+      // Dock controls
+      modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          modeBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+        });
+      });
+
+      btnCruise.addEventListener("click", () => {
+        state.cruising = !state.cruising;
+        btnCruise.classList.toggle("is-cruise", state.cruising);
+        btnCruise.textContent = state.cruising ? "⏸ 自动巡航" : "▶ 自动巡航";
+      });
+
+      btnDir.addEventListener("click", () => {
+        state.direction *= -1;
+        btnDir.classList.toggle("is-active", state.direction < 0);
+        btnDir.textContent = state.direction < 0 ? "⟲ 正在后退" : "⟲ 反向穿越";
+      });
+
+      speedRange.addEventListener("input", () => {
+        state.speed = parseFloat(speedRange.value) || 0.7;
+        speedValEl.textContent = `${state.speed.toFixed(1)}×`;
+      });
+
+      // Forward parent shell hotkeys
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyP" || e.code === "Escape") {
+          window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

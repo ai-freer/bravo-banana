@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>华州灯影 · 牵线戏台</title>
+  <script src="../../shell/demo-i18n.js"></script>
+<style>
+  :root {
+    --bg: #0C0806;
+    --glass: rgba(18, 12, 9, 0.78);
+    --glass-border: rgba(244, 162, 97, 0.22);
+    --accent: #E76F51;
+    --amber: #F4A261;
+    --gold: #F8D49A;
+    --text: #F7EFE6;
+    --muted: rgba(247, 239, 230, 0.62);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #stage.dragging { cursor: grabbing; }
+  #stage.hover-rod { cursor: pointer; }
+
+  /* Subtle top-left title plaque */
+  .hud-title {
+    position: fixed;
+    top: 18px;
+    left: 20px;
+    z-index: 10;
+    pointer-events: none;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  .hud-title h1 {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hud-title h1 .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: emberPulse 2.4s ease-in-out infinite;
+  }
+  .hud-title p {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+  @keyframes emberPulse {
+    0%, 100% { opacity: 0.72; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.18); }
+  }
+
+  /* Bottom floating theater control bar */
+  .hud-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: calc(100vw - 24px);
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.58);
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+  .divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(244, 162, 97, 0.18);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid rgba(244, 162, 97, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .btn:hover {
+    background: rgba(231, 111, 81, 0.18);
+    border-color: rgba(231, 111, 81, 0.55);
+    color: #fff;
+  }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(231, 111, 81, 0.92), rgba(214, 78, 48, 0.92));
+    border-color: #F4A261;
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(231, 111, 81, 0.42);
+  }
+  .btn-ghost {
+    padding: 6px 9px;
+    color: var(--muted);
+  }
+  .btn-ghost.on {
+    color: var(--gold);
+    border-color: rgba(244, 162, 97, 0.45);
+    background: rgba(244, 162, 97, 0.12);
+  }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+  }
+  .slider-label {
+    font-size: 11.5px;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .slider-val {
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 58px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 112px;
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(244, 162, 97, 0.7), rgba(96, 62, 42, 0.6));
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #FCE8C8;
+    box-shadow: 0 0 8px rgba(231, 111, 81, 0.65);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #FCE8C8;
+    cursor: pointer;
+  }
+
+  @media (max-width: 780px) {
+    .hud-title { top: 10px; left: 10px; padding: 7px 11px; }
+    .hud-title h1 { font-size: 14px; }
+    .hud-dock { bottom: 10px; padding: 8px 10px; gap: 7px; }
+    .divider { display: none; }
+    input[type="range"] { width: 88px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="hud-title">
+  <h1><span class="dot"></span>华州灯影 · 牵线戏台</h1>
+  <p id="statusHint">拖拽三根竹签牵线操演 · 或点选下方锣鼓身段</p>
+</div>
+
+<div class="hud-dock" id="hudDock">
+  <div class="group" id="routineGroup">
+    <button class="btn active" data-routine="free">自由操演</button>
+    <button class="btn" data-routine="debut">亮相</button>
+    <button class="btn" data-routine="cloud">云手</button>
+    <button class="btn" data-routine="sword">舞剑</button>
+    <button class="btn" data-routine="leap">飞身</button>
+    <button class="btn" data-routine="prowl">探海</button>
+    <button class="btn" data-routine="bow">谢幕</button>
+    <button class="btn" data-routine="fullshow">连演全本</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="slider-wrap" title="调节皮影贴紧桑皮幕布或离幕远近的景深虚影">
+    <span class="slider-label">贴幕 / 离幕</span>
+    <input id="depthSlider" type="range" min="0" max="100" value="14" />
+    <span class="slider-val" id="depthVal">贴幕锐透</span>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="group">
+    <button class="btn btn-ghost on" id="btnLamp" title="油灯呼吸明暗">油灯微焰</button>
+    <button class="btn btn-ghost on" id="btnAudio" title="传统锣鼓点音效">锣鼓声</button>
+    <button class="btn btn-ghost" id="btnReset" title="重置皮影身段">重定身段</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // Parent theater keyboard bridge (P for Peel, Esc to return)
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyP" || e.code === "Escape") {
+      window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+    }
+  });
+
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+
+  const offShadow = document.createElement("canvas");
+  const offCtx = offShadow.getContext("2d");
+  const offPuppet = document.createElement("canvas");
+  const pupCtx = offPuppet.getContext("2d");
+
+  // Normalized mulberry-paper window inside stage_screen.jpg (1344x756)
+  const WIN_NORM = { x0: 0.1905, y0: 0.2116, x1: 0.8088, y1: 0.8386 };
+
+  // Measured joint coordinates on the sliced RGBA parts
+  const JOINTS = {
+    head: { w: 374, h: 325, pivot: { x: 269, y: 294 }, rod: { x: 268, y: 274 } },
+    torso: {
+      w: 209, h: 337,
+      hip: { x: 105, y: 256 },
+      neck: { x: 102, y: 27 },
+      shoulderF: { x: 56, y: 84 },
+      shoulderB: { x: 96, y: 76 },
+    },
+    legs: { w: 414, h: 384, hip: { x: 228, y: 42 } },
+    armF: {
+      w: 333, h: 179,
+      shoulder: { x: 34.4, y: 45.4 },
+      elbow: { x: 117.3, y: 142.2 },
+      wrist: { x: 248, y: 72 },
+      l1: Math.hypot(117.3 - 34.4, 142.2 - 45.4),
+      l2: Math.hypot(248 - 117.3, 72 - 142.2),
+      restA1: Math.atan2(142.2 - 45.4, 117.3 - 34.4),
+      restA2: Math.atan2(72 - 142.2, 248 - 117.3),
+    },
+    armW: {
+      w: 426, h: 324,
+      shoulder: { x: 106.6, y: 54.2 },
+      elbow: { x: 52.0, y: 156.0 },
+      wrist: { x: 166, y: 250 },
+      pommel: { x: 142, y: 280 },
+      l1: Math.hypot(52.0 - 106.6, 156.0 - 54.2),
+      l2: Math.hypot(166 - 52.0, 250 - 156.0),
+      restA1: Math.atan2(156.0 - 54.2, 52.0 - 106.6),
+      restA2: Math.atan2(250 - 156.0, 166 - 52.0),
+    },
+  };
+
+  // Load assets
+  const ASSET_PATHS = {
+    screen: "assets/stage_screen.jpg",
+    head: "assets/puppet_head.png",
+    torso: "assets/puppet_torso.png",
+    legs: "assets/puppet_legs_skirt.png",
+    armF: "assets/puppet_arm_front.png",
+    armW: "assets/puppet_weapon_sleeve.png",
+  };
+
+  const images = {};
+  const splitArms = {
+    armFUpper: null,
+    armFFore: null,
+    armWUpper: null,
+    armWFore: null,
+  };
+
+  let assetsReady = false;
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function splitArmCanvases() {
+    // 1. Split puppet_arm_front.png around elbow (118, 140)
+    const af = images.armF;
+    const afU = makeCanvas(af.width, af.height);
+    const afF = makeCanvas(af.width, af.height);
+    const tmp = makeCanvas(af.width, af.height);
+    const tctx = tmp.getContext("2d");
+    tctx.drawImage(af, 0, 0);
+    const imgData = tctx.getImageData(0, 0, af.width, af.height);
+    const d = imgData.data;
+
+    const dUpper = new Uint8ClampedArray(d.length);
+    const dFore = new Uint8ClampedArray(d.length);
+    const ex = JOINTS.armF.elbow.x;
+    const ey = JOINTS.armF.elbow.y;
+
+    for (let y = 0; y < af.height; y++) {
+      for (let x = 0; x < af.width; x++) {
+        const idx = (y * af.width + x) * 4;
+        const a = d[idx + 3];
+        if (a === 0) continue;
+        const dist = Math.hypot(x - ex, y - ey);
+        const splitX = ex + (ey - y) * 0.22;
+        const isUpper = (x <= splitX + 1.5) || (dist <= 27.5);
+        const isFore  = ((x >= splitX - 1.5) && !(x < 130 && y < 110)) || (dist <= 28.5);
+        if (isUpper) {
+          dUpper[idx] = d[idx]; dUpper[idx + 1] = d[idx + 1];
+          dUpper[idx + 2] = d[idx + 2]; dUpper[idx + 3] = a;
+        }
+        if (isFore) {
+          dFore[idx] = d[idx]; dFore[idx + 1] = d[idx + 1];
+          dFore[idx + 2] = d[idx + 2]; dFore[idx + 3] = a;
+        }
+      }
+    }
+    afU.getContext("2d").putImageData(new ImageData(dUpper, af.width, af.height), 0, 0);
+    afF.getContext("2d").putImageData(new ImageData(dFore, af.width, af.height), 0, 0);
+    splitArms.armFUpper = afU;
+    splitArms.armFFore = afF;
+
+    // 2. Split puppet_weapon_sleeve.png around elbow (52.0, 156.0), preserving sword blade on right
+    const aw = images.armW;
+    const awU = makeCanvas(aw.width, aw.height);
+    const awF = makeCanvas(aw.width, aw.height);
+    const tmp2 = makeCanvas(aw.width, aw.height);
+    tmp2.getContext("2d").drawImage(aw, 0, 0);
+    const img2 = tmp2.getContext("2d").getImageData(0, 0, aw.width, aw.height);
+    const d2 = img2.data;
+    const d2U = new Uint8ClampedArray(d2.length);
+    const d2F = new Uint8ClampedArray(d2.length);
+    const wx = JOINTS.armW.elbow.x;
+    const wy = JOINTS.armW.elbow.y;
+
+    for (let y = 0; y < aw.height; y++) {
+      for (let x = 0; x < aw.width; x++) {
+        const idx = (y * aw.width + x) * 4;
+        const a = d2[idx + 3];
+        if (a === 0) continue;
+        const dist = Math.hypot(x - wx, y - wy);
+        const seamY = 152.0 + (x - wx) * 0.22;
+        const isUpper = ((x < 160) && (y <= seamY)) || (dist <= 38.0);
+        const isFore  = (x >= 160) || (y >= seamY - 2.0) || (dist <= 39.0);
+        if (isUpper) {
+          d2U[idx] = d2[idx]; d2U[idx + 1] = d2[idx + 1];
+          d2U[idx + 2] = d2[idx + 2]; d2U[idx + 3] = a;
+        }
+        if (isFore) {
+          d2F[idx] = d2[idx]; d2F[idx + 1] = d2[idx + 1];
+          d2F[idx + 2] = d2[idx + 2]; d2F[idx + 3] = a;
+        }
+      }
+    }
+    awU.getContext("2d").putImageData(new ImageData(d2U, aw.width, aw.height), 0, 0);
+    awF.getContext("2d").putImageData(new ImageData(d2F, aw.width, aw.height), 0, 0);
+    splitArms.armWUpper = awU;
+    splitArms.armWFore = awF;
+  }
+
+  function loadAllAssets() {
+    const entries = Object.entries(ASSET_PATHS);
+    let loaded = 0;
+    entries.forEach(([k, src]) => {
+      const im = new Image();
+      im.onload = () => {
+        images[k] = im;
+        loaded++;
+        if (loaded === entries.length) {
+          splitArmCanvases();
+          assetsReady = true;
+          initDefaultPose();
+          setRoutine("debut");
+        }
+      };
+      im.src = src;
+    });
+  }
+
+  // Stage geometry cache
+  let viewW = 1280, viewH = 720, dpr = 1;
+  let stageRect = { x: 0, y: 0, w: 1280, h: 720 };
+  let winRect = { x: 240, y: 150, w: 800, h: 450 };
+  let pScale = 0.65;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+
+    offShadow.width = canvas.width;
+    offShadow.height = canvas.height;
+    offPuppet.width = canvas.width;
+    offPuppet.height = canvas.height;
+
+    const srcRatio = 1344 / 756;
+    const viewRatio = viewW / viewH;
+    let sw, sh, sx, sy;
+    if (viewRatio > srcRatio) {
+      sh = viewH;
+      sw = sh * srcRatio;
+      sx = (viewW - sw) * 0.5;
+      sy = 0;
+    } else {
+      sw = viewW;
+      sh = sw / srcRatio;
+      sx = 0;
+      sy = (viewH - sh) * 0.5;
+    }
+    stageRect = { x: sx, y: sy, w: sw, h: sh };
+    winRect = {
+      x: sx + sw * WIN_NORM.x0,
+      y: sy + sh * WIN_NORM.y0,
+      w: sw * (WIN_NORM.x1 - WIN_NORM.x0),
+      h: sh * (WIN_NORM.y1 - WIN_NORM.y0),
+    };
+    pScale = (winRect.h * 0.78) / 680;
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+
+  // Puppet physical state (normalized inside winRect [0..1] for position)
+  const state = {
+    // Master neck/torso anchor in screen pixels (computed from normalized ratios)
+    masterNorm: { x: 0.48, y: 0.43 },
+    frontNorm: { x: 0.62, y: 0.54 },
+    swordNorm: { x: 0.66, y: 0.44 },
+
+    // Smooth target positions (pixels)
+    master: { x: 0, y: 0, vx: 0, vy: 0 },
+    frontTarget: { x: 0, y: 0 },
+    swordTarget: { x: 0, y: 0 },
+
+    // Spring-pendulum angles (radians)
+    torsoAngle: 0.03,
+    torsoVel: 0,
+    headAngle: -0.04,
+    headVel: 0,
+    legsAngle: -0.04,
+    legsVel: 0,
+
+    // Crimson sword tassel chain
+    tassel: Array.from({ length: 6 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 })),
+
+    // Controls
+    depth: 0.14,          // 0 = 贴幕锐透, 1 = 离幕虚影
+    depthOverride: null,
+    torsoAdd: 0,
+    headAdd: 0,
+    legsAdd: 0,
+    lampFlicker: true,
+    audioOn: true,
+    routine: "free",      // 'free' | 'debut' | 'cloud' | 'sword' | 'leap' | 'prowl' | 'bow' | 'fullshow'
+    routineTime: 0,
+    lastBeatIdx: -1,
+    activeDrag: null,     // 'master' | 'front' | 'sword' | null
+    hoverRod: null,
+  };
+
+  // Floating ember/dust motes inside screen
+  const motes = Array.from({ length: 26 }, () => ({
+    u: Math.random(),
+    v: Math.random(),
+    r: 0.7 + Math.random() * 1.6,
+    speed: 0.015 + Math.random() * 0.025,
+    phase: Math.random() * Math.PI * 2,
+    alpha: 0.14 + Math.random() * 0.25,
+  }));
+
+  function normToScreen(n) {
+    return {
+      x: winRect.x + n.x * winRect.w,
+      y: winRect.y + n.y * winRect.h,
+    };
+  }
+
+  function screenToNorm(x, y) {
+    return {
+      x: Math.max(0.10, Math.min(0.90, (x - winRect.x) / winRect.w)),
+      y: Math.max(0.12, Math.min(0.94, (y - winRect.y) / winRect.h)),
+    };
+  }
+
+  function initDefaultPose() {
+    state.masterNorm = { x: 0.48, y: 0.41 };
+    state.frontNorm = { x: 0.61, y: 0.54 };
+    state.swordNorm = { x: 0.64, y: 0.43 };
+    const m = normToScreen(state.masterNorm);
+    const f = normToScreen(state.frontNorm);
+    const s = normToScreen(state.swordNorm);
+    state.master.x = m.x; state.master.y = m.y; state.master.vx = 0; state.master.vy = 0;
+    state.frontTarget.x = f.x; state.frontTarget.y = f.y;
+    state.swordTarget.x = s.x; state.swordTarget.y = s.y;
+    state.torsoAngle = 0.03; state.torsoVel = 0;
+    state.headAngle = -0.03; state.headVel = 0;
+    state.legsAngle = -0.04; state.legsVel = 0;
+    for (const node of state.tassel) {
+      node.x = s.x; node.y = s.y + 30; node.vx = 0; node.vy = 0;
+    }
+  }
+
+  // Analytic 2-bone IK solver in screen space
+  function solveTwoBoneIK(sx, sy, tx, ty, l1, l2, bendSign) {
+    let dx = tx - sx;
+    let dy = ty - sy;
+    let dist = Math.hypot(dx, dy);
+    const minD = Math.abs(l1 - l2) + 2;
+    const maxD = l1 + l2 - 2;
+    if (dist < 0.001) { dx = 1; dy = 0; dist = minD; }
+    const clamped = Math.max(minD, Math.min(maxD, dist));
+    const baseAngle = Math.atan2(dy, dx);
+    const cosA = Math.max(-1, Math.min(1, (l1 * l1 + clamped * clamped - l2 * l2) / (2 * l1 * clamped)));
+    const angleA = Math.acos(cosA);
+    const theta1 = baseAngle + bendSign * angleA;
+    const ex = sx + Math.cos(theta1) * l1;
+    const ey = sy + Math.sin(theta1) * l1;
+    const theta2 = Math.atan2(ty - ey, tx - ex);
+    return { ex, ey, theta1, theta2, wx: sx + Math.cos(theta1) * l1 + Math.cos(theta2) * l2, wy: sy + Math.sin(theta1) * l1 + Math.sin(theta2) * l2 };
+  }
+
+  // --- WebAudio Traditional Percussion Synthesizer ---
+  let audioCtx = null;
+  let noiseBuf = null;
+
+  function ensureAudio() {
+    if (!state.audioOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      const sr = audioCtx.sampleRate;
+      noiseBuf = audioCtx.createBuffer(1, sr * 1.2, sr);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playBangzi(gainVal = 0.48) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    [1160, 2380].forEach((freq, idx) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = idx === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.045);
+      g.gain.setValueAtTime(gainVal * (idx === 0 ? 0.85 : 0.48), t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+      osc.connect(g).connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    });
+  }
+
+  function playDrum(accent = 1.0) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(148 * (0.95 + accent * 0.08), t);
+    osc.frequency.exponentialRampToValueAtTime(58, t + 0.16);
+    g.gain.setValueAtTime(0.5 * accent, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + 0.26);
+
+    if (noiseBuf) {
+      const n = ac.createBufferSource();
+      n.buffer = noiseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 320;
+      bp.Q.value = 1.6;
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.18 * accent, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      n.connect(bp).connect(ng).connect(ac.destination);
+      n.start(t);
+      n.stop(t + 0.11);
+    }
+  }
+
+  function playSmallGong() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const partials = [420, 618, 910, 1290];
+    partials.forEach((f, i) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = i === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(f * 0.94, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.16, t + 0.22);
+      g.gain.setValueAtTime(0.26 / (i + 1), t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      osc.connect(g).connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.48);
+    });
+  }
+
+  function playBigGong() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const partials = [235, 345, 492, 678, 920];
+    partials.forEach((f, i) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = i % 2 === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(f * 1.12, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.86, t + 0.45);
+      g.gain.setValueAtTime(0.36 / (i * 0.7 + 1), t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 1.25);
+      osc.connect(g).connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 1.3);
+    });
+    if (noiseBuf) {
+      const n = ac.createBufferSource();
+      n.buffer = noiseBuf;
+      const hp = ac.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 1800;
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.22, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      n.connect(hp).connect(ng).connect(ac.destination);
+      n.start(t);
+      n.stop(t + 0.6);
+    }
+  }
+
+  function playCymbal() {
+    const ac = ensureAudio();
+    if (!ac || !noiseBuf) return;
+    const t = ac.currentTime;
+    const n = ac.createBufferSource();
+    n.buffer = noiseBuf;
+    const hp = ac.createBiquadFilter();
+    hp.type = "bandpass";
+    hp.frequency.value = 4400;
+    hp.Q.value = 0.8;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.32, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    n.connect(hp).connect(g).connect(ac.destination);
+    n.start(t);
+    n.stop(t + 0.36);
+  }
+
+  // --- Choreographed Routines ---
+  const ROUTINES = {
+    debut: {
+      dur: 3.8,
+      loop: false,
+      beats: [
+        { t: 0.05, fn: () => playBangzi(0.32) },
+        { t: 0.32, fn: () => playBangzi(0.34) },
+        { t: 0.58, fn: () => playBangzi(0.38) },
+        { t: 0.85, fn: () => playDrum(0.85) },
+        { t: 1.15, fn: () => playDrum(1.0) },
+        { t: 1.48, fn: () => { playBigGong(); playCymbal(); } },
+        { t: 2.35, fn: () => playSmallGong() },
+      ],
+      pose(t) {
+        if (t < 0.85) {
+          const p = t / 0.85;
+          return {
+            m: { x: 0.36 + p * 0.06, y: 0.44 - Math.sin(p * Math.PI) * 0.05 },
+            f: { x: 0.48 + p * 0.08, y: 0.56 - p * 0.04 },
+            s: { x: 0.46 + p * 0.08, y: 0.50 - p * 0.06 },
+          };
+        }
+        if (t < 1.55) {
+          const p = (t - 0.85) / 0.70;
+          const ease = 1 - Math.pow(1 - p, 3);
+          return {
+            m: { x: 0.42 + ease * 0.09, y: 0.44 - Math.sin(p * Math.PI) * 0.09 },
+            f: { x: 0.56 + ease * 0.09, y: 0.52 + ease * 0.06 },
+            s: { x: 0.54 + ease * 0.11, y: 0.44 - ease * 0.14 },
+          };
+        }
+        const hold = Math.sin((t - 1.55) * 2.2) * 0.008;
+        return {
+          m: { x: 0.51, y: 0.40 + hold },
+          f: { x: 0.65, y: 0.58 + hold * 1.4 },
+          s: { x: 0.65, y: 0.30 - hold },
+        };
+      },
+    },
+    cloud: {
+      dur: 3.6,
+      loop: false,
+      beats: [
+        { t: 0.05, fn: () => playBangzi(0.32) },
+        { t: 0.50, fn: () => playDrum(0.75) },
+        { t: 0.95, fn: () => playSmallGong() },
+        { t: 1.40, fn: () => playBangzi(0.34) },
+        { t: 1.85, fn: () => playDrum(0.88) },
+        { t: 2.30, fn: () => playSmallGong() },
+        { t: 2.75, fn: () => playBangzi(0.30) },
+        { t: 3.20, fn: () => playCymbal() },
+      ],
+      pose(t) {
+        const ph = (t / 3.6) * Math.PI * 2;
+        const stepBob = Math.abs(Math.sin(ph * 2.0)) * 0.04;
+        return {
+          m: { x: 0.48 + Math.sin(ph) * 0.075, y: 0.42 - stepBob },
+          f: { x: 0.61 + Math.sin(ph * 2) * 0.14, y: 0.49 - Math.cos(ph * 2) * 0.13 },
+          s: { x: 0.60 - Math.sin(ph * 2) * 0.13, y: 0.47 + Math.cos(ph * 2) * 0.11 },
+          torsoAdd: Math.sin(ph) * 0.11,
+          headAdd: -Math.sin(ph) * 0.08,
+          legsAdd: Math.sin(ph * 2) * 0.15,
+        };
+      },
+    },
+    sword: {
+      dur: 3.2,
+      loop: true,
+      beats: [
+        { t: 0.00, fn: () => playDrum(0.95) },
+        { t: 0.40, fn: () => playBangzi(0.32) },
+        { t: 0.80, fn: () => playSmallGong() },
+        { t: 1.20, fn: () => playBangzi(0.32) },
+        { t: 1.60, fn: () => { playDrum(1.0); playCymbal(); } },
+        { t: 2.00, fn: () => playBangzi(0.34) },
+        { t: 2.40, fn: () => playSmallGong() },
+        { t: 2.80, fn: () => playBangzi(0.30) },
+      ],
+      pose(t) {
+        const ph = (t / 3.2) * Math.PI * 2;
+        return {
+          m: {
+            x: 0.48 + Math.sin(ph) * 0.09,
+            y: 0.41 - Math.abs(Math.sin(ph * 2)) * 0.06,
+          },
+          f: {
+            x: 0.61 + Math.sin(ph - 0.6) * 0.07,
+            y: 0.54 + Math.cos(ph * 2) * 0.09,
+          },
+          s: {
+            x: 0.64 + Math.sin(ph + 0.5) * 0.12 + Math.cos(ph * 2) * 0.04,
+            y: 0.38 - Math.sin(ph * 2) * 0.14,
+          },
+        };
+      },
+    },
+    leap: {
+      dur: 3.6,
+      loop: false,
+      beats: [
+        { t: 0.10, fn: () => playBangzi(0.34) },
+        { t: 0.52, fn: () => playBangzi(0.38) },
+        { t: 0.85, fn: () => { playDrum(1.0); playBigGong(); } },
+        { t: 1.55, fn: () => playCymbal() },
+        { t: 2.25, fn: () => { playDrum(0.95); playSmallGong(); } },
+        { t: 2.95, fn: () => playBangzi(0.28) },
+      ],
+      pose(t) {
+        if (t < 0.82) {
+          const p = t / 0.82;
+          const ease = p * p;
+          return {
+            m: { x: 0.44 - ease * 0.06, y: 0.43 + ease * 0.09 },
+            f: { x: 0.56 - ease * 0.05, y: 0.55 + ease * 0.05 },
+            s: { x: 0.52 - ease * 0.09, y: 0.50 + ease * 0.06 },
+            torsoAdd: ease * 0.18,
+            headAdd: -ease * 0.10,
+            legsAdd: -ease * 0.18,
+            depth: 0.10,
+          };
+        }
+        if (t < 2.28) {
+          const p = (t - 0.82) / 1.46;
+          const arc = Math.sin(p * Math.PI);
+          return {
+            m: { x: 0.38 + p * 0.22, y: 0.52 - arc * 0.26 },
+            f: { x: 0.51 + p * 0.24, y: 0.60 - arc * 0.22 },
+            s: { x: 0.43 + p * 0.30, y: 0.56 - arc * 0.31 + Math.sin(p * Math.PI * 2) * 0.05 },
+            torsoAdd: -arc * 0.16,
+            headAdd: arc * 0.08,
+            legsAdd: arc * 0.24,
+            depth: 0.10 + arc * 0.46,
+          };
+        }
+        const p = (t - 2.28) / 1.32;
+        const settle = 1 - Math.pow(1 - p, 3);
+        return {
+          m: { x: 0.60 - settle * 0.10, y: 0.46 - settle * 0.05 },
+          f: { x: 0.72 - settle * 0.08, y: 0.55 - settle * 0.01 },
+          s: { x: 0.72 - settle * 0.08, y: 0.40 + settle * 0.02 },
+          torsoAdd: (1 - settle) * 0.12,
+          legsAdd: -(1 - settle) * 0.12,
+          depth: 0.12,
+        };
+      },
+    },
+    prowl: {
+      dur: 3.8,
+      loop: false,
+      beats: [
+        { t: 0.12, fn: () => playBangzi(0.24) },
+        { t: 0.85, fn: () => playDrum(0.55) },
+        { t: 1.55, fn: () => playBangzi(0.26) },
+        { t: 2.30, fn: () => playSmallGong() },
+        { t: 3.05, fn: () => playBangzi(0.24) },
+      ],
+      pose(t) {
+        const ph = (t / 3.8) * Math.PI * 2;
+        const creep = Math.sin(ph * 0.5);
+        return {
+          m: { x: 0.42 + creep * 0.11, y: 0.50 + Math.abs(Math.sin(ph)) * 0.025 },
+          f: { x: 0.53 + creep * 0.10, y: 0.36 + Math.sin(ph * 1.5) * 0.04 }, // hand raised shading brow
+          s: { x: 0.34 + creep * 0.09, y: 0.56 + Math.cos(ph) * 0.03 },      // sword tucked low behind
+          torsoAdd: 0.17,
+          headAdd: Math.sin(ph * 1.5) * 0.13,
+          legsAdd: -0.14,
+        };
+      },
+    },
+    bow: {
+      dur: 3.4,
+      loop: false,
+      beats: [
+        { t: 0.10, fn: () => playDrum(0.65) },
+        { t: 0.85, fn: () => playSmallGong() },
+        { t: 1.85, fn: () => playSmallGong() },
+        { t: 2.80, fn: () => playBangzi(0.25) },
+      ],
+      pose(t) {
+        if (t < 1.3) {
+          const p = t / 1.3;
+          const ease = p * p * (3 - 2 * p);
+          return {
+            m: { x: 0.49 + ease * 0.02, y: 0.41 + ease * 0.07 },
+            f: { x: 0.62 - ease * 0.05, y: 0.54 - ease * 0.04 },
+            s: { x: 0.61 - ease * 0.04, y: 0.43 + ease * 0.13 },
+            torsoAdd: ease * 0.16,
+            headAdd: ease * 0.10,
+          };
+        }
+        if (t < 2.5) {
+          const hold = Math.sin((t - 1.3) * 2.5) * 0.006;
+          return {
+            m: { x: 0.51, y: 0.48 + hold },
+            f: { x: 0.57, y: 0.50 + hold },
+            s: { x: 0.57, y: 0.56 + hold },
+            torsoAdd: 0.16,
+            headAdd: 0.10,
+          };
+        }
+        const p = (t - 2.5) / 0.9;
+        const ease = p * p * (3 - 2 * p);
+        return {
+          m: { x: 0.51 - ease * 0.03, y: 0.48 - ease * 0.07 },
+          f: { x: 0.57 + ease * 0.04, y: 0.50 + ease * 0.04 },
+          s: { x: 0.57 + ease * 0.07, y: 0.56 - ease * 0.13 },
+          torsoAdd: (1 - ease) * 0.16,
+          headAdd: (1 - ease) * 0.10,
+        };
+      },
+    },
+  };
+
+  // Build seamless full-show medley across all 6 acts
+  const MEDLEY_ORDER = ["debut", "cloud", "sword", "leap", "prowl", "bow"];
+  const MEDLEY_TITLES = {
+    debut: "第一折 · 亮相",
+    cloud: "第二折 · 云手",
+    sword: "第三折 · 舞剑",
+    leap:  "第四折 · 飞身",
+    prowl: "第五折 · 探海",
+    bow:   "第六折 · 谢幕",
+  };
+  ROUTINES.fullshow = (() => {
+    const beats = [];
+    const segments = [];
+    let acc = 0;
+    for (const key of MEDLEY_ORDER) {
+      const sub = ROUTINES[key];
+      segments.push({ key, start: acc, end: acc + sub.dur, sub });
+      for (const b of sub.beats) {
+        beats.push({ t: acc + b.t, fn: b.fn, actTitle: MEDLEY_TITLES[key] });
+      }
+      acc += sub.dur;
+    }
+    return {
+      dur: acc,
+      loop: true,
+      beats,
+      pose(t) {
+        const seg = segments.find((s) => t >= s.start && t < s.end) || segments[segments.length - 1];
+        const res = seg.sub.pose(Math.max(0, Math.min(seg.sub.dur, t - seg.start)));
+        res.actTitle = MEDLEY_TITLES[seg.key];
+        return res;
+      },
+    };
+  })();
+
+  // --- UI & Rod Pointer Handling ---
+  const statusHint = document.getElementById("statusHint");
+  const depthSlider = document.getElementById("depthSlider");
+  const depthVal = document.getElementById("depthVal");
+  const routineBtns = Array.from(document.querySelectorAll("[data-routine]"));
+  const btnLamp = document.getElementById("btnLamp");
+  const btnAudio = document.getElementById("btnAudio");
+  const btnReset = document.getElementById("btnReset");
+
+  const ROUTINE_LABELS = {
+    free: "拖拽三根牵引细线操演 · 或点选下方锣鼓身段",
+    debut: "正在演艺：锣鼓亮相（拖拽任意签位可随时接管）",
+    cloud: "正在演艺：云手趟马（展现双臂肘腕联动，拖拽可接管）",
+    sword: "正在演艺：紧打慢唱舞剑（拖拽任意签位可随时接管）",
+    leap: "正在演艺：飞身腾跃（离幕化虚影 · 贴幕显重彩）",
+    prowl: "正在演艺：夜巡探海（矮身背剑远眺，拖拽可接管）",
+    bow: "正在演艺：礼成谢幕（拖拽任意签位可随时接管）",
+    fullshow: "正在连演全本：六折连台 · 亮相→云手→舞剑→飞身→探海→谢幕",
+  };
+
+  function setRoutine(name) {
+    state.routine = name;
+    state.routineTime = 0;
+    state.lastBeatIdx = -1;
+    if (name === "free") {
+      state.depthOverride = null;
+      state.torsoAdd = 0;
+      state.headAdd = 0;
+      state.legsAdd = 0;
+    }
+    routineBtns.forEach((b) => b.classList.toggle("active", b.dataset.routine === name));
+    statusHint.textContent = ROUTINE_LABELS[name] || ROUTINE_LABELS.free;
+    if (name !== "free") ensureAudio();
+  }
+
+  window.addEventListener("pointerdown", () => {
+    if (state.audioOn && audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }, { capture: true, passive: true });
+  window.addEventListener("keydown", () => {
+    if (state.audioOn && audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }, { capture: true, passive: true });
+  window.addEventListener("pagehide", () => {
+    if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+  });
+
+  routineBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setRoutine(btn.dataset.routine));
+  });
+
+  depthSlider.addEventListener("input", () => {
+    const v = Number(depthSlider.value);
+    state.depth = v / 100;
+    if (v <= 16) depthVal.textContent = "贴幕锐透";
+    else if (v <= 55) depthVal.textContent = `离幕 ${Math.round(v * 0.48)}mm`;
+    else depthVal.textContent = `虚影 ${Math.round(v * 0.48)}mm`;
+  });
+
+  btnLamp.addEventListener("click", () => {
+    state.lampFlicker = !state.lampFlicker;
+    btnLamp.classList.toggle("on", state.lampFlicker);
+  });
+
+  btnAudio.addEventListener("click", () => {
+    state.audioOn = !state.audioOn;
+    btnAudio.classList.toggle("on", state.audioOn);
+    if (state.audioOn) playBangzi(0.28);
+  });
+
+  btnReset.addEventListener("click", () => {
+    setRoutine("free");
+    initDefaultPose();
+    playBangzi(0.25);
+  });
+
+  // Compute current rod handles (anchor at puppet joint + bottom bamboo grip)
+  let currentRods = {
+    master: { ax: 0, ay: 0, hx: 0, hy: 0 },
+    front: { ax: 0, ay: 0, hx: 0, hy: 0 },
+    sword: { ax: 0, ay: 0, hx: 0, hy: 0 },
+  };
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const vx = x2 - x1, vy = y2 - y1;
+    const len2 = vx * vx + vy * vy || 1;
+    const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / len2));
+    return Math.hypot(px - (x1 + vx * t), py - (y1 + vy * t));
+  }
+
+  function pickRod(px, py) {
+    let best = null;
+    let bestD = 42;
+    for (const key of ["sword", "front", "master"]) {
+      const r = currentRods[key];
+      const dHandle = Math.hypot(px - r.hx, py - r.hy);
+      const dAnchor = Math.hypot(px - r.ax, py - r.ay);
+      const dSeg = distToSegment(px, py, r.ax, r.ay, r.hx, r.hy);
+      const d = Math.min(dHandle * 0.85, dAnchor * 0.9, dSeg * 1.15);
+      if (d < bestD) {
+        bestD = d;
+        best = key;
+      }
+    }
+    return best;
+  }
+
+  let dragOffset = { x: 0, y: 0 };
+  let lastSwingClackMs = 0;
+  let prevDragPos = { x: 0, y: 0 };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!assetsReady) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const picked = pickRod(px, py);
+    if (!picked) return;
+
+    if (state.routine !== "free") setRoutine("free");
+    state.activeDrag = picked;
+    canvas.classList.add("dragging");
+    canvas.setPointerCapture(e.pointerId);
+    ensureAudio();
+
+    const r = currentRods[picked];
+    // Anchor follow mode: compute offset from pointer to puppet joint anchor
+    dragOffset.x = r.ax - px;
+    dragOffset.y = r.ay - py;
+    prevDragPos.x = px;
+    prevDragPos.y = py;
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    if (!state.activeDrag) {
+      const h = pickRod(px, py);
+      state.hoverRod = h;
+      canvas.classList.toggle("hover-rod", Boolean(h));
+      return;
+    }
+
+    const moveDist = Math.hypot(px - prevDragPos.x, py - prevDragPos.y);
+    prevDragPos.x = px;
+    prevDragPos.y = py;
+    const nowMs = performance.now();
+    if (moveDist > 26 && nowMs - lastSwingClackMs > 220) {
+      lastSwingClackMs = nowMs;
+      playBangzi(0.20);
+    }
+
+    const tx = px + dragOffset.x;
+    const ty = py + dragOffset.y;
+    const norm = screenToNorm(tx, ty);
+    if (state.activeDrag === "master") {
+      const prevNorm = { ...state.masterNorm };
+      state.masterNorm = {
+        x: Math.max(0.18, Math.min(0.82, norm.x)),
+        y: Math.max(0.28, Math.min(0.58, norm.y)),
+      };
+      // Preserve relative arm offsets gently when dragging whole puppet, softly damped
+      const dx = state.masterNorm.x - prevNorm.x;
+      const dy = state.masterNorm.y - prevNorm.y;
+      state.frontNorm.x = Math.max(0.08, Math.min(0.92, state.frontNorm.x + dx * 0.85));
+      state.frontNorm.y = Math.max(0.10, Math.min(0.94, state.frontNorm.y + dy * 0.85));
+      state.swordNorm.x = Math.max(0.08, Math.min(0.92, state.swordNorm.x + dx * 0.85));
+      state.swordNorm.y = Math.max(0.10, Math.min(0.94, state.swordNorm.y + dy * 0.85));
+    } else if (state.activeDrag === "front") {
+      state.frontNorm = norm;
+    } else if (state.activeDrag === "sword") {
+      state.swordNorm = norm;
+    }
+  });
+
+  function endDrag(e) {
+    if (state.activeDrag) {
+      state.activeDrag = null;
+      canvas.classList.remove("dragging");
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  // --- Drawing Helpers ---
+  function drawPart(c, img, pivotX, pivotY, worldX, worldY, angleRad, scale) {
+    c.save();
+    c.translate(worldX, worldY);
+    c.rotate(angleRad);
+    c.scale(scale, scale);
+    c.drawImage(img, -pivotX, -pivotY);
+    c.restore();
+  }
+
+  function drawTassel(c, points, scale) {
+    if (points.length < 2) return;
+    c.save();
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    // Silk cord
+    c.strokeStyle = "rgba(214, 40, 40, 0.92)";
+    c.lineWidth = Math.max(2, 3.2 * scale);
+    c.beginPath();
+    c.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) {
+      c.lineTo(points[i].x, points[i].y);
+    }
+    c.stroke();
+
+    // Tassel fringe fan at tip
+    const tip = points[points.length - 1];
+    const prev = points[points.length - 2];
+    const ang = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+    c.translate(tip.x, tip.y);
+    c.rotate(ang);
+    for (let k = -2; k <= 2; k++) {
+      c.strokeStyle = k % 2 === 0 ? "rgba(230, 57, 70, 0.88)" : "rgba(244, 162, 97, 0.85)";
+      c.lineWidth = Math.max(1.2, 1.8 * scale);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(14 * scale, k * 2.5 * scale);
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawBambooRod(c, ax, ay, hx, hy, label, isHot, isPerforming) {
+    c.save();
+    c.lineCap = "round";
+
+    // During automatic performances, show only an ultra-subtle hairline back-of-screen shadow filament
+    if (isPerforming && !isHot) {
+      const grad = c.createLinearGradient(ax, ay, hx, hy);
+      grad.addColorStop(0, "rgba(48, 26, 12, 0.14)");
+      grad.addColorStop(0.55, "rgba(48, 26, 12, 0.06)");
+      grad.addColorStop(1, "rgba(48, 26, 12, 0.0)");
+      c.strokeStyle = grad;
+      c.lineWidth = 1.0;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.lineTo(hx, hy);
+      c.stroke();
+      c.restore();
+      return;
+    }
+
+    if (!isHot) {
+      // Subtle translucent control wire + tiny low-key grip ring in free-play mode
+      const grad = c.createLinearGradient(ax, ay, hx, hy);
+      grad.addColorStop(0, "rgba(92, 54, 24, 0.24)");
+      grad.addColorStop(1, "rgba(196, 146, 86, 0.12)");
+      c.strokeStyle = grad;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.lineTo(hx, hy);
+      c.stroke();
+
+      c.fillStyle = "rgba(231, 180, 106, 0.28)";
+      c.beginPath();
+      c.arc(ax, ay, 1.8, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = "rgba(20, 12, 7, 0.35)";
+      c.strokeStyle = "rgba(232, 186, 122, 0.28)";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(hx, hy, 5.5, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.font = '500 10.5px "PingFang SC", sans-serif';
+      c.fillStyle = "rgba(247, 226, 196, 0.34)";
+      c.textAlign = "center";
+      c.fillText(label, hx, hy + 18);
+      c.restore();
+      return;
+    }
+
+    // Active / hovered rod highlight
+    const grad = c.createLinearGradient(ax, ay, hx, hy);
+    grad.addColorStop(0, "rgba(248, 212, 154, 0.72)");
+    grad.addColorStop(1, "rgba(231, 111, 81, 0.45)");
+    c.strokeStyle = grad;
+    c.lineWidth = 2.0;
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.lineTo(hx, hy);
+    c.stroke();
+
+    c.fillStyle = "rgba(255, 159, 104, 0.85)";
+    c.strokeStyle = "#3A1E0D";
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(ax, ay, 3.6, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.strokeStyle = "rgba(244, 162, 97, 0.42)";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(hx, hy, 11.5, 0, Math.PI * 2);
+    c.stroke();
+
+    c.fillStyle = "#E76F51";
+    c.strokeStyle = "#FFF1DC";
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.arc(hx, hy, 7.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.font = '500 11px "PingFang SC", sans-serif';
+    c.fillStyle = "#FFE9CB";
+    c.textAlign = "center";
+    c.fillText(label, hx, hy + 21);
+    c.restore();
+  }
+
+  // --- Main Render & Physics Loop ---
+  let lastT = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.033, (now - lastT) / 1000);
+    lastT = now;
+    const tSec = now / 1000;
+
+    if (assetsReady) {
+      stepPhysics(dt, tSec);
+      render(tSec);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function stepPhysics(dt, tSec) {
+    // 1. Advance active routine & trigger WebAudio percussion beats
+    if (state.routine !== "free") {
+      const r = ROUTINES[state.routine];
+      const prevT = state.routineTime;
+      state.routineTime += dt;
+      if (r.loop) {
+        if (state.routineTime >= r.dur) {
+          state.routineTime %= r.dur;
+          state.lastBeatIdx = -1;
+        }
+      } else if (state.routineTime >= r.dur) {
+        state.routineTime = r.dur;
+      }
+
+      for (let i = 0; i < r.beats.length; i++) {
+        const b = r.beats[i];
+        if (i > state.lastBeatIdx && state.routineTime >= b.t && prevT <= b.t + 0.15) {
+          state.lastBeatIdx = i;
+          b.fn();
+        }
+      }
+
+      const p = r.pose(state.routineTime);
+      state.masterNorm = p.m;
+      state.frontNorm = p.f;
+      state.swordNorm = p.s;
+      state.torsoAdd = p.torsoAdd || 0;
+      state.headAdd = p.headAdd || 0;
+      state.legsAdd = p.legsAdd || 0;
+      state.depthOverride = (typeof p.depth === "number") ? p.depth : null;
+      if (state.routine === "fullshow" && p.actTitle) {
+        statusHint.textContent = `连演全本：${p.actTitle}（拖拽任意签位可随时接管）`;
+      }
+
+      if (!r.loop && state.routineTime >= r.dur) {
+        setRoutine("free");
+      }
+    }
+
+    // 2. Smooth targets + idle subtle breathing
+    const breath = state.activeDrag || state.routine !== "free" ? 0 : Math.sin(tSec * 1.9) * 3.5;
+    const mGoal = normToScreen(state.masterNorm);
+    const fGoal = normToScreen(state.frontNorm);
+    const sGoal = normToScreen(state.swordNorm);
+
+    const kFollow = 1 - Math.exp(-16 * dt);
+    const prevMx = state.master.x;
+    const prevMy = state.master.y;
+    state.master.x += (mGoal.x - state.master.x) * kFollow;
+    state.master.y += (mGoal.y + breath - state.master.y) * kFollow;
+    state.master.vx = (state.master.x - prevMx) / Math.max(dt, 0.001);
+    state.master.vy = (state.master.y - prevMy) / Math.max(dt, 0.001);
+
+    state.frontTarget.x += (fGoal.x - state.frontTarget.x) * kFollow;
+    state.frontTarget.y += (fGoal.y + breath * 1.15 - state.frontTarget.y) * kFollow;
+    state.swordTarget.x += (sGoal.x - state.swordTarget.x) * kFollow;
+    state.swordTarget.y += (sGoal.y - breath * 0.7 - state.swordTarget.y) * kFollow;
+
+    // 3. Spring-pendulum torso tilt, headdress bounce & skirt sway
+    const horizAccelTilt = Math.max(-0.22, Math.min(0.22, state.master.vx * 0.00038));
+    const torsoTarget = 0.03 + horizAccelTilt * 0.45 + state.torsoAdd;
+    const headTarget = -0.03 - horizAccelTilt * 0.65 + Math.sin(tSec * 2.1) * 0.015 + state.headAdd;
+    const legsTarget = -0.04 - horizAccelTilt * 1.15 + state.legsAdd;
+
+    // Damped spring integration
+    state.torsoVel += ((torsoTarget - state.torsoAngle) * 52 - state.torsoVel * 9.5) * dt;
+    state.torsoAngle += state.torsoVel * dt;
+
+    state.headVel += ((headTarget - state.headAngle) * 68 - state.headVel * 8.0) * dt;
+    state.headAngle += state.headVel * dt;
+
+    state.legsVel += ((legsTarget - state.legsAngle) * 38 - state.legsVel * 6.5) * dt;
+    state.legsAngle += state.legsVel * dt;
+  }
+
+  function render(tSec) {
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Clear theater darkroom backdrop
+    ctx.fillStyle = "#0C0806";
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // 1. Draw carved mahogany stage frame + backlit mulberry screen
+    ctx.drawImage(images.screen, stageRect.x, stageRect.y, stageRect.w, stageRect.h);
+
+    // Oil lamp flicker modulation
+    const flicker = state.lampFlicker
+      ? 1.0 + Math.sin(tSec * 5.7) * 0.028 + Math.sin(tSec * 11.3) * 0.016 + Math.cos(tSec * 2.3) * 0.02
+      : 1.0;
+
+    // Clip all screen-interior lighting, shadows & leather parts strictly inside the mulberry paper window
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(winRect.x, winRect.y, winRect.w, winRect.h);
+    ctx.clip();
+
+    const lampX = winRect.x + winRect.w * (0.50 + (state.lampFlicker ? Math.sin(tSec * 1.9) * 0.012 : 0));
+    const lampY = winRect.y + winRect.h * (0.47 + (state.lampFlicker ? Math.cos(tSec * 2.4) * 0.010 : 0));
+
+    // Warm oil-lamp radial glow boost behind puppet
+    const lampGrad = ctx.createRadialGradient(lampX, lampY, 10, lampX, lampY, winRect.w * 0.56);
+    lampGrad.addColorStop(0, `rgba(255, 224, 152, ${(0.22 * flicker).toFixed(3)})`);
+    lampGrad.addColorStop(0.5, `rgba(244, 162, 97, ${(0.09 * flicker).toFixed(3)})`);
+    lampGrad.addColorStop(1, "rgba(28, 12, 4, 0.22)");
+    ctx.fillStyle = lampGrad;
+    ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+
+    // Floating warm motes inside oil-lamp cone
+    for (const m of motes) {
+      const my = (m.v - tSec * m.speed) % 1;
+      const vy = winRect.y + (my < 0 ? my + 1 : my) * winRect.h;
+      const vx = winRect.x + (m.u + Math.sin(tSec * 1.4 + m.phase) * 0.015) * winRect.w;
+      ctx.fillStyle = `rgba(255, 222, 165, ${(m.alpha * flicker).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(vx, vy, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // --- Compute Puppet Skeleton World Joints ---
+    // Neck is controlled by state.master; derive torso hip & shoulders from torsoAngle
+    const s = pScale;
+    const neckLocalFromHipX = (JOINTS.torso.neck.x - JOINTS.torso.hip.x) * s;
+    const neckLocalFromHipY = (JOINTS.torso.neck.y - JOINTS.torso.hip.y) * s;
+    const cosT = Math.cos(state.torsoAngle);
+    const sinT = Math.sin(state.torsoAngle);
+
+    const neckWX = state.master.x;
+    const neckWY = state.master.y;
+    const hipWX = neckWX - (neckLocalFromHipX * cosT - neckLocalFromHipY * sinT);
+    const hipWY = neckWY - (neckLocalFromHipX * sinT + neckLocalFromHipY * cosT);
+
+    const sfLX = (JOINTS.torso.shoulderF.x - JOINTS.torso.hip.x) * s;
+    const sfLY = (JOINTS.torso.shoulderF.y - JOINTS.torso.hip.y) * s;
+    const sfWX = hipWX + (sfLX * cosT - sfLY * sinT);
+    const sfWY = hipWY + (sfLX * sinT + sfLY * cosT);
+
+    const sbLX = (JOINTS.torso.shoulderB.x - JOINTS.torso.hip.x) * s;
+    const sbLY = (JOINTS.torso.shoulderB.y - JOINTS.torso.hip.y) * s;
+    const sbWX = hipWX + (sbLX * cosT - sbLY * sinT);
+    const sbWY = hipWY + (sbLX * sinT + sbLY * cosT);
+
+    // Solve 2-Bone IK for both arms
+    const ikF = solveTwoBoneIK(
+      sfWX, sfWY, state.frontTarget.x, state.frontTarget.y,
+      JOINTS.armF.l1 * s, JOINTS.armF.l2 * s, 1
+    );
+    const ikW = solveTwoBoneIK(
+      sbWX, sbWY, state.swordTarget.x, state.swordTarget.y,
+      JOINTS.armW.l1 * s, JOINTS.armW.l2 * s, 1
+    );
+
+    // Update crimson sword tassel physics hanging from sword pommel
+    const foreRotW = ikW.theta2 - JOINTS.armW.restA2;
+    const pDx = (JOINTS.armW.pommel.x - JOINTS.armW.elbow.x) * s;
+    const pDy = (JOINTS.armW.pommel.y - JOINTS.armW.elbow.y) * s;
+    const pommelWX = ikW.ex + (pDx * Math.cos(foreRotW) - pDy * Math.sin(foreRotW));
+    const pommelWY = ikW.ey + (pDx * Math.sin(foreRotW) + pDy * Math.cos(foreRotW));
+
+    state.tassel[0].x = pommelWX;
+    state.tassel[0].y = pommelWY;
+    const segLen = 9.5 * s;
+    for (let i = 1; i < state.tassel.length; i++) {
+      const prev = state.tassel[i - 1];
+      const cur = state.tassel[i];
+      cur.vy += 420 * 0.016;
+      cur.vx *= 0.91;
+      cur.vy *= 0.91;
+      cur.x += cur.vx * 0.016;
+      cur.y += cur.vy * 0.016;
+      const ddx = cur.x - prev.x, ddy = cur.y - prev.y;
+      const d = Math.hypot(ddx, ddy) || 1;
+      cur.x = prev.x + (ddx / d) * segLen;
+      cur.y = prev.y + (ddy / d) * segLen;
+    }
+
+    // Helper to render entire assembled puppet onto any 2D context
+    function drawAssembledPuppet(targetCtx) {
+      // 1. Back sword arm (upper + sleeve/sword) + tassel
+      drawTassel(targetCtx, state.tassel, s);
+      drawPart(
+        targetCtx, splitArms.armWUpper, JOINTS.armW.shoulder.x, JOINTS.armW.shoulder.y,
+        sbWX, sbWY, ikW.theta1 - JOINTS.armW.restA1, s
+      );
+      drawPart(
+        targetCtx, splitArms.armWFore, JOINTS.armW.elbow.x, JOINTS.armW.elbow.y,
+        ikW.ex, ikW.ey, ikW.theta2 - JOINTS.armW.restA2, s
+      );
+      // 2. Lower armored battle skirt & legs
+      drawPart(
+        targetCtx, images.legs, JOINTS.legs.hip.x, JOINTS.legs.hip.y,
+        hipWX, hipWY, state.legsAngle, s
+      );
+      // 3. Armored torso
+      drawPart(
+        targetCtx, images.torso, JOINTS.torso.hip.x, JOINTS.torso.hip.y,
+        hipWX, hipWY, state.torsoAngle, s
+      );
+      // 4. Feathered warrior head
+      drawPart(
+        targetCtx, images.head, JOINTS.head.pivot.x, JOINTS.head.pivot.y,
+        neckWX, neckWY, state.headAngle, s
+      );
+      // 5. Front open-hand arm (upper + forearm/hand)
+      drawPart(
+        targetCtx, splitArms.armFUpper, JOINTS.armF.shoulder.x, JOINTS.armF.shoulder.y,
+        sfWX, sfWY, ikF.theta1 - JOINTS.armF.restA1, s
+      );
+      drawPart(
+        targetCtx, splitArms.armFFore, JOINTS.armF.elbow.x, JOINTS.armF.elbow.y,
+        ikF.ex, ikF.ey, ikF.theta2 - JOINTS.armF.restA2, s
+      );
+      // 6. Traditional oxhide shoulder & elbow joint pin eyelets (骨眼)
+      [
+        { x: sfWX, y: sfWY },
+        { x: ikF.ex, y: ikF.ey },
+      ].forEach((pt) => {
+        targetCtx.save();
+        targetCtx.fillStyle = "#E8BA7A";
+        targetCtx.strokeStyle = "#3E1E0B";
+        targetCtx.lineWidth = Math.max(1.1, 1.4 * s);
+        targetCtx.beginPath();
+        targetCtx.arc(pt.x, pt.y, Math.max(1.8, 2.4 * s), 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.restore();
+      });
+    }
+
+    // Render crisp puppet into offPuppet
+    pupCtx.setTransform(1, 0, 0, 1, 0, 0);
+    pupCtx.clearRect(0, 0, offPuppet.width, offPuppet.height);
+    pupCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawAssembledPuppet(pupCtx);
+
+    // Optical Depth Projection ("贴幕 / 离幕景深"):
+    // As depth rises 0->1, shadow expands slightly from oil lamp center, blurs, and loses vivid dye
+    const depth = (state.depthOverride !== null) ? state.depthOverride : state.depth;
+    const projScale = 1 + depth * 0.13;
+    const offX = (hipWX - lampX) * depth * 0.08 + depth * 6;
+    const offY = (hipWY - lampY) * depth * 0.06 + depth * 4;
+    const blurPx = depth * 12.5;
+
+    // 1. Cast penumbra silhouette on mulberry screen
+    offCtx.setTransform(1, 0, 0, 1, 0, 0);
+    offCtx.clearRect(0, 0, offShadow.width, offShadow.height);
+    offCtx.save();
+    offCtx.translate(lampX * dpr + offX * dpr, lampY * dpr + offY * dpr);
+    offCtx.scale(projScale, projScale);
+    offCtx.translate(-lampX * dpr, -lampY * dpr);
+    offCtx.drawImage(offPuppet, 0, 0);
+    offCtx.globalCompositeOperation = "source-in";
+    offCtx.fillStyle = `rgba(30, 15, 6, ${(0.28 + depth * 0.44).toFixed(3)})`;
+    offCtx.fillRect(0, 0, offShadow.width, offShadow.height);
+    offCtx.restore();
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (blurPx > 0.35) ctx.filter = `blur(${(blurPx * dpr).toFixed(1)}px)`;
+    ctx.drawImage(offShadow, 0, 0);
+    ctx.filter = "none";
+    ctx.restore();
+
+    // 2. Translucent stained-oxhide projection (crisp & vivid at depth=0, softly diffused & dimmed at depth=1)
+    const oxhideAlpha = Math.max(0.20, 0.96 - depth * 0.72);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = oxhideAlpha;
+    if (depth > 0.05) {
+      ctx.filter = `blur(${(depth * 7.5 * dpr).toFixed(1)}px) saturate(${(1 - depth * 0.58).toFixed(2)}) brightness(${(1 - depth * 0.25).toFixed(2)})`;
+    }
+    ctx.translate(lampX * dpr + offX * 0.55 * dpr, lampY * dpr + offY * 0.55 * dpr);
+    ctx.scale(1 + depth * 0.07, 1 + depth * 0.07);
+    ctx.translate(-lampX * dpr, -lampY * dpr);
+    ctx.drawImage(offPuppet, 0, 0);
+    ctx.filter = "none";
+    ctx.restore();
+
+    // 3. Subtle mulberry paper weave overlay so the puppet feels genuinely behind the illuminated screen
+    ctx.save();
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.globalAlpha = 0.24 + depth * 0.20;
+    ctx.drawImage(images.screen, stageRect.x, stageRect.y, stageRect.w, stageRect.h);
+    ctx.restore();
+
+    ctx.restore(); // end screen window clip
+
+    // --- 4. Render 3 Interactive Bamboo Control Rods (extend cleanly to bottom stage edge) ---
+    const headRodLX = (JOINTS.head.rod.x - JOINTS.head.pivot.x) * s;
+    const headRodLY = (JOINTS.head.rod.y - JOINTS.head.pivot.y) * s;
+    const masterAnchorX = neckWX + (headRodLX * Math.cos(state.headAngle) - headRodLY * Math.sin(state.headAngle));
+    const masterAnchorY = neckWY + (headRodLX * Math.sin(state.headAngle) + headRodLY * Math.cos(state.headAngle));
+
+    const handleY = Math.min(viewH - 96, winRect.y + winRect.h + 26);
+    currentRods = {
+      master: { ax: masterAnchorX, ay: masterAnchorY, hx: masterAnchorX - 24, hy: handleY },
+      front: { ax: ikF.wx, ay: ikF.wy, hx: ikF.wx + 24, hy: handleY - 4 },
+      sword: { ax: ikW.wx, ay: ikW.wy, hx: ikW.wx + 52, hy: handleY - 8 },
+    };
+
+    const isPerf = state.routine !== "free";
+    drawBambooRod(
+      ctx, currentRods.master.ax, currentRods.master.ay,
+      currentRods.master.hx, currentRods.master.hy,
+      "主签", state.activeDrag === "master" || state.hoverRod === "master", isPerf
+    );
+    drawBambooRod(
+      ctx, currentRods.front.ax, currentRods.front.ay,
+      currentRods.front.hx, currentRods.front.hy,
+      "手签", state.activeDrag === "front" || state.hoverRod === "front", isPerf
+    );
+    drawBambooRod(
+      ctx, currentRods.sword.ax, currentRods.sword.ay,
+      currentRods.sword.hx, currentRods.sword.hy,
+      "剑签", state.activeDrag === "sword" || state.hoverRod === "sword", isPerf
+    );
+
+    ctx.restore();
+  }
+
+  loadAllAssets();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>炼金密室 · 时空勘验 — Bravo Banana #13</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --bg: #0A0C10;
+      --panel: rgba(14, 17, 24, 0.84);
+      --panel-border: rgba(199, 125, 255, 0.24);
+      --brass: #E2B866;
+      --brass-dim: rgba(226, 184, 102, 0.35);
+      --accent: #C77DFF;
+      --cyan: #00F5D4;
+      --text: #ECEAF4;
+      --muted: #9A98AB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #131622 0%, #0A0C10 68%, #06070A 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Subtle top-left forensic progress pill */
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.7; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-pips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pip {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pip:hover {
+      transform: translateY(-1px) scale(1.1);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .pip.found {
+      color: #090B10;
+      border-color: transparent;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--brass);
+      font-weight: 600;
+    }
+
+    .complete-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(199, 125, 255, 0.28), rgba(226, 184, 102, 0.28));
+      border: 1px solid rgba(226, 184, 102, 0.55);
+      color: #F7DF9C;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .complete-badge.visible {
+      display: inline-flex;
+    }
+
+    /* Bottom control bar */
+    .hud-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      max-width: calc(100vw - 24px);
+    }
+
+    .seg-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .btn.active {
+      color: #F4EEFF;
+      background: rgba(199, 125, 255, 0.22);
+      border-color: rgba(199, 125, 255, 0.55);
+      box-shadow: 0 0 12px rgba(199, 125, 255, 0.22);
+    }
+
+    .btn.brass.active {
+      color: #FFF6DC;
+      background: rgba(226, 184, 102, 0.22);
+      border-color: rgba(226, 184, 102, 0.55);
+      box-shadow: 0 0 12px rgba(226, 184, 102, 0.2);
+    }
+
+    .kbd {
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.58);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Forensic dossier card */
+    .dossier {
+      position: fixed;
+      right: 16px;
+      bottom: 80px;
+      z-index: 22;
+      width: min(330px, calc(100vw - 32px));
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(13, 16, 24, 0.9);
+      border: 1px solid rgba(199, 125, 255, 0.35);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .dossier.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .dossier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .dossier-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .dossier-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dossier-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .dossier-close:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .dossier-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .dossier-sub {
+      font-size: 11px;
+      color: var(--brass);
+      letter-spacing: 0.04em;
+      margin-bottom: 9px;
+    }
+
+    .dossier-lore {
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: #D0CEE0;
+      margin-bottom: 10px;
+    }
+
+    .dossier-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hint-toast {
+      position: fixed;
+      top: 66px;
+      left: 16px;
+      z-index: 19;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(15, 18, 28, 0.88);
+      border: 1px solid rgba(199, 125, 255, 0.38);
+      color: #E5D4FF;
+      font-size: 12px;
+      max-width: 300px;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hint-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .hud-top { top: 10px; left: 10px; padding: 7px 10px; gap: 8px; }
+      .hud-brand span { display: none; }
+      .hud-dock { bottom: 10px; padding: 6px 8px; gap: 5px; }
+      .kbd { display: none; }
+      .dossier { bottom: 76px; right: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-brand">
+      <div class="hud-dot"></div>
+      <span>炼金密室 · 时空勘验</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="progress-pips" id="pips"></div>
+    <div class="progress-label" id="progressText">0 / 7</div>
+    <div class="complete-badge" id="completeBadge">勘验完成 · ZERO-DRIFT</div>
+  </div>
+
+  <div class="hint-toast" id="hintToast"></div>
+
+  <div class="dossier" id="dossier">
+    <div class="dossier-head">
+      <span class="dossier-tag" id="dossierTag">
+        <span class="dossier-swatch" id="dossierSwatch"></span>
+        <span id="dossierCode">ANO-01</span>
+      </span>
+      <button class="dossier-close" id="dossierClose" title="关闭档案">×</button>
+    </div>
+    <div class="dossier-title" id="dossierTitle"></div>
+    <div class="dossier-sub" id="dossierSub"></div>
+    <div class="dossier-lore" id="dossierLore"></div>
+    <div class="dossier-meta">
+      <span id="dossierPixels">Mask: 0 px</span>
+      <span>蒙版外零漂移 · 100%</span>
+    </div>
+  </div>
+
+  <div class="hud-dock">
+    <div class="seg-group" role="group" aria-label="勘验模式">
+      <button class="btn active" id="modeLens" data-mode="lens">裂隙镜 <span class="kbd">1</span></button>
+      <button class="btn" id="modeSplit" data-mode="split">拉帘对照 <span class="kbd">2</span></button>
+      <button class="btn" id="modeBlink" data-mode="blink">闪切对比 <span class="kbd">3</span></button>
+    </div>
+
+    <div class="seg-group">
+      <button class="btn brass" id="btnZoom" title="切换放大倍率">1.0× 倍率</button>
+      <button class="btn" id="btnMask" title="叠加 7 色硬蒙版真值">硬蒙版 <span class="kbd">M</span></button>
+      <button class="btn" id="btnDiff" title="查看差值取证热图">差值热图 <span class="kbd">D</span></button>
+    </div>
+
+    <div class="seg-group">
+      <button class="btn" id="btnHint" title="发出下一处未发现异变的脉冲线索">线索脉冲 <span class="kbd">H</span></button>
+      <button class="btn" id="btnAudio" title="开启或静音仪式音效">音效开</button>
+      <button class="btn" id="btnReset" title="重置勘验钉选">重置 <span class="kbd">R</span></button>
+    </div>
+  </div>
+
+  <script>
+    // Parent Bravo Banana Theater Keyboard Bridge
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    const IMG_W = 1440;
+    const IMG_H = 900;
+
+    const ANOMALIES = [
+      {
+        id: 1,
+        code: "ANO-01",
+        title: "炼金座钟 · 逆时血盘",
+        subtitle: "Grandfather Clock Dial",
+        lore: "象牙钟面浸染暗红血釉，双针逆转指向第十三瞬，表芯深处睁开一枚猩红窥视之瞳。",
+        hint: "线索方向：左侧高大落地座钟的表盘中央。",
+        color: "#FF4D6D",
+        cx: 205.5,
+        cy: 294.5,
+        bbox: [168, 246, 243, 343],
+        pixelCount: 5968
+      },
+      {
+        id: 2,
+        code: "ANO-02",
+        title: "浑天仪 · 星轨倒转",
+        subtitle: "Celestial Armillary Sphere",
+        lore: "黄铜星环化作幽银冷辉，天球腹腔内坍缩出漩涡星云与异界星图坐标。",
+        hint: "线索方向：左前方木几上最大那座黄铜浑天仪。",
+        color: "#F5C518",
+        cx: 456.0,
+        cy: 392.0,
+        bbox: [393, 329, 519, 455],
+        pixelCount: 12645
+      },
+      {
+        id: 3,
+        code: "ANO-03",
+        title: "哥特月窗 · 血月蚀",
+        subtitle: "Gothic Lunar Window",
+        lore: "银白满月堕入深红日蚀般的血月黑影，幽蓝夜空与铅框玻璃映出暗影蝙蝠。",
+        hint: "线索方向：正中拱形哥特尖窗右上格的满月。",
+        color: "#C77DFF",
+        cx: 719.1,
+        cy: 335.4,
+        bbox: [626, 128, 812, 502],
+        pixelCount: 59289
+      },
+      {
+        id: 4,
+        code: "ANO-04",
+        title: "药剂木架 · 异变魔药",
+        subtitle: "Apothecary Elixir Shelf",
+        lore: "陈列于胡桃木架上的琥珀与草药试剂同时发生活体异变，涌动霓虹紫与幽冥青冷光气泡。",
+        hint: "线索方向：右上墙面三层药剂木架上的玻璃瓶阵。",
+        color: "#00F5D4",
+        cx: 1109.2,
+        cy: 270.2,
+        bbox: [1036, 108, 1188, 392],
+        pixelCount: 28656
+      },
+      {
+        id: 5,
+        code: "ANO-05",
+        title: "渡鸦肖像 · 幽瞳觉醒",
+        subtitle: "Gilded Raven Portrait",
+        lore: "金框画布褪为黑曜虚空，渡鸦脑后浮现秘仪星环，右眼燃起穿透画框的猩红灵光。",
+        hint: "线索方向：右侧墙面椭圆鎏金画框内的黑羽渡鸦。",
+        color: "#FF2A85",
+        cx: 1333.0,
+        cy: 316.0,
+        bbox: [1292, 251, 1374, 381],
+        pixelCount: 8553
+      },
+      {
+        id: 6,
+        code: "ANO-06",
+        title: "羊皮魔典 · 灵能法阵",
+        subtitle: "Open Alchemical Grimoire",
+        lore: "米黄羊皮纸转为焦黑灵质底页，书页上原本沉默的墨线六芒星阵与手稿全数燃起荧光。",
+        hint: "线索方向：桌面中央摊开的古旧炼金手稿。",
+        color: "#5EB3FF",
+        cx: 837.9,
+        cy: 636.6,
+        bbox: [646, 593, 1024, 682],
+        pixelCount: 26385
+      },
+      {
+        id: 7,
+        code: "ANO-07",
+        title: "骸骨颅首 · 冥瞳符印",
+        subtitle: "Ivory Skull Sigil",
+        lore: "象牙颅骨额骨裂开秘仪三角天眼印记，空洞眼眶与鼻腔溢出幽青与紫罗兰冥火。",
+        hint: "线索方向：工作台右侧烛台旁边的陈旧人骨颅首。",
+        color: "#FF9442",
+        cx: 1164.7,
+        cy: 653.7,
+        bbox: [1113, 601, 1224, 709],
+        pixelCount: 9414
+      }
+    ];
+
+    const MASK_PALETTE = [
+      [255, 77, 109],   // 1
+      [245, 197, 24],   // 2
+      [199, 125, 255],  // 3
+      [0, 245, 212],    // 4
+      [255, 42, 133],   // 5
+      [94, 179, 255],   // 6
+      [255, 148, 66]    // 7
+    ];
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+
+    // Load images (lossless PNGs for razor-sharp lens magnification)
+    const imgA = new Image();
+    const imgB = new Image();
+    const imgMask = new Image();
+    const imgDiff = new Image();
+
+    let loadedCount = 0;
+    let maskLookupData = null;
+
+    function onAssetLoad() {
+      loadedCount++;
+      if (this === imgMask) {
+        try {
+          const mc = document.createElement("canvas");
+          mc.width = IMG_W;
+          mc.height = IMG_H;
+          const mctx = mc.getContext("2d", { willReadFrequently: true });
+          mctx.drawImage(imgMask, 0, 0);
+          maskLookupData = mctx.getImageData(0, 0, IMG_W, IMG_H).data;
+        } catch (err) {
+          // Graceful fallback if opened via strict file:// origin
+          maskLookupData = null;
+        }
+      }
+    }
+
+    [
+      [imgA, "assets/state_a_baseline.png"],
+      [imgB, "assets/state_b_anomaly.png"],
+      [imgMask, "assets/hard_mask_ids.png"],
+      [imgDiff, "assets/forensic_diff.png"]
+    ].forEach(([im, src]) => {
+      im.onload = onAssetLoad;
+      im.src = src;
+    });
+
+    // Procedural WebAudio Soundscape
+    let audioCtx = null;
+    let muted = false;
+
+    function ensureAudio() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChime(index, isComplete = false) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const freqs = isComplete
+        ? [293.66, 369.99, 440.0, 587.33, 739.99]
+        : [330 + index * 44, (330 + index * 44) * 1.498];
+
+      freqs.forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = i === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.05);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(isComplete ? 0.07 : 0.09, now + i * 0.05 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + (isComplete ? 1.3 : 0.75));
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now + i * 0.05);
+        osc.stop(now + i * 0.05 + (isComplete ? 1.35 : 0.8));
+      });
+    }
+
+    function playTick(pitch = 680) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, now + 0.045);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+
+    // Viewport & Layout Mapping
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let drawRect = { x: 0, y: 0, w: viewW, h: viewH, scale: 1 };
+
+    function resize() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      canvas.style.width = viewW + "px";
+      canvas.style.height = viewH + "px";
+
+      const scale = Math.min(viewW / IMG_W, viewH / IMG_H);
+      const dw = IMG_W * scale;
+      const dh = IMG_H * scale;
+      drawRect = {
+        x: (viewW - dw) * 0.5,
+        y: (viewH - dh) * 0.5,
+        w: dw,
+        h: dh,
+        scale
+      };
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // State
+    let mode = "lens"; // "lens" | "split" | "blink"
+    let showMask = false;
+    let showDiff = false;
+    const zoomLevels = [1.0, 1.45, 2.0];
+    let zoomIdx = 0;
+
+    let pointer = {
+      sx: viewW * 0.56,
+      sy: viewH * 0.44,
+      tx: viewW * 0.56,
+      ty: viewH * 0.44,
+      radius: Math.min(viewW, viewH) * 0.16,
+      targetRadius: Math.min(viewW, viewH) * 0.16,
+      splitX: 0.5,
+      targetSplitX: 0.5,
+      active: false
+    };
+
+    const discovered = new Set();
+    let activeDossierId = null;
+    const ripples = []; // { ix, iy, r, maxR, alpha, color }
+    let hintPulse = null; // { anomaly, startMs }
+    let hintTimer = null;
+
+    // Ambient dust particles inside lens
+    const motes = Array.from({ length: 24 }, (_, i) => ({
+      a: (i / 24) * Math.PI * 2,
+      r: 0.25 + (i % 7) * 0.1,
+      sp: (i % 2 === 0 ? 1 : -1) * (0.25 + (i % 5) * 0.12),
+      sz: 1.2 + (i % 3) * 0.7
+    }));
+
+    function screenToImg(sx, sy) {
+      return {
+        ix: (sx - drawRect.x) / drawRect.scale,
+        iy: (sy - drawRect.y) / drawRect.scale
+      };
+    }
+
+    function imgToScreen(ix, iy) {
+      return {
+        sx: drawRect.x + ix * drawRect.scale,
+        sy: drawRect.y + iy * drawRect.scale
+      };
+    }
+
+    function hitTestAnomaly(ix, iy) {
+      if (ix < 0 || ix >= IMG_W || iy < 0 || iy >= IMG_H) return null;
+
+      // 1. Pixel-exact nearest-palette + spatial-bbox lookup against hard_mask_ids.png
+      if (maskLookupData) {
+        const px = Math.floor(ix);
+        const py = Math.floor(iy);
+        const off = (py * IMG_W + px) * 4;
+        const r = maskLookupData[off];
+        const g = maskLookupData[off + 1];
+        const b = maskLookupData[off + 2];
+        if (r >= 28 || g >= 28 || b >= 32) {
+          let bestIdx = -1;
+          let bestDistSq = 36 * 36;
+          for (let i = 0; i < MASK_PALETTE.length; i++) {
+            const [pr, pg, pb] = MASK_PALETTE[i];
+            const dSq = (r - pr) * (r - pr) + (g - pg) * (g - pg) + (b - pb) * (b - pb);
+            if (dSq <= bestDistSq) {
+              const [x0, y0, x1, y1] = ANOMALIES[i].bbox;
+              if (ix >= x0 - 6 && ix <= x1 + 6 && iy >= y0 - 6 && iy <= y1 + 6) {
+                bestDistSq = dSq;
+                bestIdx = i;
+              }
+            }
+          }
+          if (bestIdx !== -1) {
+            return ANOMALIES[bestIdx];
+          }
+        }
+      }
+
+      // 2. Nearest bounding-box fallback (handles edge taps + file:// CORS)
+      const pad = 16;
+      let bestAnomaly = null;
+      let bestCenterDist = Infinity;
+      for (const a of ANOMALIES) {
+        const [x0, y0, x1, y1] = a.bbox;
+        if (ix >= x0 - pad && ix <= x1 + pad && iy >= y0 - pad && iy <= y1 + pad) {
+          const d = (ix - a.cx) * (ix - a.cx) + (iy - a.cy) * (iy - a.cy);
+          if (d < bestCenterDist) {
+            bestCenterDist = d;
+            bestAnomaly = a;
+          }
+        }
+      }
+      return bestAnomaly;
+    }
+
+    // Build top progress pips
+    const pipsEl = document.getElementById("pips");
+    const progressText = document.getElementById("progressText");
+    const completeBadge = document.getElementById("completeBadge");
+    const dossierEl = document.getElementById("dossier");
+    const hintToast = document.getElementById("hintToast");
+
+    function renderPips() {
+      pipsEl.innerHTML = "";
+      ANOMALIES.forEach((a) => {
+        const b = document.createElement("button");
+        b.className = "pip" + (discovered.has(a.id) ? " found" : "");
+        b.textContent = a.id;
+        b.title = discovered.has(a.id) ? `${a.code} · ${a.title}` : `未勘验异常 #${a.id}`;
+        if (discovered.has(a.id)) {
+          b.style.background = a.color;
+          b.style.color = "#0A0C10";
+        }
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (discovered.has(a.id)) {
+            focusAnomaly(a);
+          } else {
+            triggerHint(a);
+          }
+        });
+        pipsEl.appendChild(b);
+      });
+      progressText.textContent = `${discovered.size} / ${ANOMALIES.length}`;
+      completeBadge.classList.toggle("visible", discovered.size === ANOMALIES.length);
+    }
+
+    function openDossier(a) {
+      activeDossierId = a.id;
+      document.getElementById("dossierSwatch").style.background = a.color;
+      document.getElementById("dossierCode").textContent = a.code;
+      document.getElementById("dossierTitle").textContent = a.title;
+      document.getElementById("dossierSub").textContent = a.subtitle;
+      document.getElementById("dossierLore").textContent = a.lore;
+      document.getElementById("dossierPixels").textContent = `硬蒙版像素域: ${a.pixelCount.toLocaleString()} px`;
+      dossierEl.classList.add("open");
+    }
+
+    function focusAnomaly(a) {
+      const p = imgToScreen(a.cx, a.cy);
+      pointer.tx = p.sx;
+      pointer.ty = p.sy;
+      if (mode === "split") {
+        pointer.targetSplitX = Math.max(0.05, Math.min(0.95, a.cx / IMG_W - 0.1));
+      }
+      ripples.push({ ix: a.cx, iy: a.cy, r: 8, maxR: 66, alpha: 0.95, color: a.color });
+      openDossier(a);
+      playTick(540);
+    }
+
+    function discoverAnomaly(a) {
+      const isNew = !discovered.has(a.id);
+      if (isNew) {
+        discovered.add(a.id);
+        renderPips();
+        const allDone = discovered.size === ANOMALIES.length;
+        playChime(a.id, allDone);
+      } else {
+        playTick(600);
+      }
+      ripples.push({ ix: a.cx, iy: a.cy, r: 10, maxR: 84, alpha: 1.0, color: a.color });
+      openDossier(a);
+    }
+
+    function triggerHint(forced = null) {
+      const target = forced || ANOMALIES.find((a) => !discovered.has(a.id));
+      if (!target) {
+        showToast("全部 7 处时空异变已勘验完毕！");
+        return;
+      }
+      hintPulse = { anomaly: target, startMs: performance.now() };
+      showToast(target.hint);
+      playTick(820);
+    }
+
+    function showToast(msg) {
+      hintToast.textContent = msg;
+      hintToast.classList.add("visible");
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => hintToast.classList.remove("visible"), 3400);
+    }
+
+    document.getElementById("dossierClose").addEventListener("click", (e) => {
+      e.stopPropagation();
+      dossierEl.classList.remove("open");
+      activeDossierId = null;
+    });
+
+    // Mode & Tool Controls
+    function setMode(next) {
+      mode = next;
+      document.querySelectorAll("[data-mode]").forEach((el) => {
+        el.classList.toggle("active", el.dataset.mode === mode);
+      });
+      playTick(520);
+    }
+
+    document.querySelectorAll("[data-mode]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setMode(el.dataset.mode);
+      });
+    });
+
+    const btnZoom = document.getElementById("btnZoom");
+    btnZoom.addEventListener("click", (e) => {
+      e.stopPropagation();
+      zoomIdx = (zoomIdx + 1) % zoomLevels.length;
+      const z = zoomLevels[zoomIdx];
+      btnZoom.textContent = `${z.toFixed(1)}× 倍率`;
+      btnZoom.classList.toggle("active", z > 1.01);
+      playTick(620 + zoomIdx * 100);
+    });
+
+    const btnMask = document.getElementById("btnMask");
+    function toggleMask() {
+      showMask = !showMask;
+      btnMask.classList.toggle("active", showMask);
+      playTick(480);
+    }
+    btnMask.addEventListener("click", (e) => { e.stopPropagation(); toggleMask(); });
+
+    const btnDiff = document.getElementById("btnDiff");
+    function toggleDiff() {
+      showDiff = !showDiff;
+      btnDiff.classList.toggle("active", showDiff);
+      playTick(500);
+    }
+    btnDiff.addEventListener("click", (e) => { e.stopPropagation(); toggleDiff(); });
+
+    document.getElementById("btnHint").addEventListener("click", (e) => {
+      e.stopPropagation();
+      triggerHint();
+    });
+
+    const btnAudio = document.getElementById("btnAudio");
+    btnAudio.addEventListener("click", (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      btnAudio.textContent = muted ? "静音中" : "音效开";
+      btnAudio.classList.toggle("active", muted);
+    });
+
+    document.getElementById("btnReset").addEventListener("click", (e) => {
+      e.stopPropagation();
+      discovered.clear();
+      activeDossierId = null;
+      dossierEl.classList.remove("open");
+      renderPips();
+      playTick(400);
+    });
+
+    // Pointer & Wheel Interactions
+    let downPos = null;
+    canvas.addEventListener("pointermove", (e) => {
+      pointer.active = true;
+      pointer.tx = e.clientX;
+      pointer.ty = e.clientY;
+      if (mode === "split" && drawRect.w > 0) {
+        pointer.targetSplitX = Math.max(0.02, Math.min(0.98, (e.clientX - drawRect.x) / drawRect.w));
+      }
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      ensureAudio();
+      pointer.active = true;
+      pointer.tx = e.clientX;
+      pointer.ty = e.clientY;
+      downPos = { x: e.clientX, y: e.clientY };
+      if (mode === "split" && drawRect.w > 0) {
+        pointer.targetSplitX = Math.max(0.02, Math.min(0.98, (e.clientX - drawRect.x) / drawRect.w));
+      }
+    });
+
+    canvas.addEventListener("pointerup", (e) => {
+      if (!downPos) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      downPos = null;
+      if (dist > 14) return;
+      const { ix, iy } = screenToImg(e.clientX, e.clientY);
+      const hit = hitTestAnomaly(ix, iy);
+      if (hit) {
+        discoverAnomaly(hit);
+      } else {
+        ripples.push({ ix, iy, r: 4, maxR: 28, alpha: 0.45, color: "#9A98AB" });
+        playTick(310);
+      }
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = -Math.sign(e.deltaY) * 14;
+      pointer.targetRadius = Math.max(55, Math.min(265, pointer.targetRadius + delta));
+    }, { passive: false });
+
+    // Local hotkeys
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Digit1") setMode("lens");
+      else if (e.code === "Digit2") setMode("split");
+      else if (e.code === "Digit3") setMode("blink");
+      else if (e.code === "KeyM") toggleMask();
+      else if (e.code === "KeyD") toggleDiff();
+      else if (e.code === "KeyH") triggerHint();
+      else if (e.code === "KeyR") {
+        discovered.clear();
+        activeDossierId = null;
+        dossierEl.classList.remove("open");
+        renderPips();
+      }
+    });
+
+    // Main 60fps Render Loop
+    function render(now) {
+      requestAnimationFrame(render);
+      if (loadedCount < 2) {
+        ctx.fillStyle = "#0A0C10";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // Smooth spring follow
+      pointer.sx += (pointer.tx - pointer.sx) * 0.24;
+      pointer.sy += (pointer.ty - pointer.sy) * 0.24;
+      pointer.radius += (pointer.targetRadius - pointer.radius) * 0.22;
+      pointer.splitX += (pointer.targetSplitX - pointer.splitX) * 0.22;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      const { x: dx, y: dy, w: dw, h: dh, scale } = drawRect;
+
+      // 1. Base layer: State A or Blink comparator
+      const blinkStateB = mode === "blink" && Math.floor(now / 460) % 2 === 1;
+      ctx.drawImage(blinkStateB ? imgB : imgA, dx, dy, dw, dh);
+
+      // 2. Mode overlays (Split Curtain or Chrono-Lens)
+      if (mode === "split") {
+        const splitPx = dx + dw * pointer.splitX;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitPx, dy, dx + dw - splitPx, dh);
+        ctx.clip();
+        ctx.drawImage(imgB, dx, dy, dw, dh);
+        ctx.restore();
+
+        // Curtain divider bar
+        ctx.save();
+        ctx.strokeStyle = "rgba(199, 125, 255, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(splitPx, dy);
+        ctx.lineTo(splitPx, dy + dh);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(14, 17, 24, 0.9)";
+        ctx.strokeStyle = "#E2B866";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(splitPx, dy + dh * 0.5, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#E2B866";
+        ctx.font = "600 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("◀▶", splitPx, dy + dh * 0.5);
+        ctx.restore();
+      } else if (mode === "lens") {
+        const lx = pointer.sx;
+        const ly = pointer.sy;
+        const rad = pointer.radius;
+        const zoom = zoomLevels[zoomIdx];
+
+        // Clipped State B interior (with optional magnification!)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lx, ly, rad, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.fillStyle = "#080A0F";
+        ctx.fillRect(lx - rad, ly - rad, rad * 2, rad * 2);
+
+        if (zoom > 1.01) {
+          const { ix, iy } = screenToImg(lx, ly);
+          const zScale = scale * zoom;
+          const zx = lx - ix * zScale;
+          const zy = ly - iy * zScale;
+          ctx.drawImage(imgB, zx, zy, IMG_W * zScale, IMG_H * zScale);
+        } else {
+          ctx.drawImage(imgB, dx, dy, dw, dh);
+        }
+
+        // Subtle chromatic vignette & rotating arcane motes inside lens
+        const grad = ctx.createRadialGradient(lx, ly, rad * 0.55, lx, ly, rad);
+        grad.addColorStop(0, "rgba(199, 125, 255, 0)");
+        grad.addColorStop(1, "rgba(199, 125, 255, 0.16)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(lx - rad, ly - rad, rad * 2, rad * 2);
+
+        const tSec = now * 0.001;
+        motes.forEach((m) => {
+          const ang = m.a + tSec * m.sp;
+          const mx = lx + Math.cos(ang) * rad * m.r;
+          const my = ly + Math.sin(ang) * rad * m.r;
+          ctx.fillStyle = "rgba(235, 210, 255, 0.45)";
+          ctx.beginPath();
+          ctx.arc(mx, my, m.sz, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // Ornate Brass & Violet Chrono-Lens Bezel
+        ctx.save();
+        // Outer violet aura
+        ctx.strokeStyle = "rgba(199, 125, 255, 0.42)";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(lx, ly, rad + 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Brass ring
+        ctx.strokeStyle = "#D8AE5E";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(lx, ly, rad, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner highlight rim
+        ctx.strokeStyle = "rgba(255, 236, 179, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(lx, ly, rad - 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Degree ticks
+        const rot = now * 0.00018;
+        ctx.strokeStyle = "rgba(232, 198, 124, 0.72)";
+        for (let i = 0; i < 24; i++) {
+          const ang = rot + (i / 24) * Math.PI * 2;
+          const major = i % 6 === 0;
+          const r1 = rad - (major ? 5 : 2);
+          const r2 = rad + (major ? 7 : 4);
+          ctx.lineWidth = major ? 1.8 : 1;
+          ctx.beginPath();
+          ctx.moveTo(lx + Math.cos(ang) * r1, ly + Math.sin(ang) * r1);
+          ctx.lineTo(lx + Math.cos(ang) * r2, ly + Math.sin(ang) * r2);
+          ctx.stroke();
+        }
+
+        // Subtle center reticle
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(lx - 7, ly);
+        ctx.lineTo(lx - 2, ly);
+        ctx.moveTo(lx + 2, ly);
+        ctx.lineTo(lx + 7, ly);
+        ctx.moveTo(lx, ly - 7);
+        ctx.lineTo(lx, ly - 2);
+        ctx.moveTo(lx, ly + 2);
+        ctx.lineTo(lx, ly + 7);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Channel Overlays: Hard Mask IDs / Forensic Diff Heatmap
+      if (showDiff && imgDiff.complete) {
+        ctx.save();
+        ctx.globalAlpha = 0.86;
+        ctx.drawImage(imgDiff, dx, dy, dw, dh);
+        ctx.restore();
+      }
+      if (showMask && imgMask.complete) {
+        ctx.save();
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(imgMask, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      // 4. Hint Radar Pulse
+      if (hintPulse) {
+        const elapsed = (now - hintPulse.startMs) / 1000;
+        if (elapsed > 3.2) {
+          hintPulse = null;
+        } else {
+          const p = imgToScreen(hintPulse.anomaly.cx, hintPulse.anomaly.cy);
+          const wave = (elapsed * 0.9) % 1;
+          const pr = 12 + wave * 95;
+          ctx.save();
+          ctx.strokeStyle = hintPulse.anomaly.color;
+          ctx.globalAlpha = (1 - wave) * 0.85;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, pr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 5. Discovery Ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 2.2;
+        rp.alpha *= 0.93;
+        if (rp.alpha < 0.03 || rp.r > rp.maxR) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        const p = imgToScreen(rp.ix, rp.iy);
+        ctx.save();
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = rp.alpha;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Pinned Anomaly Forensic Beacons
+      const pulsePhase = Math.sin(now * 0.004) * 0.5 + 0.5;
+      ANOMALIES.forEach((a) => {
+        if (!discovered.has(a.id)) return;
+        const p = imgToScreen(a.cx, a.cy);
+        const isSel = activeDossierId === a.id;
+
+        ctx.save();
+        ctx.strokeStyle = a.color;
+        ctx.globalAlpha = isSel ? 0.9 : 0.45 + pulsePhase * 0.25;
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, (isSel ? 22 : 17) + pulsePhase * 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = "#0A0C10";
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = a.color;
+        ctx.font = "700 11px ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(a.id), p.sx, p.sy + 0.5);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    renderPips();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

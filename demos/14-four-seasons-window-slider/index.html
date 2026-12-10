@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>山窗四时令 · Four Seasons Chrono Window</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --bg: #0B0E13;
+      --accent: #72EFDD;
+      --panel: rgba(11, 14, 19, 0.72);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #EEF3F8;
+      --muted: rgba(238, 243, 248, 0.58);
+      --season-glow: rgba(114, 239, 221, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse 72% 62% at 50% 48%, var(--season-glow), transparent 72%),
+        radial-gradient(circle at 50% 50%, #111722 0%, #0B0E13 78%);
+      transition: background 0.6s ease;
+    }
+
+    #window-frame {
+      position: relative;
+      width: min(96vw, calc(92vh * 1.6));
+      height: min(92vh, calc(96vw / 1.6));
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 32px 90px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 0 40px rgba(0, 0, 0, 0.6);
+      cursor: ew-resize;
+      background: #07090d;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #fx-canvas {
+      pointer-events: none;
+    }
+
+    /* Slice divider overlays in 4-column accordion mode */
+    #slice-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #slice-overlay.active {
+      opacity: 1;
+    }
+
+    .slice-label {
+      position: absolute;
+      top: 16px;
+      transform: translateX(-50%);
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(11, 14, 19, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      transition: left 0.12s linear, opacity 0.25s ease, transform 0.2s ease;
+    }
+    .slice-label strong {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    /* Top-left floating observatory badge */
+    #hud-top {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .hud-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .hud-phase {
+      font-size: 12px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-hint {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      z-index: 20;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(11, 14, 19, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    /* Bottom floating chrono dock */
+    #hud-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(760px, calc(100vw - 32px));
+      padding: 12px 18px 13px;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dial-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dial-track-wrap {
+      position: relative;
+      flex: 1;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .dial-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 194, 214, 0.35) 0%,
+        rgba(114, 239, 221, 0.35) 33.3%,
+        rgba(244, 132, 68, 0.35) 66.7%,
+        rgba(125, 173, 255, 0.35) 100%
+      );
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .dial-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFB8D0, #72EFDD, #FF9654, #8DB8FF);
+      box-shadow: 0 0 12px rgba(114, 239, 221, 0.45);
+    }
+
+    .dial-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .dial-tick {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #171d27;
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dial-tick.reached {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .dial-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 16px rgba(114, 239, 221, 0.7), 0 2px 6px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+
+    .dial-track-wrap:active .dial-thumb {
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+
+    .dial-pct {
+      min-width: 44px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .season-presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(238, 243, 248, 0.82);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn.active {
+      background: rgba(114, 239, 221, 0.16);
+      border-color: rgba(114, 239, 221, 0.65);
+      color: var(--accent);
+      box-shadow: 0 0 14px rgba(114, 239, 221, 0.18);
+    }
+
+    .btn-swatch {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .tool-toggles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #loading-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #0B0E13;
+      transition: opacity 0.45s ease;
+    }
+
+    #loading-veil.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(114, 239, 221, 0.18);
+      border-top-color: var(--accent);
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 680px) {
+      #hud-top { top: 10px; left: 10px; padding: 6px 11px; }
+      .hud-hint { display: none; }
+      #hud-dock { bottom: 10px; padding: 10px 12px; gap: 8px; }
+      .btn { padding: 4px 8px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-veil">
+    <div class="spinner"></div>
+    <div style="font-size:12px;letter-spacing:0.12em;color:rgba(238,243,248,0.65);">山窗四时令 · 载入光影底片</div>
+  </div>
+
+  <div id="hud-top">
+    <span class="status-dot" id="season-dot"></span>
+    <span class="hud-title">山窗四时令</span>
+    <span class="hud-sep"></span>
+    <span class="hud-phase" id="phase-label">春晓 · 清明樱落</span>
+  </div>
+
+  <div class="hud-hint" id="gesture-hint">左右拖拽窗景 · 切换四时 | 1-4 快速跳季 | Space 巡礼</div>
+
+  <main id="stage">
+    <div id="window-frame">
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="fx-canvas"></canvas>
+      <div id="slice-overlay">
+        <div class="slice-label" data-idx="0"><strong>春晓</strong>樱落</div>
+        <div class="slice-label" data-idx="1"><strong>夏霖</strong>骤雨</div>
+        <div class="slice-label" data-idx="2"><strong>秋暝</strong>枫燃</div>
+        <div class="slice-label" data-idx="3"><strong>冬夜</strong>雪灯</div>
+      </div>
+    </div>
+  </main>
+
+  <section id="hud-dock" aria-label="时相控制台">
+    <div class="dial-row">
+      <div class="dial-track-wrap" id="dial-wrap" role="slider" aria-label="四季时相滑块" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="dial-track">
+          <div class="dial-fill" id="dial-fill"></div>
+          <div class="dial-ticks">
+            <span class="dial-tick reached" style="left:0%"></span>
+            <span class="dial-tick" style="left:33.33%"></span>
+            <span class="dial-tick" style="left:66.67%"></span>
+            <span class="dial-tick" style="left:100%"></span>
+          </div>
+          <div class="dial-thumb" id="dial-thumb"></div>
+        </div>
+      </div>
+      <div class="dial-pct" id="dial-pct">0%</div>
+    </div>
+
+    <div class="controls-row">
+      <div class="season-presets">
+        <button class="btn active" data-season="0" title="春晓 (1)"><span class="btn-swatch" style="background:#FFB8D0"></span>春晓</button>
+        <button class="btn" data-season="0.3333" title="夏霖 (2)"><span class="btn-swatch" style="background:#72EFDD"></span>夏霖</button>
+        <button class="btn" data-season="0.6667" title="秋暝 (3)"><span class="btn-swatch" style="background:#FF9654"></span>秋暝</button>
+        <button class="btn" data-season="1" title="冬夜 (4)"><span class="btn-swatch" style="background:#8DB8FF"></span>冬夜</button>
+      </div>
+
+      <div class="tool-toggles">
+        <button class="btn" id="btn-auto" title="自动呼吸循环 (Space)">
+          <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          巡礼
+        </button>
+        <button class="btn" id="btn-slice" title="四栏手风琴切面对比 (Tab)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="8" y1="4" x2="8" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line><line x1="16" y1="4" x2="16" y2="20"></line></svg>
+          四时切面
+        </button>
+        <button class="btn active" id="btn-particles" title="物候粒子开关">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"></path></svg>
+          物候
+        </button>
+        <button class="btn active" id="btn-audio" title="环境声景开关">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          声景
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Mandatory Parent Theater Keyboard Bridge
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    const ASSETS = [
+      "assets/01_spring_dawn.jpg",
+      "assets/02_summer_rain.jpg",
+      "assets/03_autumn_dusk.jpg",
+      "assets/04_winter_night.jpg",
+      "assets/surface_snow_glow_mask.png"
+    ];
+
+    const SEASONS = [
+      { t: 0.0,    name: "春晓 · 清明樱落", color: "#FFB8D0", glow: "rgba(255, 184, 208, 0.16)" },
+      { t: 0.3333, name: "夏霖 · 芒种听雨", color: "#72EFDD", glow: "rgba(114, 239, 221, 0.16)" },
+      { t: 0.6667, name: "秋暝 · 霜降枫燃", color: "#FF9654", glow: "rgba(255, 150, 84, 0.18)" },
+      { t: 1.0,    name: "冬夜 · 大雪映灯", color: "#8DB8FF", glow: "rgba(141, 184, 255, 0.18)" }
+    ];
+
+    const state = {
+      t: 0.0,
+      targetT: 0.0,
+      autoPlay: false,
+      autoDir: 1,
+      sliceMode: false,
+      particlesOn: true,
+      audioOn: true,
+      pointerX: 0.5,
+      pointerY: 0.5,
+      smoothPX: 0.5,
+      smoothPY: 0.5,
+      isDraggingCanvas: false,
+      dragStartX: 0,
+      dragStartT: 0,
+      sliceMix: 0.0,
+      bounds: [0.25, 0.50, 0.75],
+      targetBounds: [0.25, 0.50, 0.75],
+      time: 0
+    };
+
+    const windowFrame = document.getElementById("window-frame");
+    const glCanvas = document.getElementById("gl-canvas");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    const sliceOverlay = document.getElementById("slice-overlay");
+    const sliceLabels = Array.from(document.querySelectorAll(".slice-label"));
+    const dialWrap = document.getElementById("dial-wrap");
+    const dialFill = document.getElementById("dial-fill");
+    const dialThumb = document.getElementById("dial-thumb");
+    const dialPct = document.getElementById("dial-pct");
+    const dialTicks = Array.from(document.querySelectorAll(".dial-tick"));
+    const phaseLabel = document.getElementById("phase-label");
+    const seasonDot = document.getElementById("season-dot");
+    const presetBtns = Array.from(document.querySelectorAll(".season-presets .btn"));
+    const btnAuto = document.getElementById("btn-auto");
+    const btnSlice = document.getElementById("btn-slice");
+    const btnParticles = document.getElementById("btn-particles");
+    const btnAudio = document.getElementById("btn-audio");
+    const loadingVeil = document.getElementById("loading-veil");
+
+    // --- WebGL2 Renderer ---
+    const gl = glCanvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
+    if (!gl) {
+      loadingVeil.innerHTML = "<div style='color:#ff9654'>需要 WebGL2 支持</div>";
+      throw new Error("WebGL2 unavailable");
+    }
+
+    const VS_SRC = `#version 300 es
+      layout(location = 0) in vec2 aPos;
+      out vec2 vUv;
+      void main() {
+        vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const FS_SRC = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      out vec4 fragColor;
+
+      uniform sampler2D uSpring;
+      uniform sampler2D uSummer;
+      uniform sampler2D uAutumn;
+      uniform sampler2D uWinter;
+      uniform sampler2D uMask; // R: top-surface snow, G: shoji glow, B: lake sheen
+
+      uniform float uPhase;      // 0..1 continuous timeline
+      uniform float uTime;
+      uniform float uSliceMix;   // 0 = chrono blend, 1 = 4-slice accordion
+      uniform vec3  uBounds;     // slice split X coordinates
+      uniform vec2  uParallax;   // pointer parallax offset (-1..1)
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      // Apply subtle depth parallax & lake ripple distortion
+      vec2 computeSampleUv(vec2 baseUv, float localT) {
+        vec4 m0 = texture(uMask, baseUv);
+        float lake = m0.b;
+
+        // Subtle optical window parallax (center stronger than frame)
+        float distCenter = length(baseUv - 0.5);
+        float depthWeight = mix(0.0055, 0.0012, smoothstep(0.25, 0.65, distCenter));
+        vec2 uv = baseUv + uParallax * depthWeight;
+        uv = clamp(uv, vec2(0.003), vec2(0.997));
+
+        // Lake horizontal ripple + rain impact rings in Summer Rain (around t=0.333)
+        float summerWeight = max(0.0, 1.0 - abs(localT - 0.3333) * 4.0);
+        float breezeWave = sin(uv.y * 195.0 - uTime * 2.1 + sin(uv.x * 26.0 + uTime * 0.7)) * 0.0011;
+        float shimmerWave = cos(uv.y * 320.0 + uTime * 3.2 - uv.x * 18.0) * 0.0005;
+
+        // Rain concentric rings on lake
+        vec2 rainGrid = uv * vec2(26.0, 16.0);
+        vec2 cell = floor(rainGrid);
+        vec2 f = fract(rainGrid) - 0.5;
+        float rnd = hash21(cell);
+        float dropT = fract(uTime * 0.85 + rnd);
+        float ringDist = length(f);
+        float ring = sin((ringDist - dropT * 0.45) * 38.0) * exp(-ringDist * 7.5) * (1.0 - dropT);
+        float rainDisp = ring * 0.0022 * summerWeight;
+
+        uv.x += lake * (breezeWave + shimmerWave + rainDisp);
+        uv.y += lake * (rainDisp * 0.65);
+        return clamp(uv, vec2(0.002), vec2(0.998));
+      }
+
+      vec3 evaluateSeasonColor(vec2 baseUv, float t) {
+        vec2 uv = computeSampleUv(baseUv, t);
+        vec3 mask = texture(uMask, uv).rgb;
+        float snowM = mask.r;
+        float glowM = mask.g;
+        float lakeM = mask.b;
+
+        vec3 c0 = texture(uSpring, uv).rgb;
+        vec3 c1 = texture(uSummer, uv).rgb;
+        vec3 c2 = texture(uAutumn, uv).rgb;
+        vec3 c3 = texture(uWinter, uv).rgb;
+
+        vec3 col;
+        if (t < 0.333333) {
+          float k = smoothstep(0.0, 1.0, t / 0.333333);
+          // Canopy/foliage transitions slightly ahead of ambient tone
+          col = mix(c0, c1, k);
+        } else if (t < 0.666667) {
+          float k = smoothstep(0.0, 1.0, (t - 0.333333) / 0.333333);
+          col = mix(c1, c2, k);
+        } else {
+          float k = smoothstep(0.0, 1.0, (t - 0.666667) / 0.333333);
+          // Directional snow accumulation: high snowM (roof/top ledges) turns snowy first!
+          float snowLead = clamp(k * 1.45 - (1.0 - snowM) * 0.42, 0.0, 1.0);
+          float blendFactor = mix(k, smoothstep(0.0, 1.0, snowLead), snowM * 0.88);
+          col = mix(c2, c3, blendFactor);
+        }
+
+        // Dynamic shoji warm lantern breathe at dusk & winter night
+        float duskGlow = smoothstep(0.45, 0.72, t);
+        float nightGlow = smoothstep(0.75, 0.98, t);
+        float flicker = 0.94 + 0.06 * sin(uTime * 2.4 + sin(uTime * 5.7) * 0.5);
+        float extraGlow = glowM * (0.14 * duskGlow + 0.24 * nightGlow) * flicker;
+        col += vec3(1.0, 0.66, 0.24) * extraGlow * (0.5 + 0.5 * (1.0 - lakeM));
+
+        // Subtle cool rain specular sheen on water in summer
+        float rainPeak = max(0.0, 1.0 - abs(t - 0.3333) * 4.5);
+        float sheen = sin(uv.x * 90.0 + uv.y * 40.0 - uTime * 3.0) * 0.5 + 0.5;
+        col += vec3(0.48, 0.78, 0.84) * lakeM * rainPeak * sheen * 0.035;
+
+        return col;
+      }
+
+      void main() {
+        vec2 uv = vUv;
+
+        // Evaluate continuous single-season color
+        vec3 chronoCol = evaluateSeasonColor(uv, uPhase);
+
+        // Evaluate 4-column accordion slice comparator color
+        float b1 = uBounds.x;
+        float b2 = uBounds.y;
+        float b3 = uBounds.z;
+        float sliceT = uv.x < b1 ? 0.0 : (uv.x < b2 ? 0.333333 : (uv.x < b3 ? 0.666667 : 1.0));
+        vec3 sliceCol = evaluateSeasonColor(uv, sliceT);
+
+        // Crisp luminous hairline seams on slice boundaries
+        float pxW = 1.0 / 1440.0;
+        float d1 = abs(uv.x - b1);
+        float d2 = abs(uv.x - b2);
+        float d3 = abs(uv.x - b3);
+        float seam = max(max(smoothstep(pxW * 2.2, 0.0, d1), smoothstep(pxW * 2.2, 0.0, d2)), smoothstep(pxW * 2.2, 0.0, d3));
+        sliceCol = mix(sliceCol, vec3(0.45, 0.94, 0.87), seam * 0.72);
+
+        vec3 finalCol = mix(chronoCol, sliceCol, uSliceMix);
+
+        // Subtle theater vignette around far outer frame
+        float vig = smoothstep(0.95, 0.42, length((uv - 0.5) * vec2(1.1, 1.0)));
+        finalCol *= mix(0.86, 1.0, vig);
+
+        fragColor = vec4(finalCol, 1.0);
+      }
+    `;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(sh));
+      }
+      return sh;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(prog));
+    }
+    gl.useProgram(prog);
+
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const uniforms = {
+      uSpring: gl.getUniformLocation(prog, "uSpring"),
+      uSummer: gl.getUniformLocation(prog, "uSummer"),
+      uAutumn: gl.getUniformLocation(prog, "uAutumn"),
+      uWinter: gl.getUniformLocation(prog, "uWinter"),
+      uMask: gl.getUniformLocation(prog, "uMask"),
+      uPhase: gl.getUniformLocation(prog, "uPhase"),
+      uTime: gl.getUniformLocation(prog, "uTime"),
+      uSliceMix: gl.getUniformLocation(prog, "uSliceMix"),
+      uBounds: gl.getUniformLocation(prog, "uBounds"),
+      uParallax: gl.getUniformLocation(prog, "uParallax")
+    };
+
+    function loadTexture(url, unit) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const tex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          resolve(tex);
+        };
+        img.onerror = () => reject(new Error("Failed to load " + url));
+        img.src = url;
+      });
+    }
+
+    // --- Morphing Phenology Particles (2D Canvas Overlay) ---
+    const PARTICLE_COUNT = 220;
+    const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      z: 0.35 + Math.random() * 0.65,
+      seed: Math.random() * 100,
+      phase: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 2.6,
+      size: 0.75 + Math.random() * 0.75,
+      splashTimer: 0
+    }));
+
+    const splashes = [];
+
+    function updateAndDrawParticles(dt, w, h) {
+      fxCtx.clearRect(0, 0, w, h);
+      if (!state.particlesOn) return;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        // Determine local seasonal t (supports 4-column accordion seamlessly!)
+        let lt = state.t;
+        if (state.sliceMix > 0.5) {
+          const b = state.bounds;
+          lt = p.x < b[0] ? 0.0 : p.x < b[1] ? 0.3333 : p.x < b[2] ? 0.6667 : 1.0;
+        }
+
+        // Smooth season weights: spring, summer, autumn, winter
+        const wSpring = Math.max(0, 1 - Math.abs(lt - 0.0) * 3.0);
+        const wSummer = Math.max(0, 1 - Math.abs(lt - 0.3333) * 3.0);
+        const wAutumn = Math.max(0, 1 - Math.abs(lt - 0.6667) * 3.0);
+        const wWinter = Math.max(0, 1 - Math.abs(lt - 1.0) * 3.0);
+
+        // Physics per season
+        const wind = (state.smoothPX - 0.5) * 0.14;
+        const vx =
+          wSpring * (0.025 + 0.022 * Math.sin(state.time * 0.9 + p.phase)) +
+          wSummer * (-0.085) +
+          wAutumn * (0.048 + 0.03 * Math.cos(state.time * 1.2 + p.phase)) +
+          wWinter * (0.014 * Math.sin(state.time * 0.6 + p.phase)) +
+          wind;
+
+        const vy =
+          wSpring * 0.055 +
+          wSummer * 0.92 +
+          wAutumn * 0.085 +
+          wWinter * 0.042;
+
+        p.x += vx * p.z * dt;
+        p.y += vy * p.z * dt;
+        p.phase += p.spin * dt;
+
+        // Rain splash spawn when hitting lake region (y between 0.58 and 0.88)
+        if (wSummer > 0.35 && p.y > 0.58 && p.y < 0.88 && Math.random() < dt * 2.2) {
+          if (splashes.length < 48) {
+            splashes.push({ x: p.x, y: p.y, age: 0, maxAge: 0.45 + Math.random() * 0.25 });
+          }
+          p.y = 0.05 + Math.random() * 0.10;
+          p.x = Math.random();
+        }
+
+        if (p.y > 0.96) { p.y = 0.04; p.x = Math.random(); }
+        if (p.x > 1.02) p.x -= 1.04;
+        if (p.x < -0.02) p.x += 1.04;
+
+        // Keep particles mostly inside the carved window opening
+        if (p.x < 0.06 || p.x > 0.94 || p.y < 0.08 || p.y > 0.92) continue;
+
+        const px = p.x * w;
+        const py = p.y * h;
+        const s = p.size * p.z * (w / 1200);
+
+        // Draw morphing phenology particle
+        if (wSummer > 0.55) {
+          // Crisp slanted rain streak
+          const len = (14 + p.z * 14) * wSummer * (w / 1200);
+          fxCtx.strokeStyle = `rgba(182, 226, 238, ${0.26 * wSummer * p.z})`;
+          fxCtx.lineWidth = Math.max(0.8, 1.1 * p.z);
+          fxCtx.beginPath();
+          fxCtx.moveTo(px, py);
+          fxCtx.lineTo(px + len * 0.14, py - len);
+          fxCtx.stroke();
+        }
+
+        if (wSpring > 0.05 || wAutumn > 0.05) {
+          const leafMix = wAutumn / (wSpring + wAutumn + 1e-5);
+          const alpha = Math.min(1, wSpring + wAutumn) * 0.82 * p.z;
+          const rCol = Math.round(255 * (1 - leafMix) + (228 + 24 * Math.sin(p.seed)) * leafMix);
+          const gCol = Math.round(205 * (1 - leafMix) + (98 + 56 * Math.cos(p.seed)) * leafMix);
+          const bCol = Math.round(224 * (1 - leafMix) + 42 * leafMix);
+
+          fxCtx.save();
+          fxCtx.translate(px, py);
+          fxCtx.rotate(p.phase);
+          fxCtx.scale(0.45 + 0.55 * Math.abs(Math.cos(p.phase * 1.7)), 1.0);
+          fxCtx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`;
+          const rad = (4.8 + leafMix * 2.2) * s;
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -rad);
+          fxCtx.bezierCurveTo(rad * 0.95, -rad * 0.35, rad * 0.75, rad * 0.85, 0, rad);
+          fxCtx.bezierCurveTo(-rad * 0.75, rad * 0.85, -rad * 0.95, -rad * 0.35, 0, -rad);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        if (wWinter > 0.05) {
+          // Glowing winter snowflake (catches subtle warm lantern rim near pavilion x=0.66, y=0.55)
+          const distPav = Math.hypot(p.x - 0.66, p.y - 0.55);
+          const warmCatch = Math.max(0, 1 - distPav / 0.18) * 0.7;
+          const alpha = wWinter * (0.48 + 0.35 * p.z);
+          const sr = Math.round(224 + 31 * warmCatch);
+          const sg = Math.round(238 - 35 * warmCatch);
+          const sb = Math.round(255 - 125 * warmCatch);
+          const rad = (2.6 + p.z * 2.1) * s;
+
+          const grad = fxCtx.createRadialGradient(px, py, 0, px, py, rad * 2.1);
+          grad.addColorStop(0, `rgba(${sr}, ${sg}, ${sb}, ${alpha})`);
+          grad.addColorStop(0.45, `rgba(${sr}, ${sg}, ${sb}, ${alpha * 0.45})`);
+          grad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0)`);
+          fxCtx.fillStyle = grad;
+          fxCtx.beginPath();
+          fxCtx.arc(px, py, rad * 2.1, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+      }
+
+      // Draw expanding raindrop surface rings on the lake
+      for (let i = splashes.length - 1; i >= 0; i--) {
+        const sp = splashes[i];
+        sp.age += dt;
+        if (sp.age >= sp.maxAge) {
+          splashes.splice(i, 1);
+          continue;
+        }
+        const k = sp.age / sp.maxAge;
+        const rx = (3 + k * 14) * (w / 1200);
+        const ry = rx * 0.34;
+        fxCtx.strokeStyle = `rgba(195, 232, 240, ${(1 - k) * 0.38})`;
+        fxCtx.lineWidth = 1;
+        fxCtx.beginPath();
+        fxCtx.ellipse(sp.x * w, sp.y * h, rx, ry, 0, 0, Math.PI * 2);
+        fxCtx.stroke();
+      }
+    }
+
+    // --- Synthesized WebAudio 4-Season Acoustic Worlds (Zero external files) ---
+    let audioCtx = null;
+    let audioGain = null;
+    let brookFilter = null;
+    let brookGain = null;
+    let rainFilter = null;
+    let rainGain = null;
+    let rainShimmerGain = null;
+    let autumnBreezeGain = null;
+    let winterWindFilter = null;
+    let winterWindGain = null;
+    let accentTimer = null;
+    let cricketTimer = null;
+    let accentTick = 0;
+    let autoUnlockPending = false;
+
+    function getSeasonWeights(t) {
+      return {
+        spring: Math.max(0, 1 - t * 3.1),
+        summer: Math.max(0, 1 - Math.abs(t - 0.3333) * 3.2),
+        autumn: Math.max(0, 1 - Math.abs(t - 0.6667) * 3.2),
+        winter: Math.max(0, 1 - (1.0 - t) * 3.1)
+      };
+    }
+
+    function playCricketTrill(wAutumn) {
+      if (!state.audioOn || !audioCtx || audioCtx.state !== "running" || !audioGain || wAutumn < 0.12) return;
+      const now = audioCtx.currentTime;
+      const baseFreq = Math.random() > 0.45 ? 3980 : 4360;
+      const pulses = 4 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < pulses; i++) {
+        const t0 = now + i * 0.036;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(baseFreq + (i % 2) * 35, t0);
+        const pk = (0.14 + Math.random() * 0.04) * wAutumn;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(pk, t0 + 0.007);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028);
+        osc.connect(g).connect(audioGain);
+        osc.start(t0);
+        osc.stop(t0 + 0.032);
+      }
+    }
+
+    function playSeasonalAccent() {
+      if (!state.audioOn || !audioCtx || audioCtx.state !== "running" || !audioGain) return;
+      accentTick++;
+      const now = audioCtx.currentTime;
+      const w = getSeasonWeights(state.t);
+
+      // 1. SPRING: frequent warbling songbirds + occasional glass wind-chime
+      if (w.spring > 0.18) {
+        const notes = [
+          [2150, 2950, 0.00, 0.08],
+          [2450, 3150, 0.11, 0.09],
+          [2680, 2280, 0.23, 0.11]
+        ];
+        notes.forEach(([f0, f1, off, dur]) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f0, now + off);
+          osc.frequency.exponentialRampToValueAtTime(f1, now + off + dur * 0.85);
+          g.gain.setValueAtTime(0.0001, now + off);
+          g.gain.exponentialRampToValueAtTime(0.20 * w.spring, now + off + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+          osc.connect(g).connect(audioGain);
+          osc.start(now + off);
+          osc.stop(now + off + dur + 0.02);
+        });
+        if (accentTick % 4 === 0) {
+          [1318.5, 1568.0].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + 0.35 + idx * 0.12);
+            g.gain.setValueAtTime(0.0001, now + 0.35 + idx * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.11 * w.spring, now + 0.37 + idx * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.55 + idx * 0.12);
+            osc.connect(g).connect(audioGain);
+            osc.start(now + 0.35 + idx * 0.12);
+            osc.stop(now + 1.7 + idx * 0.12);
+          });
+        }
+      }
+
+      // 2. SUMMER: rapid eaves water droplets + occasional pond frog croak & distant warm thunder
+      if (w.summer > 0.18) {
+        const drops = [0, 0.42];
+        drops.forEach((off) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          const fStart = 540 + Math.random() * 140;
+          osc.frequency.setValueAtTime(fStart, now + off);
+          osc.frequency.exponentialRampToValueAtTime(fStart * 1.75, now + off + 0.06);
+          g.gain.setValueAtTime(0.0001, now + off);
+          g.gain.exponentialRampToValueAtTime(0.18 * w.summer, now + off + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.12);
+          osc.connect(g).connect(audioGain);
+          osc.start(now + off);
+          osc.stop(now + off + 0.14);
+        });
+        if (accentTick % 3 === 0) {
+          // Pond frog double-croak (蛙鸣)
+          [0.12, 0.30].forEach((off) => {
+            const osc = audioCtx.createOscillator();
+            const lp = audioCtx.createBiquadFilter();
+            const g = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(195, now + off);
+            osc.frequency.exponentialRampToValueAtTime(145, now + off + 0.11);
+            lp.type = "lowpass";
+            lp.frequency.value = 620;
+            g.gain.setValueAtTime(0.0001, now + off);
+            g.gain.exponentialRampToValueAtTime(0.14 * w.summer, now + off + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.13);
+            osc.connect(lp).connect(g).connect(audioGain);
+            osc.start(now + off);
+            osc.stop(now + off + 0.15);
+          });
+        }
+        if (accentTick % 6 === 0) {
+          // Distant warm summer thunder swell
+          const thOsc = audioCtx.createOscillator();
+          const thG = audioCtx.createGain();
+          thOsc.type = "triangle";
+          thOsc.frequency.setValueAtTime(64, now);
+          thOsc.frequency.exponentialRampToValueAtTime(42, now + 1.8);
+          thG.gain.setValueAtTime(0.0001, now);
+          thG.gain.linearRampToValueAtTime(0.24 * w.summer, now + 0.35);
+          thG.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+          thOsc.connect(thG).connect(audioGain);
+          thOsc.start(now);
+          thOsc.stop(now + 2.2);
+        }
+      }
+
+      // 3. AUTUMN: warm bronze veranda dusk bell
+      if (w.autumn > 0.18 && accentTick % 3 === 1) {
+        [440.0, 659.25].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = idx === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime((idx === 0 ? 0.16 : 0.06) * w.autumn, now + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+          osc.connect(g).connect(audioGain);
+          osc.start(now);
+          osc.stop(now + 2.35);
+        });
+      }
+
+      // 4. WINTER: cozy crackling charcoal hearth fire + crystalline snow-bells
+      if (w.winter > 0.18) {
+        // Hearth wood-crackle cluster
+        const pops = 2 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < pops; i++) {
+          const off = Math.random() * 0.65;
+          const osc = audioCtx.createOscillator();
+          const bp = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(1400 + Math.random() * 1200, now + off);
+          bp.type = "bandpass";
+          bp.frequency.value = 1800;
+          bp.Q.value = 1.4;
+          g.gain.setValueAtTime(0.14 * w.winter, now + off);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.028);
+          osc.connect(bp).connect(g).connect(audioGain);
+          osc.start(now + off);
+          osc.stop(now + off + 0.035);
+        }
+        // Low ember thump + delicate snow bell
+        if (accentTick % 2 === 0) {
+          const snowFreq = accentTick % 4 === 0 ? 1760 : 2349.32;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(snowFreq, now + 0.1);
+          g.gain.setValueAtTime(0.0001, now + 0.1);
+          g.gain.exponentialRampToValueAtTime(0.14 * w.winter, now + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.65);
+          osc.connect(g).connect(audioGain);
+          osc.start(now + 0.1);
+          osc.stop(now + 1.7);
+        }
+      }
+    }
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      audioGain = audioCtx.createGain();
+      audioGain.gain.value = 0.0;
+      audioGain.connect(audioCtx.destination);
+
+      // Seamless 3s pink-ish noise buffer with 0.08s head/tail crossfade
+      const sr = audioCtx.sampleRate;
+      const bufSize = sr * 3;
+      const fadeLen = Math.floor(sr * 0.08);
+      const buf = audioCtx.createBuffer(1, bufSize, sr);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = Math.max(-0.95, Math.min(0.95, (b0 + b1 + b2 + white * 0.025) * 2.6));
+      }
+      for (let i = 0; i < fadeLen; i++) {
+        const k = i / fadeLen;
+        data[i] = data[i] * k + data[bufSize - fadeLen + i] * (1 - k);
+      }
+
+      // 1. Spring mountain brook bed (780 Hz + 4.2 Hz water-ripple LFO)
+      const brookSrc = audioCtx.createBufferSource();
+      brookSrc.buffer = buf;
+      brookSrc.loop = true;
+      brookFilter = audioCtx.createBiquadFilter();
+      brookFilter.type = "bandpass";
+      brookFilter.frequency.value = 780;
+      brookFilter.Q.value = 1.2;
+      const brookLfo = audioCtx.createOscillator();
+      const brookLfoGain = audioCtx.createGain();
+      brookLfo.frequency.value = 4.2;
+      brookLfoGain.gain.value = 160;
+      brookLfo.connect(brookLfoGain).connect(brookFilter.frequency);
+      brookGain = audioCtx.createGain();
+      brookGain.gain.value = 0.24;
+      brookSrc.connect(brookFilter).connect(brookGain).connect(audioGain);
+      brookSrc.start();
+      brookLfo.start();
+
+      // 2. Summer heavy rainstorm & roof-tile splash shimmer (strictly active in Summer)
+      const rainSrc = audioCtx.createBufferSource();
+      rainSrc.buffer = buf;
+      rainSrc.loop = true;
+      rainFilter = audioCtx.createBiquadFilter();
+      rainFilter.type = "bandpass";
+      rainFilter.frequency.value = 960;
+      rainFilter.Q.value = 0.58;
+      rainGain = audioCtx.createGain();
+      rainGain.gain.value = 0.0;
+      rainSrc.connect(rainFilter).connect(rainGain).connect(audioGain);
+
+      const shimmerFilter = audioCtx.createBiquadFilter();
+      shimmerFilter.type = "highpass";
+      shimmerFilter.frequency.value = 2600;
+      rainShimmerGain = audioCtx.createGain();
+      rainShimmerGain.gain.value = 0.0;
+      rainSrc.connect(shimmerFilter).connect(rainShimmerGain).connect(audioGain);
+      rainSrc.start();
+
+      // 3. Autumn intermittent dry-leaf breeze rustle (never constant drone)
+      const autSrc = audioCtx.createBufferSource();
+      autSrc.buffer = buf;
+      autSrc.loop = true;
+      const autFilter = audioCtx.createBiquadFilter();
+      autFilter.type = "bandpass";
+      autFilter.frequency.value = 1500;
+      autFilter.Q.value = 1.1;
+      autumnBreezeGain = audioCtx.createGain();
+      autumnBreezeGain.gain.value = 0.0;
+      autSrc.connect(autFilter).connect(autumnBreezeGain).connect(audioGain);
+      autSrc.start();
+
+      // 4. Winter whistling cold wind gusts (resonant Q=3.6 sweeping 250-430 Hz)
+      const winSrc = audioCtx.createBufferSource();
+      winSrc.buffer = buf;
+      winSrc.loop = true;
+      winterWindFilter = audioCtx.createBiquadFilter();
+      winterWindFilter.type = "bandpass";
+      winterWindFilter.frequency.value = 340;
+      winterWindFilter.Q.value = 3.6;
+      winterWindGain = audioCtx.createGain();
+      winterWindGain.gain.value = 0.0;
+      winSrc.connect(winterWindFilter).connect(winterWindGain).connect(audioGain);
+      winSrc.start();
+
+      audioCtx.addEventListener("statechange", () => {
+        if (audioCtx && audioCtx.state === "running" && state.audioOn) {
+          autoUnlockPending = false;
+          updateAudioModulation();
+        }
+      });
+
+      if (!accentTimer) {
+        accentTimer = setInterval(playSeasonalAccent, 1050);
+      }
+      if (!cricketTimer) {
+        cricketTimer = setInterval(() => {
+          const w = getSeasonWeights(state.t);
+          if (w.autumn > 0.14) playCricketTrill(w.autumn);
+        }, 950);
+      }
+    }
+
+    function updateAudioModulation() {
+      if (!audioCtx || !audioGain) return;
+      const now = audioCtx.currentTime;
+      const targetMaster = (state.audioOn && audioCtx.state === "running") ? 0.88 : 0.0;
+      audioGain.gain.setTargetAtTime(targetMaster, now, 0.12);
+
+      const w = getSeasonWeights(state.t);
+      const slowGust = 0.5 + 0.5 * Math.sin(state.time * 0.55);
+
+      if (brookGain) brookGain.gain.setTargetAtTime(0.26 * w.spring, now, 0.12);
+      if (rainGain) rainGain.gain.setTargetAtTime(0.70 * w.summer, now, 0.12);
+      if (rainShimmerGain) rainShimmerGain.gain.setTargetAtTime(0.36 * w.summer, now, 0.12);
+      if (autumnBreezeGain) autumnBreezeGain.gain.setTargetAtTime((0.02 + 0.16 * slowGust) * w.autumn, now, 0.15);
+      if (winterWindGain && winterWindFilter) {
+        const winGust = 0.5 + 0.5 * Math.sin(state.time * 0.95);
+        winterWindGain.gain.setTargetAtTime((0.06 + 0.38 * winGust) * w.winter, now, 0.14);
+        winterWindFilter.frequency.setTargetAtTime(250 + winGust * 180, now, 0.18);
+      }
+    }
+
+    // --- UI Sync ---
+    function syncUI() {
+      const pct = Math.round(state.t * 100);
+      dialFill.style.width = `${pct}%`;
+      dialThumb.style.left = `${pct}%`;
+      dialPct.textContent = `${pct}%`;
+      dialWrap.setAttribute("aria-valuenow", String(pct));
+
+      // Determine closest season metadata
+      let closest = SEASONS[0];
+      let minDist = Infinity;
+      for (const s of SEASONS) {
+        const d = Math.abs(state.t - s.t);
+        if (d < minDist) { minDist = d; closest = s; }
+      }
+
+      if (state.sliceMode) {
+        phaseLabel.textContent = "四时切面 · 并置对照";
+        document.documentElement.style.setProperty("--accent", "#72EFDD");
+        document.documentElement.style.setProperty("--season-glow", "rgba(114, 239, 221, 0.16)");
+      } else {
+        phaseLabel.textContent = closest.name;
+        document.documentElement.style.setProperty("--accent", closest.color);
+        document.documentElement.style.setProperty("--season-glow", closest.glow);
+      }
+
+      dialTicks.forEach((el, idx) => {
+        el.classList.toggle("reached", state.t >= SEASONS[idx].t - 0.02);
+      });
+
+      presetBtns.forEach((btn) => {
+        const st = parseFloat(btn.dataset.season);
+        btn.classList.toggle("active", !state.sliceMode && Math.abs(state.t - st) < 0.12);
+      });
+
+      // Position slice labels dynamically at the center of each accordion column
+      if (state.sliceMix > 0.02) {
+        const edges = [0, state.bounds[0], state.bounds[1], state.bounds[2], 1];
+        sliceLabels.forEach((lbl, idx) => {
+          const mid = (edges[idx] + edges[idx + 1]) * 0.5;
+          lbl.style.left = `${mid * 100}%`;
+          lbl.style.opacity = String(state.sliceMix);
+        });
+      }
+    }
+
+    function setSeasonTarget(val, disableSlice = true) {
+      state.targetT = Math.max(0, Math.min(1, val));
+      if (disableSlice && state.sliceMode) {
+        state.sliceMode = false;
+        btnSlice.classList.remove("active");
+        sliceOverlay.classList.remove("active");
+      }
+    }
+
+    // --- Event Handlers ---
+    function resizeCanvases() {
+      const rect = windowFrame.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (glCanvas.width !== w || glCanvas.height !== h) {
+        glCanvas.width = w;
+        glCanvas.height = h;
+        fxCanvas.width = w;
+        fxCanvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+
+    // Pointer tracking (parallax + accordion column hover)
+    windowFrame.addEventListener("pointermove", (e) => {
+      const rect = windowFrame.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      state.pointerX = nx;
+      state.pointerY = ny;
+
+      if (state.isDraggingCanvas && !state.sliceMode) {
+        const dx = (e.clientX - state.dragStartX) / rect.width;
+        setSeasonTarget(state.dragStartT + dx * 1.15, false);
+        state.t = state.targetT;
+        state.autoPlay = false;
+        btnAuto.classList.remove("active");
+      }
+
+      if (state.sliceMode) {
+        // Expand hovered column smoothly like an accordion
+        const b = state.bounds;
+        const hovered = nx < b[0] ? 0 : nx < b[1] ? 1 : nx < b[2] ? 2 : 3;
+        const weights = [0.175, 0.175, 0.175, 0.175];
+        weights[hovered] = 0.475;
+        state.targetBounds = [
+          weights[0],
+          weights[0] + weights[1],
+          weights[0] + weights[1] + weights[2]
+        ];
+      }
+    });
+
+    windowFrame.addEventListener("pointerleave", () => {
+      state.pointerX = 0.5;
+      state.pointerY = 0.5;
+      if (state.sliceMode) {
+        state.targetBounds = [0.25, 0.50, 0.75];
+      }
+    });
+
+    windowFrame.addEventListener("pointerdown", (e) => {
+      if (state.sliceMode) {
+        // Clicking a slice enters that season directly!
+        const rect = windowFrame.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const b = state.bounds;
+        const idx = nx < b[0] ? 0 : nx < b[1] ? 1 : nx < b[2] ? 2 : 3;
+        setSeasonTarget(SEASONS[idx].t, true);
+        return;
+      }
+      state.isDraggingCanvas = true;
+      state.dragStartX = e.clientX;
+      state.dragStartT = state.t;
+      windowFrame.setPointerCapture(e.pointerId);
+    });
+
+    windowFrame.addEventListener("pointerup", (e) => {
+      state.isDraggingCanvas = false;
+      try { windowFrame.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    // Slider scrubbing
+    let draggingDial = false;
+    function scrubDial(clientX) {
+      const rect = dialWrap.getBoundingClientRect();
+      const val = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      state.autoPlay = false;
+      btnAuto.classList.remove("active");
+      setSeasonTarget(val, true);
+      state.t = state.targetT;
+    }
+
+    dialWrap.addEventListener("pointerdown", (e) => {
+      draggingDial = true;
+      dialWrap.setPointerCapture(e.pointerId);
+      scrubDial(e.clientX);
+    });
+    dialWrap.addEventListener("pointermove", (e) => {
+      if (draggingDial) scrubDial(e.clientX);
+    });
+    dialWrap.addEventListener("pointerup", (e) => {
+      draggingDial = false;
+      try { dialWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    // Buttons
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.autoPlay = false;
+        btnAuto.classList.remove("active");
+        setSeasonTarget(parseFloat(btn.dataset.season), true);
+      });
+    });
+
+    btnAuto.addEventListener("click", () => {
+      state.autoPlay = !state.autoPlay;
+      btnAuto.classList.toggle("active", state.autoPlay);
+      if (state.autoPlay && state.sliceMode) {
+        state.sliceMode = false;
+        btnSlice.classList.remove("active");
+        sliceOverlay.classList.remove("active");
+      }
+    });
+
+    btnSlice.addEventListener("click", () => {
+      state.sliceMode = !state.sliceMode;
+      btnSlice.classList.toggle("active", state.sliceMode);
+      sliceOverlay.classList.toggle("active", state.sliceMode);
+      if (state.sliceMode) {
+        state.autoPlay = false;
+        btnAuto.classList.remove("active");
+        state.targetBounds = [0.25, 0.50, 0.75];
+      }
+    });
+
+    btnParticles.addEventListener("click", () => {
+      state.particlesOn = !state.particlesOn;
+      btnParticles.classList.toggle("active", state.particlesOn);
+    });
+
+    btnAudio.addEventListener("click", () => {
+      initAudio();
+      if (state.audioOn && audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+        btnAudio.classList.add("active");
+        return;
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      state.audioOn = !state.audioOn;
+      if (!state.audioOn) autoUnlockPending = false;
+      btnAudio.classList.toggle("active", state.audioOn);
+      updateAudioModulation();
+    });
+
+    function unlockSeasonsAudio(e) {
+      if (!autoUnlockPending || !state.audioOn || !audioCtx) return;
+      if (e && e.target && btnAudio.contains(e.target)) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+    window.addEventListener("pointerdown", unlockSeasonsAudio, { capture: true, passive: true });
+    window.addEventListener("keydown", unlockSeasonsAudio, { capture: true, passive: true });
+    window.addEventListener("wheel", unlockSeasonsAudio, { capture: true, passive: true });
+    window.addEventListener("pagehide", () => {
+      if (accentTimer) clearInterval(accentTimer);
+      if (cricketTimer) clearInterval(cricketTimer);
+      if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+    });
+
+    // Keyboard shortcuts (1-4, Space, Tab)
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Digit1") setSeasonTarget(0.0, true);
+      else if (e.code === "Digit2") setSeasonTarget(0.3333, true);
+      else if (e.code === "Digit3") setSeasonTarget(0.6667, true);
+      else if (e.code === "Digit4") setSeasonTarget(1.0, true);
+      else if (e.code === "Space") {
+        e.preventDefault();
+        btnAuto.click();
+      } else if (e.code === "Tab") {
+        e.preventDefault();
+        btnSlice.click();
+      }
+    });
+
+    // --- Boot & Main Loop ---
+    Promise.all(ASSETS.map((src, i) => loadTexture(src, i))).then(() => {
+      gl.uniform1i(uniforms.uSpring, 0);
+      gl.uniform1i(uniforms.uSummer, 1);
+      gl.uniform1i(uniforms.uAutumn, 2);
+      gl.uniform1i(uniforms.uWinter, 3);
+      gl.uniform1i(uniforms.uMask, 4);
+
+      resizeCanvases();
+      loadingVeil.classList.add("done");
+
+      initAudio();
+      if (audioCtx && state.audioOn) {
+        if (audioCtx.state === "suspended") {
+          autoUnlockPending = true;
+          audioCtx.resume().catch(() => {});
+        } else {
+          updateAudioModulation();
+        }
+      }
+
+      let lastTs = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        state.time += dt;
+
+        if (state.autoPlay && !state.sliceMode) {
+          state.targetT += state.autoDir * dt * 0.065;
+          if (state.targetT >= 1.0) { state.targetT = 1.0; state.autoDir = -1; }
+          else if (state.targetT <= 0.0) { state.targetT = 0.0; state.autoDir = 1; }
+        }
+
+        // Smooth interpolation
+        state.t += (state.targetT - state.t) * Math.min(1, dt * 8.5);
+        const targetSliceMix = state.sliceMode ? 1.0 : 0.0;
+        state.sliceMix += (targetSliceMix - state.sliceMix) * Math.min(1, dt * 9.0);
+        for (let i = 0; i < 3; i++) {
+          state.bounds[i] += (state.targetBounds[i] - state.bounds[i]) * Math.min(1, dt * 10.0);
+        }
+        state.smoothPX += (state.pointerX - state.smoothPX) * Math.min(1, dt * 7.0);
+        state.smoothPY += (state.pointerY - state.smoothPY) * Math.min(1, dt * 7.0);
+
+        gl.uniform1f(uniforms.uPhase, state.t);
+        gl.uniform1f(uniforms.uTime, state.time);
+        gl.uniform1f(uniforms.uSliceMix, state.sliceMix);
+        gl.uniform3f(uniforms.uBounds, state.bounds[0], state.bounds[1], state.bounds[2]);
+        gl.uniform2f(uniforms.uParallax, (state.smoothPX - 0.5) * 2.0, (state.smoothPY - 0.5) * 2.0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        updateAndDrawParticles(dt, fxCanvas.width, fxCanvas.height);
+        updateAudioModulation();
+        syncUI();
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  </script>
+</body>
+</html>

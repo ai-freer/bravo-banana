@@ -1,0 +1,129 @@
+{
+  "id": "02-astrolabe-watch-xray",
+  "order": 2,
+  "title": "天工浑天怀表",
+  "subtitle": "X 光透视镜 & 12 层 2.5D 机械爆炸图",
+  "summary": "外盖景泰蓝星象表壳与内部浑天擒纵机芯实现像素级圆形配准。悬停触发光学折射 X 光探照镜，滚动鼠标立即沿 Z 轴爆炸拆解 12 层独立透明精密机件（支持拖拽环绕观察）。",
+  "family": "layers",
+  "familyLabel": "02 拆层与叙事",
+  "capabilities": [
+    "同构像素对齐双态",
+    "12 层 RGBA 精密拆件",
+    "12 轴 2.5D 机械爆炸"
+  ],
+  "gesture": "🔍 悬停透视 + 📜 滚动爆炸",
+  "stats": "12 层 RGBA 机械切片 · CSS3D · 0 视频",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "velvet-observatory",
+    "backdrop": "#0B101B",
+    "chrome": "dark",
+    "accent": "#EAB308",
+    "ambienceLabel": "观星绒暗 · Velvet Observatory",
+    "note": "深靛蓝观星绒底色能放大景泰蓝星空釉色与黄铜擒纵齿轮的冷暖对比，并凸显 X 光透视镜的光学边缘辉光。"
+  },
+  "peel": {
+    "mode": "layers",
+    "headline": "12 层精密机械切片 + 内外双态精确配准",
+    "summary": "从雕花底盖、黑金主夹板、九点发条轮系、三点烤蓝星轮、六点陀飞轮、十二点日月星轨盘、雕花过桥、红宝石轴眼阵直到周天刻度环与星宿表盖，拆为 12 张独立 RGBA 图层。",
+    "items": [
+      {
+        "label": "L01 · 鎏金雕花底盖",
+        "src": "assets/layer_01_caseback.png",
+        "tag": "RGBA L01"
+      },
+      {
+        "label": "L02 · 蟠龙表冠与吊环",
+        "src": "assets/layer_02_crown_bow.png",
+        "tag": "RGBA L02"
+      },
+      {
+        "label": "L03 · 镂空黑金主夹板",
+        "src": "assets/layer_03_mainplate.png",
+        "tag": "RGBA L03"
+      },
+      {
+        "label": "L04 · 九点发条传动轮系",
+        "src": "assets/layer_04_going_train.png",
+        "tag": "RGBA L04"
+      },
+      {
+        "label": "L05 · 三点烤蓝十二芒星轮",
+        "src": "assets/layer_05_blued_star_wheel.png",
+        "tag": "RGBA L05"
+      },
+      {
+        "label": "L06 · 六点陀飞轮擒纵笼",
+        "src": "assets/layer_06_tourbillon_cage.png",
+        "tag": "RGBA L06"
+      },
+      {
+        "label": "L07 · 十二点日月星轨盘",
+        "src": "assets/layer_07_sun_moon_subdial.png",
+        "tag": "RGBA L07"
+      },
+      {
+        "label": "L08 · 雕花鎏金过桥骨架",
+        "src": "assets/layer_08_skeleton_bridges.png",
+        "tag": "RGBA L08"
+      },
+      {
+        "label": "L09 · 红宝石轴眼与螺钉阵",
+        "src": "assets/layer_09_ruby_jewels.png",
+        "tag": "RGBA L09"
+      },
+      {
+        "label": "L10 · 浑天周天刻度内圈",
+        "src": "assets/layer_10_astrolabe_ring.png",
+        "tag": "RGBA L10"
+      },
+      {
+        "label": "L11 · 双龙戏珠雕花外圈",
+        "src": "assets/layer_11_dragon_bezel.png",
+        "tag": "RGBA L11"
+      },
+      {
+        "label": "L12 · 景泰蓝二十八宿星盖",
+        "src": "assets/layer_12_cloisonne_cover.png",
+        "tag": "RGBA L12"
+      }
+    ]
+  },
+  "en": {
+    "title": "Celestial Astrolabe Watch",
+    "subtitle": "X-Ray Lens & 12-Layer 2.5D Mechanical Explode",
+    "summary": "Cloisonné exterior and astrolabe escapement are pixel-registered in circular alignment. Hover triggers an optical X-ray lens; scroll explodes 12 independent RGBA mechanical layers along Z.",
+    "familyLabel": "02 Layers & Story",
+    "capabilities": [
+      "Pixel-Aligned Dual States",
+      "12 Precision RGBA Parts",
+      "12-Axis 2.5D Explode"
+    ],
+    "gesture": "🔍 Hover X-Ray + 📜 Scroll Explode",
+    "stats": "12 RGBA Watch Layers · CSS3D · 0 Video",
+    "stage": {
+      "ambienceLabel": "Velvet Observatory",
+      "note": "Deep indigo velvet amplifies the contrast between cloisonné enamel stars and brass escapement gears while highlighting the X-ray lens rim."
+    },
+    "peel": {
+      "headline": "12 Precision Mechanical Slices + Aligned Dual States",
+      "summary": "Dissected into 12 aligned RGBA layers from engraved caseback, black-gold mainplate, going train, blued star wheel, tourbillon cage, and sun-moon subdial to the cloisonné cover.",
+      "items": [
+        "L01 · Engraved Gilded Caseback",
+        "L02 · Dragon Crown & Bow",
+        "L03 · Skeleton Black-Gold Mainplate",
+        "L04 · 9 O'Clock Going Train",
+        "L05 · 3 O'Clock Blued Star Wheel",
+        "L06 · 6 O'Clock Tourbillon Cage",
+        "L07 · 12 O'Clock Sun-Moon Subdial",
+        "L08 · Engraved Gilded Bridges",
+        "L09 · Ruby Jewels & Screw Array",
+        "L10 · Astrolabe Chapter Ring",
+        "L11 · Twin-Dragon Carved Bezel",
+        "L12 · Cloisonné 28-Mansion Cover"
+      ]
+    }
+  }
+}

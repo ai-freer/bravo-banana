@@ -1,0 +1,74 @@
+{
+  "id": "03-neon-frost-window",
+  "order": 3,
+  "title": "雨夜霓虹霜窗",
+  "subtitle": "凝霜涂抹与真实融水折射画布",
+  "summary": "同构对齐的洁净霓虹雨街与冰霜模糊态，结合晶状冰花法线/粗糙度通道。手指划过之处冰霜融化成透明水痕，并派生受重力滑落的光学折射水珠。",
+  "family": "tactile",
+  "familyLabel": "03 触感与表面",
+  "capabilities": [
+    "同构表面材质状态对",
+    "冰晶粗糙度/法线通道",
+    "重力水滴光学折射"
+  ],
+  "gesture": "🖌️ 涂抹擦拭融霜",
+  "stats": "3 张对齐纹理 · WebGL2 · 0 视频",
+  "cover": "cover.jpg",
+  "entry": "index.html",
+  "stage": {
+    "mood": "rain-cabin",
+    "backdrop": "#090B10",
+    "chrome": "dark",
+    "accent": "#38BDF8",
+    "ambienceLabel": "夜车微光 · Midnight Cabin",
+    "note": "模拟深夜暖车厢向外凝视的暗光环境，令湿润水痕的高光折射与窗外霓虹散景更具真实纵深。"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "洁净底景 + 同构结霜模糊态 + 冰晶法线粗糙度遮罩",
+    "summary": "不同于简单画圆擦除，WebGL2 用冰晶密度通道调制擦拭边缘产生真实霜花毛刺，并在湿润区域生成实时折射背景街景的物理水滴。",
+    "items": [
+      {
+        "label": "01 · 窗外雨夜霓虹实景",
+        "src": "assets/street_clear.jpg",
+        "tag": "CLEAR RGB"
+      },
+      {
+        "label": "02 · 结霜散射模糊态",
+        "src": "assets/street_frosted.jpg",
+        "tag": "FROSTED STATE"
+      },
+      {
+        "label": "03 · 冰晶法线与融化阈值图",
+        "src": "assets/frost_normal_roughness.png",
+        "tag": "NORMAL + ROUGHNESS"
+      }
+    ]
+  },
+  "en": {
+    "title": "Neon Rain Frost Window",
+    "subtitle": "Frost Wiping & Refractive Meltwater Canvas",
+    "summary": "Aligned clear neon rain street and frosted scatter states paired with a crystal normal/roughness channel. Wiping melts ice crystals into clear trails and spawns gravity-driven refractive droplets.",
+    "familyLabel": "03 Tactile & Surface",
+    "capabilities": [
+      "Aligned Material State Pair",
+      "Crystal Normal/Roughness",
+      "Refractive Gravity Droplets"
+    ],
+    "gesture": "🖌️ Wipe to Melt Frost",
+    "stats": "3 Aligned Textures · WebGL2 · 0 Video",
+    "stage": {
+      "ambienceLabel": "Midnight Cabin",
+      "note": "Simulates gazing out from a warm midnight car cabin so specular meltwater trails and neon street bokeh gain tactile depth."
+    },
+    "peel": {
+      "headline": "Clear Vista + Frosted Scatter State + Crystal Normal/Roughness",
+      "summary": "Instead of simple circular erasing, WebGL2 modulates wipe edges with crystal density for feathery frost fringes and renders live refractive water droplets.",
+      "items": [
+        "01 · Clear Rainy Neon Street",
+        "02 · Frosted Scatter Blur State",
+        "03 · Crystal Normal & Melt Mask"
+      ]
+    }
+  }
+}

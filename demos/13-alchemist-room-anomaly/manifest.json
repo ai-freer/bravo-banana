@@ -1,0 +1,81 @@
+{
+  "id": "13-alchemist-room-anomaly",
+  "order": 13,
+  "title": "炼金密室 · 时空勘验",
+  "subtitle": "零漂移硬蒙版双态篡改与放大镜取证",
+  "summary": "单幅炼金密室手绘底图经 7 组互不相交的手术级硬蒙版局部改写为异变态 B，蒙版外像素 100% 零漂移；配合可调半径与倍率的黄铜时空裂隙镜、拉帘/闪切对照及真值热图完成 7 处异变取证。",
+  "family": "semantic",
+  "familyLabel": "04 语义与建造",
+  "capabilities": [
+    "Zero-Drift 零漂移硬蒙版",
+    "Chrono-Lens 时空裂隙镜",
+    "7 处异常像素取证"
+  ],
+  "gesture": "移动裂隙镜 · 滚轮缩放 · 点击钉选异变",
+  "gestureIcon": "pointer",
+  "stats": "4 张核心通道 · 7 处零漂移硬蒙版 · Canvas 2D",
+  "cover": "cover.jpg",
+  "entry": "index.html",
+  "stage": {
+    "mood": "forensic-dark-study",
+    "backdrop": "#0A0C10",
+    "chrome": "dark",
+    "accent": "#C77DFF",
+    "ambienceLabel": "诡秘勘验暗室 · Anomaly Study",
+    "note": "暗调密室让时空勘验透镜与局部硬蒙版异变线索更具悬疑张力"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "零漂移双态对照 + 7 组硬蒙版真值 + 差值取证热图",
+    "summary": "基准态 A 与异变态 B 严格共用同一 1440×900 像素基底，仅在 7 处硬蒙版像素域内实施局部重绘与光效篡改；通过 7 色硬蒙版 ID 图与非线性放大差值热图直观验证蒙版外零漂移。",
+    "items": [
+      {
+        "label": "01 · 基准态 A (State A Baseline)",
+        "src": "assets/state_a_baseline.jpg",
+        "tag": "BASELINE RGB"
+      },
+      {
+        "label": "02 · 异变态 B (State B Anomaly)",
+        "src": "assets/state_b_anomaly.jpg",
+        "tag": "SURGICAL B"
+      },
+      {
+        "label": "03 · 硬蒙版真值 (Hard Mask IDs)",
+        "src": "assets/hard_mask_ids.png",
+        "tag": "7-ID MASK"
+      },
+      {
+        "label": "04 · 差值取证热图 (Forensic Diff)",
+        "src": "assets/forensic_diff.png",
+        "tag": "AMPLIFIED DIFF"
+      }
+    ]
+  },
+  "en": {
+    "title": "Alchemist's Room · Chrono-Forensics",
+    "subtitle": "Zero-Drift Hard-Mask Tampering & Magnifier Inspection",
+    "summary": "Seven disjoint surgical hard masks alter State A into Anomaly State B with 100% zero pixel drift outside the masks. Inspect all 7 temporal anomalies via a brass Chrono-Lens, curtain/flicker compare, and diff heatmap.",
+    "familyLabel": "04 Semantic & Build",
+    "capabilities": [
+      "Zero-Drift Hard Masks",
+      "Brass Chrono-Lens",
+      "7-Point Pixel Forensics"
+    ],
+    "gesture": "Move Lens · Scroll Zoom · Pin Clues",
+    "stats": "4 Core Channels · 7 Zero-Drift Masks · Canvas 2D",
+    "stage": {
+      "ambienceLabel": "Anomaly Study",
+      "note": "A dimly lit study heightens the suspense of the brass Chrono-Lens and surgical hard-mask evidence."
+    },
+    "peel": {
+      "headline": "Zero-Drift Dual States + 7 Hard-Mask IDs + Diff Heatmap",
+      "summary": "Baseline A and Anomaly B share an identical 1440×900 pixel matrix outside the 7 surgical masks, proven directly by the 7-ID mask map and amplified diff heatmap.",
+      "items": [
+        "01 · State A Baseline",
+        "02 · State B Surgical Anomaly",
+        "03 · 7-ID Hard Mask Ground Truth",
+        "04 · Amplified Forensic Diff Heatmap"
+      ]
+    }
+  }
+}

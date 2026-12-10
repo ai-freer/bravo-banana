@@ -1,0 +1,88 @@
+{
+  "id": "06-pop-up-origami-book",
+  "order": 6,
+  "title": "江南折桂 · 立体绘本",
+  "subtitle": "折痕铰链 3D 立体折纸书",
+  "summary": "以暖白手造宣纸对开书页为脊轴，耦合 V 型折与箱型支撑铰链机构，拖拽即可将远山、拱桥、朱红飞檐亭台与双鹤祥云从合拢 0° 平滑立体竖起至 180°。",
+  "family": "layers",
+  "familyLabel": "02 拆层与叙事",
+  "capabilities": [
+    "折痕铰链耦合运动学",
+    "5 层镂空剪纸 RGBA",
+    "实时投影与折纸音效"
+  ],
+  "gesture": "水平拖拽或滚轮翻折开合",
+  "gestureIcon": "pointer",
+  "stats": "5 层纸雕 · CSS 3D · WebAudio",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "washi-book-desk",
+    "backdrop": "#F2ECE1",
+    "chrome": "light",
+    "accent": "#D94E34",
+    "ambienceLabel": "暖木宣纸书案 · Washi Book Desk",
+    "note": "立体折纸书的纸纤维镂空与折痕阴影在柔和暖白书案上最具实体把玩感"
+  },
+  "peel": {
+    "mode": "layers",
+    "headline": "双页脊轴 × 五层镂空剪纸折痕铰链",
+    "summary": "底层由手造宣纸书页与水墨卷边构成书脊转轴，四层模切白边剪纸依不同铰链比随开合角同步起落并投射柔和纸影。",
+    "items": [
+      {
+        "label": "01 · 宣纸书页底盘 (Book Spread)",
+        "src": "assets/layer_01_book_spread.png",
+        "tag": "BASE SPREAD"
+      },
+      {
+        "label": "02 · 远山金脊剪影 (Distant Mountains)",
+        "src": "assets/layer_02_mountains_back.png",
+        "tag": "V-FOLD BACK"
+      },
+      {
+        "label": "03 · 江南拱桥流水 (Stone Arch Bridge)",
+        "src": "assets/layer_03_arch_bridge.png",
+        "tag": "V-FOLD MID"
+      },
+      {
+        "label": "04 · 朱红飞檐亭台 (Crimson Pavilion)",
+        "src": "assets/layer_04_crimson_pavilion.png",
+        "tag": "BOX-FOLD HERO"
+      },
+      {
+        "label": "05 · 仙鹤祥云折桂 (Cranes & Clouds)",
+        "src": "assets/layer_05_cranes_front.png",
+        "tag": "FORE-POPUP"
+      }
+    ]
+  },
+  "en": {
+    "title": "Jiangnan Pop-Up Book",
+    "subtitle": "Crease-Hinge 3D Pop-Up Origami Book",
+    "summary": "Anchored by a warm handmade washi-paper spine, coupled V-fold and box-fold hinges smoothly erect distant peaks, stone arch bridge, crimson pavilion, and twin cranes from 0° flat to 180°.",
+    "familyLabel": "02 Layers & Story",
+    "capabilities": [
+      "Crease-Hinge Kinematics",
+      "5 Cut-Paper RGBA Layers",
+      "Cast Shadows & Paper Audio"
+    ],
+    "gesture": "Drag or Scroll to Fold",
+    "stats": "5 Paper Layers · CSS 3D · WebAudio",
+    "stage": {
+      "ambienceLabel": "Washi Book Desk",
+      "note": "Die-cut paper fibers and cast crease shadows feel most tactile on a warm handmade paper desk."
+    },
+    "peel": {
+      "headline": "Dual-Page Spine × 5-Layer Cut-Paper Crease Hinges",
+      "summary": "A washi-paper spread forms the spine hinge while four die-cut paper layers rise at coupled ratios and cast soft directional shadows.",
+      "items": [
+        "01 · Washi Book Spread Base",
+        "02 · Distant Gilded Mountain Ridge",
+        "03 · Jiangnan Stone Arch Bridge",
+        "04 · Crimson Flying-Eave Pavilion",
+        "05 · Cranes & Auspicious Clouds"
+      ]
+    }
+  }
+}

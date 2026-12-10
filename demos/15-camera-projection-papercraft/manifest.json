@@ -1,0 +1,81 @@
+{
+  "id": "15-camera-projection-papercraft",
+  "order": 15,
+  "title": "潮玩纸模刀版台",
+  "subtitle": "2D 平面 UV 刀版贴图 ↔ 实时 3D 折叠与相机投射",
+  "summary": "左侧 2D 平面 UV 刀版图纸实时联动右侧原生 WebGL2 铰链折纸模型：支持 0%→100% 平滑折叠、双屏悬停面高亮、点击双向印制潮玩贴花，以及相机正交投射机位锁定。",
+  "family": "vector",
+  "familyLabel": "05 矢量与尺度",
+  "capabilities": [
+    "2D↔3D 双向 UV 贴花",
+    "WebGL2 铰链折纸树",
+    "相机正交投射机位锁"
+  ],
+  "gesture": "滑块折叠 · 点击贴花 · 拖拽环绕",
+  "gestureIcon": "pointer",
+  "stats": "4 张位图 · WebGL2 · 0 视频",
+  "cover": "cover.jpg",
+  "entry": "index.html",
+  "stage": {
+    "mood": "papercraft-model-bench",
+    "backdrop": "#EDEAE2",
+    "chrome": "light",
+    "accent": "#FF6B35",
+    "ambienceLabel": "纸模刀版工作台 · UV Papercraft Bench",
+    "note": "明亮工业模型台便于左右对照 2D 平面 UV 刀版图纸与实时 3D 折叠环绕实体"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "正交立面 UV 刀版网 + 折痕 AO + 相机投射指引",
+    "summary": "单张正交立面原画拆分为零重叠 1024×1024 纸模刀版网，结合折痕环境光遮蔽通道与多机位投射指引，在纯原生 WebGL2 中实现从 0% 平铺图纸到 100% 立体拉面街亭的实时铰链折叠与双向贴花同步。",
+    "items": [
+      {
+        "label": "01 · 2D UV 刀版净图 (UV Die-Cut Sheet)",
+        "src": "assets/uv_diecut_sheet.png",
+        "tag": "UV ALBEDO"
+      },
+      {
+        "label": "02 · 折痕与环境光遮蔽 (Crease & AO Mask)",
+        "src": "assets/uv_crease_ao_mask.png",
+        "tag": "CREASE AO"
+      },
+      {
+        "label": "03 · 相机正交投射指引 (Camera Projection Guide)",
+        "src": "assets/camera_projection_guide.png",
+        "tag": "PROJECTION"
+      },
+      {
+        "label": "04 · 正交立面原画母版 (Orthographic Facade Plate)",
+        "src": "assets/facade_elevations_raw.jpg",
+        "tag": "SOURCE PLATE"
+      }
+    ]
+  },
+  "en": {
+    "title": "Papercraft Die-Cut Bench",
+    "subtitle": "2D UV Die-Cut Net ↔ Live 3D Fold & Camera Projection",
+    "summary": "A 2D flat UV die-cut net on the left syncs live with an articulated WebGL2 origami model on the right: smooth 0%→100% folding, synchronized hover highlights, bidirectional sticker stamping, and orthographic camera projection locks.",
+    "familyLabel": "05 Vector & Scale",
+    "capabilities": [
+      "2D↔3D Bidirectional UV Stamps",
+      "WebGL2 Articulated Fold Tree",
+      "Orthographic Projection Lock"
+    ],
+    "gesture": "Fold Slider · Stamp Stickers · Orbit",
+    "stats": "4 Plates · WebGL2 · 0 Video",
+    "stage": {
+      "ambienceLabel": "UV Papercraft Bench",
+      "note": "A bright industrial modeler bench makes comparing the flat 2D UV die-cut sheet and folded 3D ramen kiosk effortless."
+    },
+    "peel": {
+      "headline": "Orthographic UV Die-Cut Net + Crease AO + Projection Guide",
+      "summary": "Orthographic facade artwork is unpacked into a zero-overlap 1024×1024 UV sheet with crease AO and projection guides for live 0%→100% WebGL2 hinged folding and bidirectional stamping.",
+      "items": [
+        "01 · 2D UV Die-Cut Net",
+        "02 · Crease & Ambient Occlusion Mask",
+        "03 · Orthographic Camera Projection Guide",
+        "04 · Raw Orthographic Facade Plate"
+      ]
+    }
+  }
+}

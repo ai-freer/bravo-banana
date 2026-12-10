@@ -1,0 +1,87 @@
+{
+  "id": "08-lantern-night-relight",
+  "order": 8,
+  "title": "提灯夜游 · 青石巷",
+  "subtitle": "单图 Depth + Normal 实时 3D 重打光",
+  "summary": "以暮色均匀散射的江南青石巷原画为反照率底座，结合透视走廊深度、切线空间法线与湿石高光/缝隙 AO/窗格透光三通道贴图，在 WebGL2 中实现 60fps 实时点光源重打光、自阴影、水洼镜面反射与萤火流光。",
+  "family": "spatial",
+  "familyLabel": "01 空间与光影",
+  "capabilities": [
+    "Depth 视差重投影",
+    "Normal 点光源漫反射",
+    "湿石镜面高光 + 萤火"
+  ],
+  "gesture": "游标移灯 · 滚轮调高",
+  "gestureIcon": "pointer",
+  "stats": "4 张通道图 · WebGL2 · 0 视频",
+  "cover": "cover.jpg",
+  "entry": "index.html",
+  "stage": {
+    "mood": "night-stone-alley",
+    "backdrop": "#06080D",
+    "chrome": "dark",
+    "accent": "#FF9F43",
+    "ambienceLabel": "幽夜青石巷 · Night Lantern Alley",
+    "note": "单图深度视差与法线点光源漫反射在纯暗房中展现最大明暗动态范围"
+  },
+  "peel": {
+    "mode": "channels",
+    "headline": "反照率 + 走廊深度 + 切线法线 + 湿石高光/AO 实时重打光",
+    "summary": "无预烘焙灯光的暮色原图提供纯净 Albedo；WebGL2 依据深度与多尺度法线解算 3D 提灯位置、地平线自阴影及水洼 Blinn-Phong 高光。",
+    "items": [
+      {
+        "label": "01 · 暮色原图 (Albedo Base)",
+        "src": "assets/alley_albedo.jpg",
+        "tag": "RGB ALBEDO"
+      },
+      {
+        "label": "02 · 提灯重打光成片 (Relit Result)",
+        "src": "cover.jpg",
+        "tag": "RELIT 2400K"
+      },
+      {
+        "label": "03 · 走廊透视深度图 (Depth Z)",
+        "src": "assets/alley_depth.png",
+        "tag": "MONO DEPTH"
+      },
+      {
+        "label": "04 · 切线空间法线图 (Normal XYZ)",
+        "src": "assets/alley_normal.png",
+        "tag": "TANGENT NORMAL"
+      },
+      {
+        "label": "05 · 湿石高光 / AO / 窗光 (Spec·AO·Glow)",
+        "src": "assets/alley_specular_ao.png",
+        "tag": "R·G·B PACKED"
+      }
+    ]
+  },
+  "en": {
+    "title": "Lantern Walk · Slate Alley",
+    "subtitle": "Single-Image Depth + Normal 3D Relighting",
+    "summary": "Starting from an evenly lit twilight Jiangnan alley albedo, corridor depth, tangent normals, and a packed specular/AO/window-glow map drive 60fps WebGL2 lantern lighting, self-shadowing, and wet-stone glints.",
+    "familyLabel": "01 Space & Light",
+    "capabilities": [
+      "Depth Parallax Reprojection",
+      "Normal Point-Light Diffuse",
+      "Wet Specular & Fireflies"
+    ],
+    "gesture": "Move Lantern · Scroll Z-Depth",
+    "stats": "4 Channel Maps · WebGL2 · 0 Video",
+    "stage": {
+      "ambienceLabel": "Night Lantern Alley",
+      "note": "Single-image depth parallax and normal-mapped point lighting reveal maximum dynamic range in a pure darkroom."
+    },
+    "peel": {
+      "headline": "Albedo + Corridor Depth + Tangent Normal + Spec/AO Relighting",
+      "summary": "An unlit twilight plate supplies pure albedo; WebGL2 computes 3D lantern position, horizon self-shadowing, and Blinn-Phong wet-cobblestone highlights.",
+      "items": [
+        "01 · Twilight Albedo Base",
+        "02 · Relit Lantern Result",
+        "03 · Corridor Perspective Depth (Z)",
+        "04 · Tangent-Space Normal Map",
+        "05 · Wet Specular / AO / Window Glow"
+      ]
+    }
+  }
+}

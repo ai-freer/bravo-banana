@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>江南折桂 · 立体绘本 — 折痕铰链 3D 立体折纸书</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --bg-desk: #F2ECE1;
+      --bg-desk-edge: #E5DDD0;
+      --ink: #2B221B;
+      --ink-muted: #6E6256;
+      --accent: #D94E34;
+      --accent-soft: rgba(217, 78, 52, 0.12);
+      --gold: #C29B48;
+      --glass: rgba(251, 247, 238, 0.80);
+      --glass-border: rgba(140, 120, 96, 0.18);
+      --shadow-soft: rgba(48, 36, 24, 0.14);
+      --page-w: min(37vw, 410px);
+      --page-h: calc(var(--page-w) * 1.059);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 78% at 50% 42%, #F8F3EA 0%, #F2ECE1 56%, #E4DBCC 100%);
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    body.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* Subtle desk paper-fiber grain & warm desk table lines */
+    .desk-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.36;
+      background-image:
+        radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 80% 72%, rgba(202, 184, 158, 0.25) 0%, transparent 50%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(165, 145, 118, 0.018) 0px,
+          rgba(165, 145, 118, 0.018) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      z-index: 0;
+    }
+
+    /* Ambient floating osmanthus / dust canvas */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* 3D Stage Viewport */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1750px;
+      perspective-origin: 50% 45%;
+      z-index: 2;
+    }
+
+    .camera-rig {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Book assembly centered at the spine */
+    .book-root {
+      position: relative;
+      width: calc(var(--page-w) * 2);
+      height: var(--page-h);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Soft desk contact shadow beneath the book */
+    .desk-shadow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--page-w) * 2.08);
+      height: calc(var(--page-h) * 1.06);
+      transform: translate3d(-50%, -48%, -26px);
+      background: radial-gradient(ellipse 52% 48% at 50% 50%, rgba(56, 42, 26, 0.26) 0%, rgba(56, 42, 26, 0.11) 52%, transparent 78%);
+      filter: blur(18px);
+      pointer-events: none;
+      transition: opacity 0.15s linear;
+    }
+
+    /* Left and Right Book Leaves hinged at center spine */
+    .leaf {
+      position: absolute;
+      top: 0;
+      width: var(--page-w);
+      height: var(--page-h);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .leaf-left {
+      left: 0;
+      transform-origin: right center;
+    }
+
+    .leaf-right {
+      left: 50%;
+      transform-origin: left center;
+    }
+
+    .page-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    /* Inner washi paper spread halves */
+    .page-inner {
+      background-image: url("assets/layer_01_book_spread.png");
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 0 18px rgba(85, 65, 42, 0.08);
+    }
+
+    .leaf-left .page-inner {
+      background-position: left center;
+      border-radius: 6px 0 0 6px;
+      box-shadow: inset -14px 0 24px rgba(84, 64, 42, 0.14);
+    }
+
+    .leaf-right .page-inner {
+      background-position: right center;
+      border-radius: 0 6px 6px 0;
+      box-shadow: inset 14px 0 24px rgba(84, 64, 42, 0.14);
+    }
+
+    /* Subtle page deck thickness rim */
+    .page-thickness {
+      position: absolute;
+      inset: 0;
+      transform: translateZ(-4px);
+      background: linear-gradient(180deg, #E8DFCE 0%, #DCD0BC 100%);
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(45, 34, 22, 0.16);
+      backface-visibility: visible;
+    }
+
+    /* Hardcover Front & Back faces (visible when closed at 0 deg) */
+    .page-cover {
+      transform: rotateY(180deg) translateZ(5px);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(110, 92, 68, 0.03) 0px, rgba(110, 92, 68, 0.03) 2px, transparent 2px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(110, 92, 68, 0.03) 0px, rgba(110, 92, 68, 0.03) 2px, transparent 2px, transparent 4px),
+        linear-gradient(145deg, #E4DAC8 0%, #D5C8B2 100%);
+      border: 1px solid rgba(115, 95, 72, 0.25);
+      box-shadow: inset 0 0 28px rgba(72, 54, 34, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .front-cover-design {
+      position: relative;
+      width: 78%;
+      height: 82%;
+      border: 1.5px solid rgba(188, 146, 72, 0.55);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 12% 11%;
+    }
+
+    .front-cover-design::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(188, 146, 72, 0.3);
+      pointer-events: none;
+    }
+
+    /* Traditional Chinese vertical title slip (题签) */
+    .title-slip {
+      background: #FAF5EA;
+      border: 1.5px solid #B68F45;
+      box-shadow: 0 3px 10px rgba(48, 36, 22, 0.14);
+      padding: 16px 12px;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #2B221B;
+      position: relative;
+    }
+
+    .title-slip-seal {
+      margin-top: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 2px;
+      background: var(--accent);
+      color: #FAF5EA;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: horizontal-tb;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .cover-emboss-motif {
+      position: absolute;
+      left: 12%;
+      bottom: 12%;
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: rgba(110, 92, 68, 0.72);
+    }
+
+    /* Dynamic Projected Shadows on Left & Right Pages */
+    .cast-shadow-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .cast-shadow-blob {
+      position: absolute;
+      left: 50%;
+      width: 68%;
+      height: 46%;
+      transform-origin: center bottom;
+      background: radial-gradient(ellipse 52% 44% at 50% 70%, rgba(58, 43, 28, 0.24) 0%, rgba(58, 43, 28, 0.09) 55%, transparent 82%);
+      filter: blur(12px);
+    }
+
+    /* Spine stitched crease shadow */
+    .spine-crease {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 18px;
+      height: 100%;
+      transform: translate3d(-50%, 0, 1px);
+      background: linear-gradient(90deg, transparent, rgba(70, 52, 34, 0.18) 50%, transparent);
+      pointer-events: none;
+    }
+
+    /* Pop-Up Hinge Slots anchored symmetrically along the spine */
+    .popup-stage {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .popup-slot {
+      position: absolute;
+      left: 50%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .popup-erect {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center bottom;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .wing {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      will-change: transform;
+    }
+
+    .wing-l {
+      left: 0;
+      transform-origin: right bottom;
+    }
+
+    .wing-r {
+      left: 50%;
+      transform-origin: left bottom;
+    }
+
+    .wing img {
+      position: absolute;
+      top: 0;
+      width: 200%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(48, 36, 22, 0.10));
+    }
+
+    .wing-l img {
+      left: 0;
+    }
+
+    .wing-r img {
+      left: -100%;
+    }
+
+    /* Paper-engineering V-fold & box-fold support struts behind pop-up layers */
+    .paper-strut {
+      position: absolute;
+      left: 50%;
+      bottom: 4%;
+      width: 34%;
+      height: 22%;
+      transform-origin: center bottom;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .strut-tab {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #F5EFE2 0%, #E7DEC9 100%);
+      border: 1px solid rgba(155, 136, 108, 0.35);
+      border-bottom: 1.5px dashed rgba(155, 136, 108, 0.45);
+      box-shadow: inset 0 4px 10px rgba(72, 54, 34, 0.06);
+    }
+
+    .strut-l {
+      left: 16%;
+      width: 34%;
+      transform-origin: right bottom;
+    }
+
+    .strut-r {
+      left: 50%;
+      width: 34%;
+      transform-origin: left bottom;
+    }
+
+    /* Top-left compact floating header */
+    .hud-top {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(48, 36, 24, 0.08);
+      pointer-events: auto;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .hud-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 13px;
+      background: rgba(110, 94, 76, 0.22);
+    }
+
+    .hud-angle {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .hud-angle strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Bottom floating tactile control bar */
+    .hud-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 30px rgba(48, 36, 24, 0.11);
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(120, 100, 78, 0.08);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .btn-preset {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-preset:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-preset.active {
+      background: var(--accent);
+      color: #FAF6EE;
+      box-shadow: 0 2px 8px rgba(217, 78, 52, 0.30);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .slider-wrap input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 132px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(110, 92, 72, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #FAF6EE;
+      box-shadow: 0 2px 6px rgba(48, 36, 24, 0.24);
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+
+    .slider-wrap input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .btn-icon {
+      appearance: none;
+      border: 1px solid rgba(110, 92, 72, 0.18);
+      background: rgba(255, 255, 255, 0.45);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+    }
+
+    .btn-icon.active {
+      border-color: rgba(217, 78, 52, 0.38);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Gesture hint floating above dock */
+    .hint-pill {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 19;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: rgba(251, 247, 238, 0.68);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(130, 110, 88, 0.14);
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      white-space: nowrap;
+    }
+
+    .hint-pill.hidden {
+      opacity: 0;
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --page-w: min(44vw, 310px);
+      }
+      .hud-top {
+        top: 12px;
+        left: 12px;
+        padding: 7px 12px;
+      }
+      .slider-wrap input[type="range"] {
+        width: 96px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="desk-grain"></div>
+  <canvas id="ambientCanvas"></canvas>
+
+  <div class="hud-top">
+    <span class="hud-dot"></span>
+    <span class="hud-title">江南折桂 · 立体绘本</span>
+    <span class="hud-sep"></span>
+    <span class="hud-angle">开合 <strong id="readoutOpen">180°</strong> · 竖起 <strong id="readoutErect">90°</strong></span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="camera-rig" id="cameraRig">
+      <div class="book-root" id="bookRoot">
+        <div class="desk-shadow" id="deskShadow"></div>
+
+        <!-- Left Book Cover / Page -->
+        <div class="leaf leaf-left" id="leafLeft">
+          <div class="page-thickness"></div>
+          <div class="page-face page-inner">
+            <div class="cast-shadow-layer" id="shadowLeft">
+              <div class="cast-shadow-blob" style="top: 22%; left: 32%; opacity: 0.72;"></div>
+              <div class="cast-shadow-blob" style="top: 38%; left: 44%; opacity: 0.85;"></div>
+            </div>
+          </div>
+          <div class="page-face page-cover">
+            <div class="front-cover-design">
+              <div class="title-slip">
+                江南折桂
+                <div class="title-slip-seal">折</div>
+              </div>
+              <div class="cover-emboss-motif">宣纸手工立体绘本 · 陆</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Book Cover / Page -->
+        <div class="leaf leaf-right" id="leafRight">
+          <div class="page-thickness"></div>
+          <div class="page-face page-inner">
+            <div class="cast-shadow-layer" id="shadowRight">
+              <div class="cast-shadow-blob" style="top: 24%; left: 66%; opacity: 0.76;"></div>
+              <div class="cast-shadow-blob" style="top: 40%; left: 56%; opacity: 0.88;"></div>
+            </div>
+          </div>
+          <div class="page-face page-cover">
+            <div class="front-cover-design" style="align-items: center; justify-content: center;">
+              <div class="cover-emboss-motif" style="position: static; letter-spacing: 0.25em;">Washi Origami Edition</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spine-crease" id="spineCrease"></div>
+
+        <!-- Coupled Hinge Pop-Up Diorama -->
+        <div class="popup-stage" id="popupStage">
+          <!-- Layer 02: Distant Celadon Mountains (Back V-Fold) -->
+          <div class="popup-slot" id="slotMountains">
+            <div class="popup-erect" id="erectMountains">
+              <div class="wing wing-l" id="wingMtL"><img src="assets/layer_02_mountains_back.png" alt="远山左翼" /></div>
+              <div class="wing wing-r" id="wingMtR"><img src="assets/layer_02_mountains_back.png" alt="远山右翼" /></div>
+            </div>
+          </div>
+
+          <!-- Layer 03: Stone Arch Bridge & Willow (Mid V-Fold) -->
+          <div class="popup-slot" id="slotBridge">
+            <div class="popup-erect" id="erectBridge">
+              <div class="paper-strut" id="strutBridge">
+                <div class="strut-tab strut-l"></div>
+                <div class="strut-tab strut-r"></div>
+              </div>
+              <div class="wing wing-l" id="wingBrL"><img src="assets/layer_03_arch_bridge.png" alt="拱桥左翼" /></div>
+              <div class="wing wing-r" id="wingBrR"><img src="assets/layer_03_arch_bridge.png" alt="拱桥右翼" /></div>
+            </div>
+          </div>
+
+          <!-- Layer 04: Crimson Double-Eave Pavilion (Hero Box-Fold) -->
+          <div class="popup-slot" id="slotPavilion">
+            <div class="popup-erect" id="erectPavilion">
+              <div class="paper-strut" id="strutPavilion">
+                <div class="strut-tab strut-l"></div>
+                <div class="strut-tab strut-r"></div>
+              </div>
+              <div class="wing wing-l" id="wingPvL"><img src="assets/layer_04_crimson_pavilion.png" alt="红亭左翼" /></div>
+              <div class="wing wing-r" id="wingPvR"><img src="assets/layer_04_crimson_pavilion.png" alt="红亭右翼" /></div>
+            </div>
+          </div>
+
+          <!-- Layer 05: Soaring Cranes & Auspicious Clouds (Foreground Cantilever) -->
+          <div class="popup-slot" id="slotCranes">
+            <div class="popup-erect" id="erectCranes">
+              <div class="wing wing-l" id="wingCrL"><img src="assets/layer_05_cranes_front.png" alt="仙鹤左翼" /></div>
+              <div class="wing wing-r" id="wingCrR"><img src="assets/layer_05_cranes_front.png" alt="仙鹤右翼" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-pill" id="hintPill">左右拖拽书页 · 滚轮翻折开合 · 悬停轻晃视角</div>
+
+  <div class="hud-dock" id="hudDock">
+    <div class="preset-group">
+      <button class="btn-preset" data-angle="0">合拢 0°</button>
+      <button class="btn-preset" data-angle="95">半启 95°</button>
+      <button class="btn-preset active" data-angle="180">全展 180°</button>
+    </div>
+
+    <div class="slider-wrap">
+      <input type="range" id="angleSlider" min="0" max="180" step="0.5" value="180" aria-label="书页开合角度" />
+    </div>
+
+    <button class="btn-icon active" id="btnShadow" title="切换纸雕投影">纸影</button>
+    <button class="btn-icon active" id="btnSound" title="切换折纸音效">音效</button>
+  </div>
+
+  <script>
+    // Mandatory parent theater keyboard bridge
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    (() => {
+      const cameraRig = document.getElementById("cameraRig");
+      const bookRoot = document.getElementById("bookRoot");
+      const deskShadow = document.getElementById("deskShadow");
+      const leafLeft = document.getElementById("leafLeft");
+      const leafRight = document.getElementById("leafRight");
+      const spineCrease = document.getElementById("spineCrease");
+      const shadowLeft = document.getElementById("shadowLeft");
+      const shadowRight = document.getElementById("shadowRight");
+
+      const readoutOpen = document.getElementById("readoutOpen");
+      const readoutErect = document.getElementById("readoutErect");
+      const angleSlider = document.getElementById("angleSlider");
+      const hintPill = document.getElementById("hintPill");
+      const presetBtns = Array.from(document.querySelectorAll(".btn-preset"));
+      const btnShadow = document.getElementById("btnShadow");
+      const btnSound = document.getElementById("btnSound");
+
+      const layers = [
+        {
+          id: "mountains",
+          slot: document.getElementById("slotMountains"),
+          erectEl: document.getElementById("erectMountains"),
+          wingL: document.getElementById("wingMtL"),
+          wingR: document.getElementById("wingMtR"),
+          strut: null,
+          aspect: 668 / 606,
+          heightScale: 0.68,
+          yPercent: 72,
+          zLift: 1.5,
+          baseYaw: 11,
+          erectFactor: 1.0,
+          spreadY: -34,
+          phase: 0.0
+        },
+        {
+          id: "bridge",
+          slot: document.getElementById("slotBridge"),
+          erectEl: document.getElementById("erectBridge"),
+          wingL: document.getElementById("wingBrL"),
+          wingR: document.getElementById("wingBrR"),
+          strut: document.getElementById("strutBridge"),
+          aspect: 668 / 660,
+          heightScale: 0.56,
+          yPercent: 80,
+          zLift: 2.2,
+          baseYaw: 6,
+          erectFactor: 0.98,
+          spreadY: -10,
+          phase: 0.03
+        },
+        {
+          id: "pavilion",
+          slot: document.getElementById("slotPavilion"),
+          erectEl: document.getElementById("erectPavilion"),
+          wingL: document.getElementById("wingPvL"),
+          wingR: document.getElementById("wingPvR"),
+          strut: document.getElementById("strutPavilion"),
+          aspect: 678 / 649,
+          heightScale: 0.48,
+          yPercent: 88,
+          zLift: 3.0,
+          baseYaw: 14,
+          erectFactor: 0.95,
+          spreadY: 14,
+          phase: 0.06
+        },
+        {
+          id: "cranes",
+          slot: document.getElementById("slotCranes"),
+          erectEl: document.getElementById("erectCranes"),
+          wingL: document.getElementById("wingCrL"),
+          wingR: document.getElementById("wingCrR"),
+          strut: null,
+          aspect: 663 / 629,
+          heightScale: 0.56,
+          yPercent: 93,
+          zLift: 3.8,
+          baseYaw: 18,
+          erectFactor: 0.92,
+          spreadY: 28,
+          phase: 0.08
+        }
+      ];
+
+      // State
+      let currentAngle = 152; // Brief gentle entrance opening -> 180°
+      let targetAngle = 180;
+      let angularVel = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      let smoothPX = 0;
+      let smoothPY = 0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartAngle = 180;
+      let shadowsEnabled = true;
+      let soundEnabled = true;
+      let lastAngleForAudio = currentAngle;
+      let lastSnapZone = 180;
+
+      // WebAudio Paper Rustle Synthesizer (pure procedural, 0 external files)
+      let audioCtx = null;
+      let noiseBuffer = null;
+      let rustleGain = null;
+      let rustleFilter = null;
+
+      function ensureAudio() {
+        if (!soundEnabled || audioCtx) return;
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        audioCtx = new AudioCtor();
+
+        const bufferSize = audioCtx.sampleRate * 2;
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99 * b0 + white * 0.08;
+          b1 = 0.95 * b1 + white * 0.14;
+          b2 = 0.68 * b2 + white * 0.35;
+          data[i] = (b0 + b1 + b2) * 0.45;
+        }
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        src.loop = true;
+
+        rustleFilter = audioCtx.createBiquadFilter();
+        rustleFilter.type = "bandpass";
+        rustleFilter.frequency.value = 1450;
+        rustleFilter.Q.value = 1.1;
+
+        rustleGain = audioCtx.createGain();
+        rustleGain.gain.value = 0.0;
+
+        src.connect(rustleFilter);
+        rustleFilter.connect(rustleGain);
+        rustleGain.connect(audioCtx.destination);
+        src.start();
+      }
+
+      function playCreaseTick(heavy = false) {
+        if (!soundEnabled || !audioCtx) return;
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(heavy ? 115 : 220, now);
+        osc.frequency.exponentialRampToValueAtTime(heavy ? 48 : 85, now + 0.07);
+        g.gain.setValueAtTime(heavy ? 0.16 : 0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      function updateAudio(speedDegPerFrame, angle) {
+        if (!soundEnabled || !audioCtx || !rustleGain) return;
+        if (audioCtx.state === "suspended") return;
+        const now = audioCtx.currentTime;
+        const normSpeed = Math.min(1, speedDegPerFrame / 5.5);
+        const targetG = normSpeed * 0.22;
+        rustleGain.gain.setTargetAtTime(targetG, now, 0.035);
+        rustleFilter.frequency.setTargetAtTime(950 + normSpeed * 1500, now, 0.05);
+
+        // Soft paper settle snap at 0°, 95°, 180°
+        const snapTargets = [0, 95, 180];
+        for (const s of snapTargets) {
+          if (Math.abs(angle - s) < 1.2 && Math.abs(lastSnapZone - s) > 8 && speedDegPerFrame > 0.15) {
+            playCreaseTick(s === 0);
+            lastSnapZone = s;
+            break;
+          }
+        }
+        if (Math.abs(angle - lastSnapZone) > 14) {
+          lastSnapZone = -99;
+        }
+      }
+
+      function syncSlotSizes() {
+        const bookH = bookRoot.clientHeight || 402;
+        layers.forEach((l) => {
+          const h = bookH * l.heightScale;
+          const w = h * l.aspect;
+          l.slot.style.width = `${w}px`;
+          l.slot.style.height = `${h}px`;
+          l.slot.style.top = `${(l.yPercent / 100) * bookH - h}px`;
+          l.slot.style.marginLeft = `${-w / 2}px`;
+        });
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function setTargetAngle(deg) {
+        targetAngle = clamp(deg, 0, 180);
+        angleSlider.value = targetAngle.toFixed(1);
+        presetBtns.forEach((b) => {
+          const pa = Number(b.dataset.angle);
+          b.classList.toggle("active", Math.abs(pa - targetAngle) < 6);
+        });
+      }
+
+      // Apply exact coupled hinge kinematics
+      function renderBook(angle, px, py) {
+        const t = clamp(angle / 180, 0, 1);
+        const halfClosed = (180 - angle) * 0.5; // 90° at closed, 0° at flat open
+        const deltaDeg = clamp(halfClosed, 0, 89.2);
+        const deltaRad = (deltaDeg * Math.PI) / 180;
+
+        // Roll book smoothly onto its back cover when closing below 72° so front cover sits flat on desk
+        const rollFactor = 1 - smoothstep(4, 76, angle);
+        const bookRollY = rollFactor * 88.5;
+        const bookShiftX = rollFactor * 0.24 * (bookRoot.clientWidth * 0.5);
+
+        // Camera perspective tilt + pointer parallax
+        const basePitch = 56 - rollFactor * 14; // slightly flatter top view when closed cover rests on desk
+        const camPitch = basePitch - py * 8.5;
+        const camYaw = px * 13.5;
+
+        cameraRig.style.transform = `rotateX(${camPitch.toFixed(2)}deg) rotateY(${camYaw.toFixed(2)}deg)`;
+        bookRoot.style.transform = `translate3d(${bookShiftX.toFixed(1)}px, 14px, 0) rotateY(${bookRollY.toFixed(2)}deg)`;
+
+        // Hinged book leaves
+        leafLeft.style.transform = `rotateY(${deltaDeg.toFixed(2)}deg)`;
+        leafRight.style.transform = `rotateY(${(-deltaDeg).toFixed(2)}deg)`;
+
+        // Spine crease & desk shadow response
+        spineCrease.style.opacity = (0.25 + 0.75 * smoothstep(10, 140, angle)).toFixed(2);
+        deskShadow.style.opacity = (0.45 + 0.55 * t).toFixed(2);
+
+        // Dynamic cast shadows on pages
+        const shadowVis = shadowsEnabled ? smoothstep(28, 155, angle) : 0;
+        const shadowScale = 0.45 + 0.55 * t;
+        const shadowSkew = px * 14;
+        shadowLeft.style.opacity = (shadowVis * 0.85).toFixed(2);
+        shadowRight.style.opacity = (shadowVis * 0.92).toFixed(2);
+        shadowLeft.style.transform = `scale(${shadowScale.toFixed(3)}) skewX(${shadowSkew.toFixed(1)}deg)`;
+        shadowRight.style.transform = `scale(${shadowScale.toFixed(3)}) skewX(${shadowSkew.toFixed(1)}deg)`;
+
+        // Pop-up layers coupled erection + flush dihedral folding
+        let heroErectDisplay = 0;
+        layers.forEach((l) => {
+          // Staggered organic opening curve
+          const localT = clamp((t - l.phase) / (1 - l.phase), 0, 1);
+          const easedErect = Math.sin(localT * Math.PI * 0.5); // smooth physical hinge lift
+          const erectDeg = -90 * easedErect * l.erectFactor;
+          const erectRad = (erectDeg * Math.PI) / 180;
+
+          if (l.id === "pavilion") {
+            heroErectDisplay = Math.round(Math.abs(erectDeg));
+          }
+
+          // Coupled dihedral angle keeping wing base flush with angled left/right pages & folding flat at 0°
+          const cosE = Math.max(0.035, Math.cos(erectRad));
+          const reqYawRad = Math.atan2(Math.tan(deltaRad), cosE);
+          const reqYawDeg = (reqYawRad * 180) / Math.PI;
+          const aestheticYaw = l.baseYaw * smoothstep(0.25, 1.0, localT);
+          const wingYaw = clamp(Math.max(aestheticYaw, reqYawDeg), 0, 89.2);
+
+          // Tiny layered Z separation along the spine so layers cleanly stack when closed
+          const forwardZ = l.zLift * (0.35 + 0.65 * easedErect);
+          // Spread layers gently along Y on the open pages as book opens
+          const spreadOffsetY = l.spreadY * easedErect;
+
+          l.slot.style.transform = `translate3d(0, ${spreadOffsetY.toFixed(1)}px, ${forwardZ.toFixed(2)}px)`;
+          l.erectEl.style.transform = `rotateX(${erectDeg.toFixed(2)}deg)`;
+          l.wingL.style.transform = `rotateY(${wingYaw.toFixed(2)}deg)`;
+          l.wingR.style.transform = `rotateY(${(-wingYaw).toFixed(2)}deg)`;
+
+          // Fade out completely flat silhouettes right at 0..4° so nothing peeks past cover seam
+          const popOpacity = smoothstep(2, 14, angle);
+          l.slot.style.opacity = popOpacity.toFixed(2);
+
+          if (l.strut) {
+            const strutTilt = 38 * easedErect;
+            l.strut.style.transform = `translate3d(-50%, 0, -2px) rotateX(${strutTilt.toFixed(1)}deg)`;
+            l.strut.children[0].style.transform = `rotateY(${(wingYaw * 0.85).toFixed(1)}deg)`;
+            l.strut.children[1].style.transform = `rotateY(${(-wingYaw * 0.85).toFixed(1)}deg)`;
+            l.strut.style.opacity = (smoothstep(18, 90, angle) * 0.88).toFixed(2);
+          }
+        });
+
+        readoutOpen.textContent = `${Math.round(angle)}°`;
+        readoutErect.textContent = `${heroErectDisplay}°`;
+      }
+
+      // Ambient floating golden osmanthus motes
+      const canvas = document.getElementById("ambientCanvas");
+      const ctx = canvas.getContext("2d");
+      let cw = 0, ch = 0;
+      const motes = Array.from({ length: 24 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.4 + (i % 4) * 0.65,
+        vx: (Math.random() - 0.5) * 0.00022,
+        vy: -0.00018 - Math.random() * 0.00025,
+        phase: Math.random() * Math.PI * 2,
+        gold: i % 3 !== 0
+      }));
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        syncSlotSizes();
+      }
+
+      function drawAmbient(nowMs) {
+        ctx.clearRect(0, 0, cw, ch);
+        const vis = smoothstep(85, 165, currentAngle);
+        if (vis > 0.02) {
+          for (const m of motes) {
+            m.x += m.vx + Math.sin(nowMs * 0.0008 + m.phase) * 0.00014;
+            m.y += m.vy;
+            if (m.y < 0.08) {
+              m.y = 0.78;
+              m.x = 0.25 + Math.random() * 0.5;
+            }
+            if (m.x < 0.1) m.x = 0.9;
+            if (m.x > 0.9) m.x = 0.1;
+
+            const px = m.x * cw;
+            const py = m.y * ch;
+            const alpha = vis * (0.28 + 0.25 * Math.sin(nowMs * 0.0018 + m.phase));
+            ctx.fillStyle = m.gold
+              ? `rgba(202, 158, 66, ${alpha.toFixed(3)})`
+              : `rgba(217, 78, 52, ${(alpha * 0.75).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, m.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Animation Loop (60fps spring kinematics)
+      function tick(now) {
+        const diff = targetAngle - currentAngle;
+        angularVel = angularVel * 0.72 + diff * 0.14;
+        currentAngle = clamp(currentAngle + angularVel, 0, 180);
+
+        smoothPX += (pointerX - smoothPX) * 0.09;
+        smoothPY += (pointerY - smoothPY) * 0.09;
+
+        const speed = Math.abs(currentAngle - lastAngleForAudio);
+        lastAngleForAudio = currentAngle;
+        updateAudio(speed, currentAngle);
+
+        renderBook(currentAngle, smoothPX, smoothPY);
+        drawAmbient(now);
+        requestAnimationFrame(tick);
+      }
+
+      // Pointer Drag & Tilt Listeners
+      let hintHidden = false;
+      function hideHintOnce() {
+        if (!hintHidden) {
+          hintHidden = true;
+          hintPill.classList.add("hidden");
+        }
+      }
+
+      window.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("#hudDock") || e.target.closest(".hud-top")) return;
+        ensureAudio();
+        hideHintOnce();
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartAngle = targetAngle;
+        document.body.classList.add("is-dragging");
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        pointerX = clamp(nx, -1, 1);
+        pointerY = clamp(ny, -1, 1);
+
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const sensitivity = 180 / Math.max(260, window.innerWidth * 0.42);
+        setTargetAngle(dragStartAngle + dx * sensitivity);
+      });
+
+      window.addEventListener("pointerup", () => {
+        isDragging = false;
+        document.body.classList.remove("is-dragging");
+      });
+
+      window.addEventListener("pointercancel", () => {
+        isDragging = false;
+        document.body.classList.remove("is-dragging");
+      });
+
+      // Mouse wheel folds/unfolds smoothly
+      window.addEventListener("wheel", (e) => {
+        ensureAudio();
+        hideHintOnce();
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        setTargetAngle(targetAngle - delta * 0.16);
+      }, { passive: true });
+
+      // HUD controls
+      angleSlider.addEventListener("input", (e) => {
+        ensureAudio();
+        hideHintOnce();
+        setTargetAngle(Number(e.target.value));
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          ensureAudio();
+          hideHintOnce();
+          setTargetAngle(Number(btn.dataset.angle));
+          playCreaseTick(Number(btn.dataset.angle) === 0);
+        });
+      });
+
+      btnShadow.addEventListener("click", () => {
+        shadowsEnabled = !shadowsEnabled;
+        btnShadow.classList.toggle("active", shadowsEnabled);
+      });
+
+      btnSound.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        btnSound.classList.toggle("active", soundEnabled);
+        if (soundEnabled) {
+          ensureAudio();
+          playCreaseTick(false);
+        } else if (rustleGain && audioCtx) {
+          rustleGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+        }
+      });
+
+      window.addEventListener("pointerdown", () => {
+        if (soundEnabled && audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }, { capture: true, passive: true });
+      window.addEventListener("pagehide", () => {
+        if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      setTargetAngle(180);
+      ensureAudio();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

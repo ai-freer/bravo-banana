@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>提灯夜游 · 青石巷 | Night Lantern Relighting</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --bg: #06080D;
+      --accent: #FF9F43;
+      --accent-soft: rgba(255, 159, 67, 0.22);
+      --glass: rgba(10, 13, 20, 0.72);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: rgba(244, 246, 250, 0.94);
+      --muted: rgba(188, 198, 214, 0.66);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: none;
+      touch-action: none;
+    }
+
+    /* Subtle custom lantern reticle cursor on canvas */
+    #reticle {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      margin: -14px 0 0 -14px;
+      border-radius: 50%;
+      border: 1.25px solid rgba(255, 210, 145, 0.65);
+      box-shadow: 0 0 18px rgba(255, 159, 67, 0.45), inset 0 0 8px rgba(255, 224, 172, 0.35);
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.25s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    #reticle::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: rgba(255, 232, 185, 0.9);
+      box-shadow: 0 0 10px rgba(255, 175, 82, 0.9);
+    }
+
+    #reticle.moon {
+      border-color: rgba(168, 212, 255, 0.72);
+      box-shadow: 0 0 18px rgba(120, 185, 255, 0.48), inset 0 0 8px rgba(205, 232, 255, 0.35);
+    }
+
+    #reticle.moon::after {
+      background: rgba(220, 240, 255, 0.92);
+      box-shadow: 0 0 10px rgba(130, 195, 255, 0.9);
+    }
+
+    /* Minimal floating telemetry pill (bottom-left) */
+    .telemetry {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    .telemetry .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .telemetry strong {
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .z-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .z-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 74px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .z-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(255, 159, 67, 0.75);
+      border: 1.5px solid #fff3dc;
+    }
+
+    .z-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 58px;
+      text-align: right;
+    }
+
+    /* Main bottom-center control dock */
+    .hud-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+      max-width: calc(100vw - 32px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hud-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .seg-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    button.pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    button.pill:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    button.pill.active {
+      color: #110c05;
+      background: var(--accent);
+      box-shadow: 0 2px 12px rgba(255, 159, 67, 0.42);
+      font-weight: 600;
+    }
+
+    button.pill.active.cool {
+      color: #07101c;
+      background: #9CCBFF;
+      box-shadow: 0 2px 12px rgba(156, 203, 255, 0.42);
+    }
+
+    button.pill.active.channel {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: none;
+    }
+
+    /* Subtle gesture hint top-right or fading bottom-right */
+    .hint-badge {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      padding: 9px 14px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .hint-badge kbd {
+      font-family: inherit;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--bg);
+      transition: opacity 0.45s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 159, 67, 0.2);
+      border-top-color: var(--accent);
+      animation: spin 0.85s linear infinite;
+    }
+
+    .loader-text {
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 1080px) {
+      .telemetry, .hint-badge {
+        display: none;
+      }
+      .hud-dock {
+        bottom: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <div id="reticle"></div>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="loader-text">正在加载青石巷通道贴图 · DEPTH + NORMAL</div>
+  </div>
+
+  <div class="telemetry">
+    <span class="dot" id="status-dot"></span>
+    <span><strong>提灯夜游</strong> · 景深</span>
+    <div class="z-meter" title="滚轮或拖动调节提灯前后景深 Z">
+      <input type="range" id="z-slider" class="z-slider" min="0.20" max="1.05" step="0.01" value="0.78" />
+      <span class="z-val" id="z-label">近景 0.78</span>
+    </div>
+  </div>
+
+  <div class="hud-dock" role="toolbar" aria-label="光影预设与通道检视">
+    <div class="seg-group" id="preset-group">
+      <button class="pill active" data-preset="warm">暖纸灯 2400K</button>
+      <button class="pill" data-preset="moon">冷月光 6500K</button>
+      <button class="pill" data-preset="dual">双灯巡游</button>
+    </div>
+    <div class="divider"></div>
+    <div class="seg-group" id="channel-group">
+      <button class="pill active channel" data-channel="0">完整打光</button>
+      <button class="pill" data-channel="1">深度通道</button>
+      <button class="pill" data-channel="2">法线通道</button>
+    </div>
+  </div>
+
+  <div class="hint-badge">
+    <span>移动提灯</span>
+    <kbd>滚轮</kbd><span>调景深</span>
+    <kbd>1-3</kbd><span>切光效</span>
+  </div>
+
+  <script>
+    // Parent Bravo Banana theater keyboard bridge
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    const canvas = document.getElementById("gl-canvas");
+    const reticle = document.getElementById("reticle");
+    const loaderEl = document.getElementById("loader");
+    const zSlider = document.getElementById("z-slider");
+    const zLabel = document.getElementById("z-label");
+    const statusDot = document.getElementById("status-dot");
+
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: false,
+      powerPreference: "high-performance",
+    });
+
+    if (!gl) {
+      document.querySelector(".loader-text").textContent = "当前浏览器不支持 WebGL2";
+      throw new Error("WebGL2 unavailable");
+    }
+
+    const VERT_SRC = `#version 300 es
+    precision highp float;
+    const vec2 POS[3] = vec2[3](
+      vec2(-1.0, -1.0),
+      vec2( 3.0, -1.0),
+      vec2(-1.0,  3.0)
+    );
+    out vec2 v_screenUv;
+    void main() {
+      vec2 p = POS[gl_VertexID];
+      v_screenUv = p * 0.5 + 0.5;
+      gl_Position = vec4(p, 0.0, 1.0);
+    }`;
+
+    const FRAG_SRC = `#version 300 es
+    precision highp float;
+
+    in vec2 v_screenUv;
+    out vec4 fragColor;
+
+    uniform sampler2D u_albedo;
+    uniform sampler2D u_depth;
+    uniform sampler2D u_normal;
+    uniform sampler2D u_specAo;
+
+    uniform vec2 u_uvScale;
+    uniform vec2 u_uvOffset;
+    uniform float u_aspect;
+    uniform float u_time;
+
+    uniform vec3 u_light1Pos;   // uv.x, uv.y, depthZ
+    uniform vec3 u_light1Col;
+    uniform float u_light1Power;
+
+    uniform vec3 u_light2Pos;
+    uniform vec3 u_light2Col;
+    uniform float u_light2Power;
+
+    uniform vec3 u_moonCol;
+    uniform vec3 u_ambientCol;
+    uniform float u_windowGlowGain;
+    uniform float u_flickerAmp;
+    uniform vec2 u_parallax;    // smoothed camera parallax (-1..1)
+    uniform int u_channelMode;  // 0=relit, 1=depth, 2=normal
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    // 4-step depth parallax occlusion mapping so foreground lion & archway shift in 3D
+    vec2 parallaxUV(vec2 baseUv, vec2 shift) {
+      vec2 uv = baseUv;
+      float d = texture(u_depth, clamp(uv, 0.002, 0.998)).r;
+      // Sky (d near 0) stays anchored; foreground (d near 1) shifts most
+      uv = baseUv - shift * (d - 0.35) * 0.55;
+      for (int i = 0; i < 3; i++) {
+        float dSample = texture(u_depth, clamp(uv, 0.002, 0.998)).r;
+        uv = mix(uv, baseUv - shift * (dSample - 0.35) * 0.55, 0.55);
+      }
+      return clamp(uv, 0.001, 0.999);
+    }
+
+    // Horizon self-shadow ray march in depth space
+    float computeShadow(vec2 uv, float surfDepth, vec3 lightPos) {
+      float shadow = 1.0;
+      vec2 delta = lightPos.xy - uv;
+      float zDelta = lightPos.z - surfDepth;
+      for (int i = 1; i <= 5; i++) {
+        float t = float(i) * 0.026;
+        vec2 suv = clamp(uv + delta * t, 0.002, 0.998);
+        float sampleD = texture(u_depth, suv).r;
+        float rayD = surfDepth + zDelta * t;
+        float occ = smoothstep(0.016, 0.088, sampleD - rayD);
+        shadow *= (1.0 - 0.18 * occ);
+      }
+      return shadow;
+    }
+
+    vec3 shadePointLight(
+      vec2 uv,
+      float surfDepth,
+      vec3 N,
+      vec3 V,
+      float specMask,
+      float ao,
+      vec3 albedo,
+      vec3 lightPos,
+      vec3 lightCol,
+      float power
+    ) {
+      if (power <= 0.001) return vec3(0.0);
+
+      vec3 delta = vec3((lightPos.x - uv.x) * u_aspect, (lightPos.y - uv.y), clamp(lightPos.z - surfDepth, -0.45, 1.25));
+      float dist2 = dot(delta, delta) + 0.016;
+      float dist = sqrt(dist2);
+      vec3 L = delta / dist;
+
+      float ndotl = dot(N, L);
+      float diffuse = clamp((ndotl + 0.16) / 1.16, 0.0, 1.0);
+      float atten = power / (1.0 + 3.2 * dist2);
+      float shadow = computeShadow(uv, surfDepth, lightPos);
+
+      vec3 H = normalize(L + V);
+      float shininess = mix(14.0, 36.0, specMask);
+      float spec = pow(max(dot(N, H), 0.0), shininess) * specMask * atten * 2.25 * shadow;
+
+      return albedo * lightCol * (diffuse * atten * shadow * ao) + lightCol * spec;
+    }
+
+    // Multi-layered procedural floating firefly embers
+    vec3 fireflyLayer(vec2 uv, float depthVal, vec3 emberCol, float time) {
+      vec3 accum = vec3(0.0);
+      for (int i = 0; i < 28; i++) {
+        float fi = float(i);
+        float h1 = hash21(vec2(fi, 1.7));
+        float h2 = hash21(vec2(fi, 8.3));
+        float h3 = hash21(vec2(fi, 14.9));
+
+        float fDepth = mix(0.22, 0.94, h3);
+        vec2 center = vec2(
+          fract(h1 + sin(time * (0.14 + h2 * 0.12) + fi) * 0.06),
+          fract(0.18 + h2 * 0.68 + cos(time * (0.18 + h1 * 0.10) + fi * 1.7) * 0.05)
+        );
+        // Parallax shift for depth-aware fireflies
+        center += u_parallax * (fDepth - 0.35) * 0.35;
+
+        vec2 d = (uv - center) * vec2(u_aspect, 1.0);
+        float radius = mix(0.0022, 0.0056, fDepth);
+        float pulse = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(time * (1.8 + h1 * 2.6) + fi * 3.1), 2.0);
+        float glow = exp(-dot(d, d) / (radius * radius)) * pulse;
+        // Softly occlude far fireflies behind near foreground stone lion/pillars
+        float vis = smoothstep(-0.08, 0.08, fDepth - depthVal + 0.12);
+        accum += emberCol * glow * vis * 0.85;
+      }
+      return accum;
+    }
+
+    vec3 acesToneMap(vec3 x) {
+      return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+    }
+
+    void main() {
+      vec2 baseUv = v_screenUv * u_uvScale + u_uvOffset;
+      vec2 pShift = u_parallax * 0.022;
+      vec2 uv = parallaxUV(baseUv, pShift);
+
+      float depthVal = texture(u_depth, uv).r;
+      vec3 normalSample = texture(u_normal, uv).rgb;
+
+      if (u_channelMode == 1) {
+        // Depth channel inspection with crisp subtle contour elevation lines
+        float contours = smoothstep(0.92, 1.0, abs(sin(depthVal * 90.0)));
+        vec3 col = vec3(depthVal) + vec3(0.08, 0.05, 0.02) * contours * smoothstep(0.02, 0.1, depthVal);
+        fragColor = vec4(col, 1.0);
+        return;
+      }
+
+      if (u_channelMode == 2) {
+        // Tangent-space normal map inspection
+        fragColor = vec4(normalSample, 1.0);
+        return;
+      }
+
+      vec3 albedo = texture(u_albedo, uv).rgb;
+      vec3 specAoGlow = texture(u_specAo, uv).rgb;
+      float specMask = specAoGlow.r;
+      float ao = specAoGlow.g;
+      float winGlow = specAoGlow.b;
+
+      vec3 N = normalize(normalSample * 2.0 - 1.0);
+      vec3 V = normalize(vec3((0.5 - uv.x) * 0.45, (0.5 - uv.y) * 0.45, 1.0));
+      float isSky = 1.0 - smoothstep(0.01, 0.06, depthVal);
+
+      // Subtle paper-lantern candlelight flicker
+      float flicker = 1.0 + u_flickerAmp * (
+        0.055 * sin(u_time * 7.3) +
+        0.035 * sin(u_time * 13.7 + 1.1) +
+        0.020 * cos(u_time * 23.1)
+      );
+
+      // Cool nocturnal moonlight directional fill from upper sky
+      vec3 moonDir = normalize(vec3(0.22, 0.72, 0.65));
+      float moonDiff = max(dot(N, moonDir), 0.0);
+
+      vec3 lit = albedo * (u_ambientCol * ao + u_moonCol * (moonDiff * ao));
+
+      // Primary interactive lantern
+      lit += shadePointLight(
+        uv, depthVal, N, V, specMask, ao, albedo,
+        u_light1Pos, u_light1Col, u_light1Power * flicker
+      );
+
+      // Secondary patrolling lantern (active in dual mode or gentle lion rim fill)
+      lit += shadePointLight(
+        uv, depthVal, N, V, specMask, ao, albedo,
+        u_light2Pos, u_light2Col, u_light2Power
+      );
+
+      // Warm interior paper-lattice window candlelight breathing gently
+      float winBreath = 0.85 + 0.15 * sin(u_time * 1.9 + uv.x * 9.0);
+      lit += vec3(1.0, 0.56, 0.18) * (winGlow * u_windowGlowGain * winBreath);
+
+      // Night sky tint (deep indigo midnight)
+      vec3 nightSky = albedo * mix(vec3(0.11, 0.16, 0.30), vec3(0.18, 0.27, 0.44), clamp(u_moonCol.b * 2.5, 0.0, 1.0));
+      vec3 color = mix(lit, nightSky, isSky);
+
+      // Volumetric lantern orb & atmospheric halo scaled by Z depth
+      float zScale1 = mix(0.55, 1.18, clamp(u_light1Pos.z, 0.0, 1.0));
+      vec2 d1 = (uv - u_light1Pos.xy) * vec2(u_aspect, 1.0);
+      float r1 = length(d1) / zScale1;
+      float halo1 = exp(-r1 * 4.6) * 0.36 + exp(-r1 * 15.0) * 0.48;
+      float core1 = exp(-(r1 / 0.018) * (r1 / 0.018));
+      // Occlude core slightly if lantern goes deep behind archway/lion
+      float occl1 = smoothstep(-0.10, 0.06, u_light1Pos.z - depthVal);
+      color += u_light1Col * halo1 * flicker * (0.45 + 0.55 * occl1);
+      color += mix(u_light1Col, vec3(1.0, 0.94, 0.80), 0.72) * core1 * 0.90 * occl1;
+
+      if (u_light2Power > 0.25) {
+        float zScale2 = mix(0.55, 1.18, clamp(u_light2Pos.z, 0.0, 1.0));
+        vec2 d2 = (uv - u_light2Pos.xy) * vec2(u_aspect, 1.0);
+        float r2 = length(d2) / zScale2;
+        float halo2 = exp(-r2 * 5.2) * 0.28 + exp(-r2 * 16.0) * 0.42;
+        float core2 = exp(-(r2 / 0.016) * (r2 / 0.016));
+        float occl2 = smoothstep(-0.10, 0.06, u_light2Pos.z - depthVal);
+        color += u_light2Col * halo2 * (0.45 + 0.55 * occl2);
+        color += mix(u_light2Col, vec3(0.95, 0.98, 1.0), 0.65) * core2 * 0.82 * occl2;
+      }
+
+      // Floating fireflies
+      vec3 emberCol = mix(u_light1Col, vec3(1.0, 0.78, 0.35), 0.35);
+      color += fireflyLayer(uv, depthVal, emberCol, u_time);
+
+      // Tone mapping + subtle cinematic vignette
+      color = acesToneMap(color);
+      vec2 vigUv = v_screenUv - 0.5;
+      float vig = 1.0 - 0.34 * dot(vigUv, vigUv);
+      fragColor = vec4(color * vig, 1.0);
+    }`;
+
+    function compileShader(type, source) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, source);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(sh));
+      }
+      return sh;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, compileShader(gl.VERTEX_SHADER, VERT_SRC));
+    gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, FRAG_SRC));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program));
+    }
+    gl.useProgram(program);
+
+    const uniforms = {};
+    [
+      "u_albedo", "u_depth", "u_normal", "u_specAo",
+      "u_uvScale", "u_uvOffset", "u_aspect", "u_time",
+      "u_light1Pos", "u_light1Col", "u_light1Power",
+      "u_light2Pos", "u_light2Col", "u_light2Power",
+      "u_moonCol", "u_ambientCol", "u_windowGlowGain", "u_flickerAmp",
+      "u_parallax", "u_channelMode",
+    ].forEach((name) => {
+      uniforms[name] = gl.getUniformLocation(program, name);
+    });
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    function loadTexture(unit, url, filterMode = gl.LINEAR) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const tex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filterMode);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filterMode);
+          resolve({ tex, width: img.naturalWidth, height: img.naturalHeight });
+        };
+        img.onerror = () => reject(new Error("Failed to load " + url));
+        img.src = url;
+      });
+    }
+
+    const IMG_ASPECT = 1440 / 900; // 1.6
+    let uvScale = [1, 1];
+    let uvOffset = [0, 0];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(window.innerWidth * dpr);
+      const h = Math.floor(window.innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+
+      const screenAspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      // Cover fit: fills 100vw x 100vh without black bars
+      if (screenAspect > IMG_ASPECT) {
+        const scaleY = IMG_ASPECT / screenAspect;
+        uvScale = [1.0, scaleY];
+        uvOffset = [0.0, (1.0 - scaleY) * 0.5];
+      } else {
+        const scaleX = screenAspect / IMG_ASPECT;
+        uvScale = [scaleX, 1.0];
+        uvOffset = [(1.0 - scaleX) * 0.5, 0.0];
+      }
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Presets
+    const PRESETS = {
+      warm: {
+        col1: [1.0, 0.61, 0.23],
+        power1: 3.35,
+        col2: [1.0, 0.62, 0.24],
+        power2: 0.22, // subtle fill near stone lion
+        moon: [0.052, 0.082, 0.145],
+        ambient: [0.046, 0.068, 0.120],
+        winGlow: 0.92,
+        flicker: 1.0,
+        accent: "#FF9F43",
+        isCool: false,
+      },
+      moon: {
+        col1: [0.58, 0.80, 1.0],
+        power1: 2.85,
+        col2: [0.35, 0.55, 0.88],
+        power2: 0.15,
+        moon: [0.12, 0.19, 0.34],
+        ambient: [0.055, 0.088, 0.165],
+        winGlow: 0.22,
+        flicker: 0.15,
+        accent: "#9CCBFF",
+        isCool: true,
+      },
+      dual: {
+        col1: [1.0, 0.58, 0.20],
+        power1: 3.10,
+        col2: [0.36, 0.86, 0.88], // cool cyan-jade patrolling watch lantern
+        power2: 2.45,
+        moon: [0.048, 0.075, 0.135],
+        ambient: [0.042, 0.062, 0.112],
+        winGlow: 0.78,
+        flicker: 0.85,
+        accent: "#FF9F43",
+        isCool: false,
+      },
+    };
+
+    let activePreset = "warm";
+    let channelMode = 0;
+
+    // Interactive lantern state (UV space: y=0 bottom, y=1 top)
+    let userControlled = false;
+    let targetX = 0.48;
+    let targetY = 0.42;
+    let targetZ = 0.78;
+    let curX = targetX;
+    let curY = targetY;
+    let curZ = targetZ;
+    let parX = 0;
+    let parY = 0;
+    let lastPointerTime = 0;
+
+    function screenToImageUv(clientX, clientY) {
+      const sx = clientX / Math.max(window.innerWidth, 1);
+      const sy = 1.0 - clientY / Math.max(window.innerHeight, 1);
+      return [
+        Math.min(0.98, Math.max(0.02, sx * uvScale[0] + uvOffset[0])),
+        Math.min(0.96, Math.max(0.04, sy * uvScale[1] + uvOffset[1])),
+      ];
+    }
+
+    function updateZDisplay(z) {
+      zSlider.value = z.toFixed(2);
+      const tag = z > 0.72 ? "近景" : z > 0.46 ? "穿拱门" : "深巷";
+      zLabel.textContent = `${tag} ${z.toFixed(2)}`;
+    }
+    updateZDisplay(targetZ);
+
+    function setZ(nextZ) {
+      targetZ = Math.min(1.05, Math.max(0.20, nextZ));
+      updateZDisplay(targetZ);
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      userControlled = true;
+      lastPointerTime = performance.now();
+      const [iu, iv] = screenToImageUv(e.clientX, e.clientY);
+      targetX = iu;
+      targetY = iv;
+      reticle.style.opacity = channelMode === 0 ? "1" : "0";
+      reticle.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      userControlled = true;
+      lastPointerTime = performance.now();
+      const [iu, iv] = screenToImageUv(e.clientX, e.clientY);
+      targetX = iu;
+      targetY = iv;
+      reticle.style.opacity = channelMode === 0 ? "1" : "0";
+      reticle.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      reticle.style.opacity = "0";
+    });
+
+    window.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      setZ(targetZ - e.deltaY * 0.00075);
+    }, { passive: false });
+
+    zSlider.addEventListener("input", (e) => {
+      setZ(parseFloat(e.target.value));
+    });
+
+    function selectPreset(key) {
+      if (!PRESETS[key]) return;
+      activePreset = key;
+      const p = PRESETS[key];
+      document.querySelectorAll("#preset-group button").forEach((btn) => {
+        const isSel = btn.dataset.preset === key;
+        btn.classList.toggle("active", isSel);
+        btn.classList.toggle("cool", isSel && p.isCool);
+      });
+      reticle.classList.toggle("moon", p.isCool);
+      statusDot.style.background = p.accent;
+      statusDot.style.boxShadow = `0 0 10px ${p.accent}`;
+      // Auto-switch back to full lighting when clicking a light preset
+      if (channelMode !== 0) selectChannel(0);
+    }
+
+    function selectChannel(mode) {
+      channelMode = mode;
+      document.querySelectorAll("#channel-group button").forEach((btn) => {
+        const isSel = Number(btn.dataset.channel) === mode;
+        btn.classList.toggle("active", isSel);
+        btn.classList.toggle("channel", isSel);
+      });
+      if (mode !== 0) reticle.style.opacity = "0";
+    }
+
+    document.querySelectorAll("#preset-group button").forEach((btn) => {
+      btn.addEventListener("click", () => selectPreset(btn.dataset.preset));
+    });
+    document.querySelectorAll("#channel-group button").forEach((btn) => {
+      btn.addEventListener("click", () => selectChannel(Number(btn.dataset.channel)));
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "1") selectPreset("warm");
+      else if (e.key === "2") selectPreset("moon");
+      else if (e.key === "3") selectPreset("dual");
+      else if (e.key === "[") setZ(targetZ - 0.06);
+      else if (e.key === "]") setZ(targetZ + 0.06);
+    });
+
+    // Load all 4 pixel-aligned channel textures
+    Promise.all([
+      loadTexture(0, "assets/alley_albedo.jpg", gl.LINEAR),
+      loadTexture(1, "assets/alley_depth.png", gl.LINEAR),
+      loadTexture(2, "assets/alley_normal.png", gl.LINEAR),
+      loadTexture(3, "assets/alley_specular_ao.png", gl.LINEAR),
+    ]).then(() => {
+      gl.uniform1i(uniforms.u_albedo, 0);
+      gl.uniform1i(uniforms.u_depth, 1);
+      gl.uniform1i(uniforms.u_normal, 2);
+      gl.uniform1i(uniforms.u_specAo, 3);
+
+      loaderEl.classList.add("hidden");
+      requestAnimationFrame(render);
+    }).catch((err) => {
+      console.error(err);
+      document.querySelector(".loader-text").textContent = "贴图加载失败，请检查 assets 目录";
+    });
+
+    function render(nowMs) {
+      const t = nowMs * 0.001;
+
+      // Gentle autonomous lantern choreography before pointer interaction (or after 12s idle)
+      if (!userControlled || (nowMs - lastPointerTime > 12000)) {
+        targetX = 0.45 + Math.sin(t * 0.42) * 0.14;
+        targetY = 0.42 + Math.sin(t * 0.84) * 0.07;
+      }
+
+      // Smooth damped interpolation
+      curX += (targetX - curX) * 0.11;
+      curY += (targetY - curY) * 0.11;
+      curZ += (targetZ - curZ) * 0.12;
+
+      const targetParX = (curX - 0.5) * 1.4;
+      const targetParY = (curY - 0.45) * 1.4;
+      parX += (targetParX - parX) * 0.08;
+      parY += (targetParY - parY) * 0.08;
+
+      const p = PRESETS[activePreset];
+
+      // Secondary lantern: in dual mode, glides through the archway depth; otherwise soft lion rim
+      let l2x = 0.24, l2y = 0.44, l2z = 0.96;
+      if (activePreset === "dual") {
+        l2x = 0.51 + Math.cos(t * 0.55) * 0.11;
+        l2y = 0.46 + Math.sin(t * 1.10) * 0.06;
+        l2z = 0.56 + Math.sin(t * 0.40) * 0.28; // weaves in front of and behind archway!
+      }
+
+      gl.uniform2f(uniforms.u_uvScale, uvScale[0], uvScale[1]);
+      gl.uniform2f(uniforms.u_uvOffset, uvOffset[0], uvOffset[1]);
+      gl.uniform1f(uniforms.u_aspect, IMG_ASPECT);
+      gl.uniform1f(uniforms.u_time, t);
+
+      gl.uniform3f(uniforms.u_light1Pos, curX, curY, curZ);
+      gl.uniform3f(uniforms.u_light1Col, p.col1[0], p.col1[1], p.col1[2]);
+      gl.uniform1f(uniforms.u_light1Power, p.power1);
+
+      gl.uniform3f(uniforms.u_light2Pos, l2x, l2y, l2z);
+      gl.uniform3f(uniforms.u_light2Col, p.col2[0], p.col2[1], p.col2[2]);
+      gl.uniform1f(uniforms.u_light2Power, p.power2);
+
+      gl.uniform3f(uniforms.u_moonCol, p.moon[0], p.moon[1], p.moon[2]);
+      gl.uniform3f(uniforms.u_ambientCol, p.ambient[0], p.ambient[1], p.ambient[2]);
+      gl.uniform1f(uniforms.u_windowGlowGain, p.winGlow);
+      gl.uniform1f(uniforms.u_flickerAmp, p.flicker);
+      gl.uniform2f(uniforms.u_parallax, parX, parY);
+      gl.uniform1i(uniforms.u_channelMode, channelMode);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      requestAnimationFrame(render);
+    }
+  </script>
+</body>
+</html>

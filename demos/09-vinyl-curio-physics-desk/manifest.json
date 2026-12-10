@@ -1,0 +1,94 @@
+{
+  "id": "09-vinyl-curio-physics-desk",
+  "order": 9,
+  "title": "午夜黑胶奇物桌",
+  "subtitle": "万物可抓 2D 刚体物理与唱机发声玩具盒",
+  "summary": "在暗调胡桃木桌面自由抓抛黑胶唱片与黄铜奇物，将唱片吸合到转盘主轴并落下唱臂，即可触发 33⅓/45 RPM 切换、黑胶爆豆底噪与真实搓盘划碟发声。",
+  "family": "tactile",
+  "familyLabel": "03 触感与表面",
+  "capabilities": [
+    "2D 刚体碰撞物理",
+    "WebAudio 唱针合成器",
+    "搓盘划碟与转速切换"
+  ],
+  "gesture": "抓抛桌面奇物 · 放上黑胶搓盘",
+  "gestureIcon": "pointer",
+  "stats": "8 张透明拆件 · 2D 刚体 · WebAudio",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "walnut-vinyl-bar",
+    "backdrop": "#0D0B0A",
+    "chrome": "dark",
+    "accent": "#F4A261",
+    "ambienceLabel": "胡桃木黑胶吧 · Walnut Listening Desk",
+    "note": "暗调胡桃木桌面衬托黄铜唱臂光泽与黑胶沟槽旋转高光"
+  },
+  "peel": {
+    "mode": "layers",
+    "headline": "胡桃木唱盘底座 + 黄铜唱臂 + 黑胶与奇物多层拆件",
+    "summary": "所有桌面物品均由高精度透明 RGBA 拆件与 2D 刚体碰撞体驱动，支持自由抛掷、碰撞声效、主轴吸合与实时唱针相位搓盘。",
+    "items": [
+      {
+        "label": "01 · 暗胡桃木桌面 (Walnut Desk)",
+        "src": "assets/walnut_desk_bg.jpg",
+        "tag": "WOOD BASE"
+      },
+      {
+        "label": "02 · 唱机底座与黄铜转盘 (Turntable Deck)",
+        "src": "assets/turntable_base.png",
+        "tag": "DECK RGBA"
+      },
+      {
+        "label": "03 · 黄铜 S 型唱臂 (Brass Tonearm)",
+        "src": "assets/brass_tonearm.png",
+        "tag": "PIVOT ARM"
+      },
+      {
+        "label": "04 · 香蕉爵士黑胶 (Banana Jazz LP)",
+        "src": "assets/vinyl_banana_jazz.png",
+        "tag": "33/45 RPM"
+      },
+      {
+        "label": "05 · 赛博合成器黑胶 (Cyber Synth LP)",
+        "src": "assets/vinyl_cyber_synth.png",
+        "tag": "SYNTH LP"
+      },
+      {
+        "label": "06 · 黄铜罗盘奇物 (Brass Compass Curio)",
+        "src": "assets/curio_compass.png",
+        "tag": "RIGID CURIO"
+      }
+    ]
+  },
+  "en": {
+    "title": "Midnight Vinyl & Curio Desk",
+    "subtitle": "2D Rigid-Body Physics & Turntable Sound Toybox",
+    "summary": "Grab and toss vinyl records and brass curios across a walnut listening desk. Drop any LP onto the spindle and lower the tonearm for 33⅓/45 RPM switching, vinyl crackle, and real-time phase scratching.",
+    "familyLabel": "03 Tactile & Surface",
+    "capabilities": [
+      "2D Rigid-Body Collisions",
+      "WebAudio Stylus Synth",
+      "Live Scratch & RPM Switch"
+    ],
+    "gesture": "Toss Curios · Spin & Scratch LP",
+    "stats": "8 RGBA Cutouts · 2D Physics · WebAudio",
+    "stage": {
+      "ambienceLabel": "Walnut Listening Desk",
+      "note": "Deep walnut wood grain sets off the brushed brass tonearm sheen and rotating vinyl groove highlights."
+    },
+    "peel": {
+      "headline": "Walnut Deck + Brass Tonearm + Vinyl & Curio RGBA Cutouts",
+      "summary": "Every object on the desk is driven by crisp RGBA cutouts and 2D rigid-body colliders with impact foley, spindle snapping, and live stylus phase scratching.",
+      "items": [
+        "01 · Dark Walnut Desk Backdrop",
+        "02 · Turntable Plinth & Brass Platter",
+        "03 · Brass S-Shaped Tonearm",
+        "04 · Banana Jazz Vinyl LP",
+        "05 · Cyber Synth Vinyl LP",
+        "06 · Brass Marine Compass Curio"
+      ]
+    }
+  }
+}

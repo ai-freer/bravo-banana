@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>午夜黑胶奇物桌 · Walnut Vinyl & Curio Desk</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <style>
+    :root {
+      --bg: #0D0B0A;
+      --accent: #F4A261;
+      --accent-soft: rgba(244, 162, 97, 0.22);
+      --brass: #D4A964;
+      --glass: rgba(18, 14, 12, 0.74);
+      --glass-border: rgba(244, 162, 97, 0.22);
+      --text: #F5EFE6;
+      --text-dim: rgba(245, 239, 230, 0.64);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      touch-action: none;
+    }
+
+    #deskCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: grab;
+    }
+
+    #deskCanvas.grabbing {
+      cursor: grabbing;
+    }
+
+    #deskCanvas.pointer {
+      cursor: pointer;
+    }
+
+    /* Subtle floating HUD */
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .brand-pill, .status-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-dot.idle {
+      background: rgba(244, 162, 97, 0.35);
+      box-shadow: none;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      padding-left: 10px;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      gap: 8px;
+    }
+
+    .status-pill strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: height 0.14s ease;
+    }
+
+    .eq-bars.playing span:nth-child(1) { animation: eq 0.65s ease-in-out infinite alternate; }
+    .eq-bars.playing span:nth-child(2) { animation: eq 0.45s ease-in-out 0.15s infinite alternate; }
+    .eq-bars.playing span:nth-child(3) { animation: eq 0.55s ease-in-out 0.3s infinite alternate; }
+
+    @keyframes eq {
+      from { height: 3px; opacity: 0.55; }
+      to   { height: 12px; opacity: 1; }
+    }
+
+    /* Bottom Dock */
+    .hud-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 20px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      z-index: 20;
+      max-width: calc(100vw - 24px);
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 0 3px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(244, 162, 97, 0.14);
+      border-color: rgba(244, 162, 97, 0.38);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn.active {
+      background: rgba(244, 162, 97, 0.22);
+      border-color: var(--accent);
+      color: #FFF4E6;
+      box-shadow: 0 0 16px rgba(244, 162, 97, 0.18);
+    }
+
+    .btn-mono {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11.5px;
+    }
+
+    .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .hint-toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(13, 11, 10, 0.82);
+      border: 1px solid rgba(244, 162, 97, 0.25);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 19;
+      white-space: nowrap;
+    }
+
+    .hint-toast.visible {
+      opacity: 1;
+    }
+
+    @media (max-width: 760px) {
+      .brand-sub { display: none; }
+      .hud-dock { padding: 6px 8px; gap: 4px; border-radius: 16px; }
+      .btn { padding: 6px 9px; font-size: 11px; }
+      .dock-sep { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="deskCanvas"></canvas>
+
+  <div class="hud-top">
+    <div class="brand-pill">
+      <span class="brand-dot" id="ledDot"></span>
+      <span class="brand-title">午夜黑胶奇物桌</span>
+      <span class="brand-sub">抓抛碰撞 · 放盘听曲 · 搓盘划碟</span>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <div class="eq-bars" id="eqBars"><span></span><span></span><span></span></div>
+      <span id="statusText">点击桌面激活黑胶音轨</span>
+    </div>
+  </div>
+
+  <div class="hint-toast" id="hintToast"></div>
+
+  <div class="hud-dock">
+    <button class="btn" data-disc="banana_jazz" id="btnJazz">
+      <span class="swatch" style="background:#F4C44E;"></span>Banana Jazz
+    </button>
+    <button class="btn" data-disc="cyber_synth" id="btnSynth">
+      <span class="swatch" style="background:#38BDF8;"></span>Cyber Synth
+    </button>
+    <button class="btn" data-disc="crimson_soul" id="btnSoul">
+      <span class="swatch" style="background:#D94E4E;"></span>Crimson Soul
+    </button>
+
+    <div class="dock-sep"></div>
+
+    <button class="btn btn-mono active" id="btnRpm" title="切换 33⅓ / 45 RPM">33⅓ RPM</button>
+    <button class="btn active" id="btnArm" title="抬起或落下黄铜唱臂">唱臂 · 落针</button>
+    <button class="btn" id="btnTidy">整理桌面</button>
+    <button class="btn" id="btnScatter">随机抛洒</button>
+    <button class="btn" id="btnMute">🔊 声音</button>
+  </div>
+
+  <script>
+    // Parent Theater Keyboard Bridge (P to peel, Esc to return)
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    (() => {
+      const canvas = document.getElementById("deskCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const statusText = document.getElementById("statusText");
+      const ledDot = document.getElementById("ledDot");
+      const eqBars = document.getElementById("eqBars");
+      const hintToast = document.getElementById("hintToast");
+      const btnRpm = document.getElementById("btnRpm");
+      const btnArm = document.getElementById("btnArm");
+      const btnTidy = document.getElementById("btnTidy");
+      const btnScatter = document.getElementById("btnScatter");
+      const btnMute = document.getElementById("btnMute");
+      const discBtns = {
+        banana_jazz: document.getElementById("btnJazz"),
+        cyber_synth: document.getElementById("btnSynth"),
+        crimson_soul: document.getElementById("btnSoul"),
+      };
+
+      // =========================================================================
+      // 1. Asset Preloading
+      // =========================================================================
+      const ASSET_PATHS = {
+        bg: "assets/walnut_desk_bg.jpg",
+        turntable: "assets/turntable_base.png",
+        tonearm: "assets/brass_tonearm.png",
+        banana_jazz: "assets/vinyl_banana_jazz.png",
+        cyber_synth: "assets/vinyl_cyber_synth.png",
+        crimson_soul: "assets/vinyl_crimson_soul.png",
+        compass: "assets/curio_compass.png",
+        cassette: "assets/curio_cassette.png",
+        coffee: "assets/curio_coffee.png",
+      };
+
+      const images = {};
+      let assetsReady = false;
+
+      function loadAllAssets() {
+        const keys = Object.keys(ASSET_PATHS);
+        let loaded = 0;
+        return new Promise((resolve) => {
+          keys.forEach((k) => {
+            const img = new Image();
+            img.onload = () => {
+              images[k] = img;
+              loaded++;
+              if (loaded === keys.length) {
+                assetsReady = true;
+                resolve();
+              }
+            };
+            img.onerror = () => {
+              loaded++;
+              if (loaded === keys.length) {
+                assetsReady = true;
+                resolve();
+              }
+            };
+            img.src = ASSET_PATHS[k];
+          });
+        });
+      }
+
+      // =========================================================================
+      // 2. WebAudio Tactile SFX & Groove-Synced Vinyl Synthesizer
+      // =========================================================================
+      class VinylAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.musicGain = null;
+          this.crackleGain = null;
+          this.scratchGain = null;
+          this.scratchFilter = null;
+          this.buffers = {};       // { trackId: { fwd: AudioBuffer, rev: AudioBuffer, duration: number } }
+          this.activeSrc = null;
+          this.activeDir = 1;      // 1 = forward, -1 = reverse
+          this.activeTrack = null;
+          this.playheadSec = 0;    // current logical position in loop [0, duration)
+          this.muted = false;
+          this.unlocked = false;
+          this.building = false;
+          this.crackleSrc = null;
+          this.scratchSrc = null;
+          this.lastClackTime = 0;
+        }
+
+        async unlock() {
+          if (this.unlocked) {
+            if (this.ctx && this.ctx.state === "suspended") {
+              await this.ctx.resume();
+            }
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          if (this.ctx.state === "suspended") {
+            await this.ctx.resume();
+          }
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.88;
+          this.masterGain.connect(this.ctx.destination);
+
+          // Warm vinyl EQ chain
+          const warmth = this.ctx.createBiquadFilter();
+          warmth.type = "lowshelf";
+          warmth.frequency.value = 210;
+          warmth.gain.value = 3.2;
+
+          const airCut = this.ctx.createBiquadFilter();
+          airCut.type = "lowpass";
+          airCut.frequency.value = 9200;
+          airCut.Q.value = 0.65;
+
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.value = 0;
+          this.musicGain.connect(warmth);
+          warmth.connect(airCut);
+          airCut.connect(this.masterGain);
+
+          // Vinyl crackle & surface noise bus
+          this.crackleGain = this.ctx.createGain();
+          this.crackleGain.gain.value = 0;
+          this.crackleGain.connect(this.masterGain);
+
+          // Scratch friction noise bus
+          this.scratchFilter = this.ctx.createBiquadFilter();
+          this.scratchFilter.type = "bandpass";
+          this.scratchFilter.frequency.value = 1400;
+          this.scratchFilter.Q.value = 1.8;
+          this.scratchGain = this.ctx.createGain();
+          this.scratchGain.gain.value = 0;
+          this.scratchFilter.connect(this.scratchGain);
+          this.scratchGain.connect(this.masterGain);
+
+          this.unlocked = true;
+          this.startNoiseBeds();
+          this.buildAllTracks();
+        }
+
+        startNoiseBeds() {
+          if (!this.ctx) return;
+          const sr = this.ctx.sampleRate;
+
+          // 4-second looping organic vinyl crackle + hiss buffer
+          const cLen = sr * 4;
+          const cBuf = this.ctx.createBuffer(1, cLen, sr);
+          const cData = cBuf.getChannelData(0);
+          let pink = 0;
+          for (let i = 0; i < cLen; i++) {
+            const white = Math.random() * 2 - 1;
+            pink = 0.94 * pink + 0.06 * white;
+            let sample = pink * 0.16;
+            // Random subtle dust pops
+            const r = Math.random();
+            if (r < 0.00055) {
+              sample += (Math.random() > 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.45);
+            } else if (r < 0.0022) {
+              sample += (Math.random() - 0.5) * 0.14;
+            }
+            cData[i] = sample;
+          }
+          const cSrc = this.ctx.createBufferSource();
+          cSrc.buffer = cBuf;
+          cSrc.loop = true;
+          const cFilter = this.ctx.createBiquadFilter();
+          cFilter.type = "highpass";
+          cFilter.frequency.value = 950;
+          cSrc.connect(cFilter);
+          cFilter.connect(this.crackleGain);
+          cSrc.start();
+          this.crackleSrc = cSrc;
+
+          // 2-second friction buffer for DJ scratch hiss
+          const sLen = sr * 2;
+          const sBuf = this.ctx.createBuffer(1, sLen, sr);
+          const sData = sBuf.getChannelData(0);
+          for (let i = 0; i < sLen; i++) {
+            sData[i] = (Math.random() * 2 - 1) * 0.35;
+          }
+          const sSrc = this.ctx.createBufferSource();
+          sSrc.buffer = sBuf;
+          sSrc.loop = true;
+          sSrc.connect(this.scratchFilter);
+          sSrc.start();
+          this.scratchSrc = sSrc;
+        }
+
+        async buildAllTracks() {
+          if (this.building) return;
+          this.building = true;
+          try {
+            const tracks = ["banana_jazz", "cyber_synth", "crimson_soul"];
+            for (const id of tracks) {
+              const fwd = await this.renderTrackBuffer(id);
+              const rev = this.reverseAudioBuffer(fwd);
+              this.buffers[id] = { fwd, rev, duration: fwd.duration };
+            }
+          } finally {
+            this.building = false;
+          }
+        }
+
+        reverseAudioBuffer(src) {
+          const rev = this.ctx.createBuffer(src.numberOfChannels, src.length, src.sampleRate);
+          for (let ch = 0; ch < src.numberOfChannels; ch++) {
+            const s = src.getChannelData(ch);
+            const d = rev.getChannelData(ch);
+            for (let i = 0, j = src.length - 1; i < src.length; i++, j--) {
+              d[i] = s[j];
+            }
+          }
+          return rev;
+        }
+
+        midiToHz(m) {
+          return 440 * Math.pow(2, (m - 69) / 12);
+        }
+
+        async renderTrackBuffer(trackId) {
+          const sr = 44100;
+          const dur = 8.0; // seamless 4-bar loop @ 120 BPM
+          const off = new OfflineAudioContext(2, sr * dur, sr);
+
+          const master = off.createGain();
+          master.gain.value = 0.72;
+          master.connect(off.destination);
+
+          const playVoice = (freq, start, len, type, gainAmt, cutoff = 2400, detune = 0, attack = 0.015) => {
+            const osc = off.createOscillator();
+            const flt = off.createBiquadFilter();
+            const g = off.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, start);
+            if (detune) osc.detune.setValueAtTime(detune, start);
+
+            flt.type = "lowpass";
+            flt.frequency.setValueAtTime(cutoff, start);
+            flt.frequency.exponentialRampToValueAtTime(Math.max(220, cutoff * 0.45), start + len);
+
+            g.gain.setValueAtTime(0.0001, start);
+            g.gain.linearRampToValueAtTime(gainAmt, start + attack);
+            g.gain.exponentialRampToValueAtTime(0.0001, start + len);
+
+            osc.connect(flt);
+            flt.connect(g);
+            g.connect(master);
+            osc.start(start);
+            osc.stop(start + len + 0.02);
+          };
+
+          const playNoiseHit = (start, len, hpFreq, gainAmt) => {
+            const buf = off.createBuffer(1, Math.floor(sr * len), sr);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+            const s = off.createBufferSource();
+            s.buffer = buf;
+            const f = off.createBiquadFilter();
+            f.type = "highpass";
+            f.frequency.value = hpFreq;
+            const g = off.createGain();
+            g.gain.setValueAtTime(gainAmt, start);
+            g.gain.exponentialRampToValueAtTime(0.0001, start + len);
+            s.connect(f);
+            f.connect(g);
+            g.connect(master);
+            s.start(start);
+          };
+
+          const playKick = (start, peak = 135, len = 0.24, gainAmt = 0.52) => {
+            const osc = off.createOscillator();
+            const g = off.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(peak, start);
+            osc.frequency.exponentialRampToValueAtTime(42, start + 0.09);
+            g.gain.setValueAtTime(gainAmt, start);
+            g.gain.exponentialRampToValueAtTime(0.0001, start + len);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(start);
+            osc.stop(start + len + 0.02);
+          };
+
+          if (trackId === "banana_jazz") {
+            // Midnight Blue Note Jazz: Dm9 -> G13 -> Cmaj9 -> A7alt (120 BPM, 0.5s/beat, 16 beats)
+            const chords = [
+              { t: 0.0, bass: [50, 53, 57, 55], notes: [62, 65, 69, 72, 76] },
+              { t: 2.0, bass: [43, 47, 50, 53], notes: [59, 64, 65, 69, 74] },
+              { t: 4.0, bass: [48, 52, 55, 59], notes: [60, 64, 67, 71, 74] },
+              { t: 6.0, bass: [45, 49, 52, 55], notes: [61, 64, 67, 72, 75] },
+            ];
+            const melody = [
+              [0.25, 76, 0.45], [0.85, 74, 0.35], [1.25, 72, 0.55],
+              [2.25, 74, 0.4], [2.85, 71, 0.45], [3.4, 69, 0.45],
+              [4.2, 74, 0.55], [4.9, 72, 0.35], [5.35, 71, 0.45],
+              [6.25, 72, 0.4], [6.85, 75, 0.45], [7.45, 74, 0.45],
+            ];
+            chords.forEach((c) => {
+              // Rhodes chords (comping on beat 1 and syncopated "and" of 2)
+              c.notes.forEach((n) => {
+                playVoice(this.midiToHz(n), c.t, 1.15, "sine", 0.068, 2200, 0, 0.02);
+                playVoice(this.midiToHz(n) * 2, c.t, 0.35, "triangle", 0.016, 3600, 3, 0.008);
+                playVoice(this.midiToHz(n), c.t + 0.75, 0.95, "sine", 0.052, 1800, -2, 0.02);
+              });
+              // Walking upright bass
+              c.bass.forEach((b, idx) => {
+                const bt = c.t + idx * 0.5;
+                playVoice(this.midiToHz(b - 12), bt, 0.46, "triangle", 0.25, 580, 0, 0.012);
+                playVoice(this.midiToHz(b), bt, 0.16, "sine", 0.09, 700, 0, 0.005);
+              });
+            });
+            // Warm muted horn / flute motif
+            melody.forEach(([t, n, l]) => {
+              playVoice(this.midiToHz(n), t, l, "triangle", 0.11, 1650, 2, 0.04);
+              playVoice(this.midiToHz(n), t, l, "sine", 0.07, 2200, -2, 0.04);
+            });
+            // Swing ride cymbal & soft brush snare
+            for (let b = 0; b < 16; b++) {
+              const t = b * 0.5;
+              playNoiseHit(t, 0.14, 5800, 0.055);
+              if (b % 2 === 1) {
+                playNoiseHit(t + 0.33, 0.09, 6200, 0.042); // swing skip note
+                playNoiseHit(t, 0.11, 1800, 0.048);        // soft brush 2 & 4
+              }
+              if (b % 4 === 0) playKick(t, 95, 0.2, 0.24);
+            }
+          } else if (trackId === "cyber_synth") {
+            // Midnight Outrun Synthwave: Fm -> Db -> Eb -> C (120 BPM)
+            const prog = [
+              { t: 0.0, root: 41, chord: [53, 60, 65, 68] },
+              { t: 2.0, root: 37, chord: [49, 56, 61, 65] },
+              { t: 4.0, root: 39, chord: [51, 58, 63, 67] },
+              { t: 6.0, root: 36, chord: [48, 55, 60, 64] },
+            ];
+            prog.forEach((p) => {
+              // Lush Juno detuned pad
+              p.chord.forEach((n) => {
+                playVoice(this.midiToHz(n), p.t, 1.95, "sawtooth", 0.042, 1600, -7, 0.08);
+                playVoice(this.midiToHz(n), p.t, 1.95, "sawtooth", 0.042, 1600, 7, 0.08);
+              });
+              // Driving 8th-note analog bass
+              for (let i = 0; i < 8; i++) {
+                const bt = p.t + i * 0.25;
+                const oct = i % 2 === 1 ? 12 : 0;
+                playVoice(this.midiToHz(p.root + oct - 12), bt, 0.22, "sawtooth", 0.16, 980, 0, 0.008);
+              }
+              // 16th-note shimmering arpeggio
+              const arp = [...p.chord, p.chord[1] + 12, p.chord[2] + 12];
+              for (let i = 0; i < 16; i++) {
+                const at = p.t + i * 0.125;
+                const note = arp[i % arp.length];
+                playVoice(this.midiToHz(note + 12), at, 0.14, "square", 0.055, 3200, (i % 2 ? 4 : -4), 0.005);
+              }
+            });
+            // Punchy 80s Kick + Gated Snare
+            for (let b = 0; b < 16; b++) {
+              const t = b * 0.5;
+              playKick(t, 155, 0.26, 0.52);
+              if (b % 2 === 1) {
+                playNoiseHit(t, 0.24, 1250, 0.14);
+                playVoice(185, t, 0.12, "triangle", 0.16, 900, 0, 0.004);
+              }
+              playNoiseHit(t + 0.25, 0.06, 7000, 0.038);
+            }
+          } else {
+            // Crimson Soul: Warm Motown / Neo-Soul Pocket (Am7 -> Dm9 -> G13 -> Cmaj7/E7)
+            const prog = [
+              { t: 0.0, root: 45, chord: [57, 60, 64, 67, 71] },
+              { t: 2.0, root: 50, chord: [62, 65, 69, 72, 76] },
+              { t: 4.0, root: 43, chord: [59, 62, 65, 69, 72] },
+              { t: 6.0, root: 40, chord: [56, 60, 64, 67, 71] },
+            ];
+            prog.forEach((p) => {
+              // Warm organ + Rhodes chord swells
+              p.chord.forEach((n) => {
+                playVoice(this.midiToHz(n), p.t, 1.85, "sine", 0.055, 1900, 0, 0.06);
+                playVoice(this.midiToHz(n) * 2, p.t, 1.85, "sine", 0.022, 2400, 3, 0.08);
+              });
+              // Syncopated pocket bass
+              const hits = [[0.0, 0.45], [0.75, 0.35], [1.0, 0.45], [1.625, 0.32]];
+              hits.forEach(([offT, len], idx) => {
+                const pitch = idx === 3 ? p.root + 7 : p.root;
+                playVoice(this.midiToHz(pitch - 12), p.t + offT, len, "triangle", 0.26, 650, 0, 0.01);
+              });
+              // Soulful guitar skank on beats 2 & 4
+              [0.5, 1.5].forEach((offT) => {
+                p.chord.slice(1, 4).forEach((n) => {
+                  playVoice(this.midiToHz(n + 12), p.t + offT, 0.14, "triangle", 0.06, 2600, 0, 0.005);
+                });
+              });
+            });
+            // Soul bell lead
+            const lead = [
+              [0.0, 76, 0.45], [0.75, 79, 0.45], [1.5, 76, 0.4],
+              [2.25, 74, 0.5], [3.0, 72, 0.65],
+              [4.0, 74, 0.45], [4.75, 76, 0.45], [5.5, 74, 0.4],
+              [6.25, 72, 0.55], [7.0, 71, 0.75],
+            ];
+            lead.forEach(([t, n, l]) => {
+              playVoice(this.midiToHz(n), t, l, "sine", 0.11, 2800, 0, 0.012);
+              playVoice(this.midiToHz(n) * 3, t, l * 0.35, "sine", 0.022, 4200, 0, 0.006);
+            });
+            for (let b = 0; b < 16; b++) {
+              const t = b * 0.5;
+              if (b % 4 === 0 || b % 4 === 2) playKick(t, 120, 0.22, 0.45);
+              if (b % 8 === 5) playKick(t + 0.25, 115, 0.18, 0.35);
+              if (b % 2 === 1) {
+                playNoiseHit(t, 0.14, 1500, 0.085);
+                playVoice(210, t, 0.09, "sine", 0.11, 800, 0, 0.004);
+              }
+              playNoiseHit(t + 0.25, 0.05, 6800, 0.032); // subtle tambourine
+            }
+          }
+
+          return await off.startRendering();
+        }
+
+        stopActiveSource() {
+          if (this.activeSrc) {
+            try { this.activeSrc.stop(); } catch (_) {}
+            try { this.activeSrc.disconnect(); } catch (_) {}
+            this.activeSrc = null;
+          }
+        }
+
+        startBufferSource(trackId, dir, offsetSec) {
+          const entry = this.buffers[trackId];
+          if (!entry || !this.ctx) return;
+          this.stopActiveSource();
+          const buf = dir >= 0 ? entry.fwd : entry.rev;
+          const dur = entry.duration;
+          let startOffset = ((offsetSec % dur) + dur) % dur;
+          if (dir < 0) {
+            startOffset = ((dur - startOffset) % dur + dur) % dur;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          src.playbackRate.value = 1.0;
+          src.connect(this.musicGain);
+          src.start(0, startOffset);
+          this.activeSrc = src;
+          this.activeDir = dir;
+          this.activeTrack = trackId;
+        }
+
+        /**
+         * Sync audio playback in real time to platter angular velocity & needle contact!
+         * targetOmega > 0 is nominal speed (e.g. 33⅓ RPM).
+         */
+        updateTurntablePlayback(trackId, needleDown, omega, nominalOmega33, dt, isScratching) {
+          if (!this.unlocked || !this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          const entry = trackId ? this.buffers[trackId] : null;
+          const absOmega = Math.abs(omega);
+          const rateRatio = omega / nominalOmega33; // e.g. 1.0 at 33⅓, 1.35 at 45, negative when scratching backwards
+
+          if (!trackId || !needleDown || !entry || absOmega < 0.06) {
+            // Silence music & crackle smoothly
+            this.musicGain.gain.setTargetAtTime(0, now, 0.035);
+            const idleCrackle = (trackId && needleDown && absOmega >= 0.01) ? 0.05 : 0;
+            this.crackleGain.gain.setTargetAtTime(idleCrackle, now, 0.04);
+            this.scratchGain.gain.setTargetAtTime(0, now, 0.03);
+            if (!trackId || !needleDown) {
+              this.stopActiveSource();
+              this.activeTrack = null;
+            }
+            return;
+          }
+
+          // Advance logical playhead
+          const dur = entry.duration;
+          this.playheadSec = ((this.playheadSec + rateRatio * dt) % dur + dur) % dur;
+
+          const desiredDir = rateRatio >= 0 ? 1 : -1;
+          if (this.activeTrack !== trackId || this.activeDir !== desiredDir || !this.activeSrc) {
+            this.startBufferSource(trackId, desiredDir, this.playheadSec);
+          }
+
+          const absRate = Math.min(3.2, Math.max(0.05, Math.abs(rateRatio)));
+          if (this.activeSrc) {
+            this.activeSrc.playbackRate.setTargetAtTime(absRate, now, 0.018);
+          }
+
+          const volScale = Math.min(1.0, absOmega / (nominalOmega33 * 0.45));
+          this.musicGain.gain.setTargetAtTime(0.86 * volScale, now, 0.025);
+          this.crackleGain.gain.setTargetAtTime(0.16 * volScale, now, 0.03);
+
+          if (isScratching && absOmega > 0.4) {
+            const sIntensity = Math.min(0.28, (absOmega / 16) * 0.25);
+            this.scratchFilter.frequency.setTargetAtTime(750 + Math.min(2800, absOmega * 150), now, 0.02);
+            this.scratchGain.gain.setTargetAtTime(sIntensity, now, 0.015);
+          } else {
+            this.scratchGain.gain.setTargetAtTime(0, now, 0.03);
+          }
+        }
+
+        setMuted(m) {
+          this.muted = m;
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(m ? 0 : 0.88, this.ctx.currentTime, 0.03);
+          }
+        }
+
+        playMechanicalClick(pitch = 420, gainAmt = 0.22) {
+          if (!this.unlocked || !this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.35, now + 0.045);
+          g.gain.setValueAtTime(gainAmt, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        }
+
+        playNeedleDrop() {
+          if (!this.unlocked || !this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(115, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.085);
+          g.gain.setValueAtTime(0.32, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.095);
+        }
+
+        playImpact(matA, matB, impactSpeed) {
+          if (!this.unlocked || !this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          if (now - this.lastClackTime < 0.028) return; // prevent machine-gun bursts
+          this.lastClackTime = now;
+
+          const norm = Math.min(1.0, Math.max(0.05, impactSpeed / 950));
+          const mats = matA + "+" + matB;
+
+          if (mats.includes("brass")) {
+            // Crisp metallic ring
+            [1820, 2940].forEach((f, idx) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(f * (0.96 + Math.random() * 0.08), now);
+              g.gain.setValueAtTime(norm * (idx === 0 ? 0.16 : 0.09), now);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+              osc.connect(g);
+              g.connect(this.masterGain);
+              osc.start(now);
+              osc.stop(now + 0.17);
+            });
+          } else if (mats.includes("ceramic")) {
+            // Heavy ceramic coaster thud + clink
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(340 + Math.random() * 40, now);
+            osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
+            g.gain.setValueAtTime(norm * 0.28, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } else if (mats.includes("plastic")) {
+            // Dry cassette shell clack
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(620 + Math.random() * 140, now);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.04);
+            const f = this.ctx.createBiquadFilter();
+            f.type = "bandpass";
+            f.frequency.value = 900;
+            g.gain.setValueAtTime(norm * 0.18, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+            osc.connect(f);
+            f.connect(g);
+            g.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          } else {
+            // Warm vinyl / wood clack
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(240 + Math.random() * 50, now);
+            osc.frequency.exponentialRampToValueAtTime(85, now + 0.055);
+            g.gain.setValueAtTime(norm * 0.24, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          }
+        }
+      }
+
+      const audio = new VinylAudioEngine();
+
+      // =========================================================================
+      // 3. Scene Layout, Turntable State & Physics Bodies
+      // =========================================================================
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Nominal angular velocities (rad/s)
+      const OMEGA_33 = (33.3333 / 60) * Math.PI * 2; // ~3.49 rad/s
+      const OMEGA_45 = (45.0 / 60) * Math.PI * 2;    // ~4.71 rad/s
+
+      const turntable = {
+        cx: 0,
+        cy: 0,
+        w: 440,
+        h: 349,
+        spindleX: 0,
+        spindleY: 0,
+        platterRadius: 132,
+        armPivotX: 0,
+        armPivotY: 0,
+        armScale: 0.62,
+        armAngle: 0.0,         // 0 = parked, ~0.37 = on groove
+        armVel: 0.0,
+        needleDown: true,
+        rpm45: false,
+        mountedBodyId: "banana_jazz",
+        speedDialX: 0,
+        speedDialY: 0,
+        powerSwitchX: 0,
+        powerSwitchY: 0,
+      };
+
+      const bodies = [];
+      let zCounter = 10;
+      let coffeeRipple = 0; // animated crema ripple intensity [0..1]
+
+      function computeLayoutMetrics() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+
+        const minDim = Math.min(W, H);
+        const ttScale = Math.max(0.56, Math.min(0.95, (W < 760 ? W * 0.72 : minDim * 0.66) / 521));
+        turntable.w = 521 * ttScale;
+        turntable.h = 413 * ttScale;
+        turntable.cx = W < 760 ? W * 0.5 : Math.max(turntable.w * 0.5 + 34, W * 0.31);
+        turntable.cy = W < 760 ? Math.max(turntable.h * 0.5 + 72, H * 0.36) : H * 0.50;
+
+        // Exact spindle normalized coordinate from build_assets.py: (0.3954, 0.4891)
+        turntable.spindleX = turntable.cx - turntable.w * 0.5 + turntable.w * 0.3954;
+        turntable.spindleY = turntable.cy - turntable.h * 0.5 + turntable.h * 0.4891;
+        turntable.platterRadius = turntable.w * 0.305;
+
+        // Brass tonearm gimbal mount on plinth
+        turntable.armPivotX = turntable.cx - turntable.w * 0.5 + turntable.w * 0.835;
+        turntable.armPivotY = turntable.cy - turntable.h * 0.5 + turntable.h * 0.285;
+        turntable.armScale = (turntable.w * 0.619) / 430;
+
+        // Controls on bottom-left of walnut plinth
+        turntable.speedDialX = turntable.cx - turntable.w * 0.5 + turntable.w * 0.098;
+        turntable.speedDialY = turntable.cy - turntable.h * 0.5 + turntable.h * 0.725;
+        turntable.powerSwitchX = turntable.cx - turntable.w * 0.5 + turntable.w * 0.115;
+        turntable.powerSwitchY = turntable.cy - turntable.h * 0.5 + turntable.h * 0.855;
+
+        // Update vinyl & curio target dimensions cleanly if bodies exist
+        const discRadius = turntable.platterRadius;
+        bodies.forEach((b) => {
+          if (b.kind === "vinyl") {
+            b.r = discRadius;
+            b.drawSize = discRadius * 2.025;
+            b.inertia = 0.5 * b.mass * b.r * b.r;
+            if (b.id === turntable.mountedBodyId) {
+              b.x = turntable.spindleX;
+              b.y = turntable.spindleY;
+            }
+          } else if (b.id === "compass") {
+            const s = ttScale * 0.38;
+            b.drawW = 291 * s;
+            b.drawH = 399 * s;
+            b.r = (291 * s) * 0.47;
+            b.inertia = 0.5 * b.mass * b.r * b.r;
+          } else if (b.id === "cassette") {
+            const s = ttScale * 0.48;
+            b.drawW = 374 * s;
+            b.drawH = 254 * s;
+            b.hw = b.drawW * 0.49;
+            b.hh = b.drawH * 0.49;
+            b.r = Math.hypot(b.hw, b.hh);
+            b.inertia = (b.mass * (b.drawW * b.drawW + b.drawH * b.drawH)) / 12;
+          } else if (b.id === "coffee") {
+            const s = ttScale * 0.44;
+            b.drawW = 368 * s;
+            b.drawH = 353 * s;
+            b.r = (353 * s) * 0.48;
+            b.inertia = 0.5 * b.mass * b.r * b.r;
+          }
+        });
+      }
+
+      function getTidyTargets() {
+        const rightEdge = turntable.cx + turntable.w * 0.5;
+        const availRight = W - rightEdge;
+        if (W >= 760 && availRight > 260) {
+          return {
+            banana_jazz: { x: turntable.spindleX, y: turntable.spindleY, angle: 0, mounted: true },
+            cyber_synth: { x: Math.min(W - 155, rightEdge + availRight * 0.42), y: H * 0.62, angle: 0.24 },
+            crimson_soul: { x: Math.min(W - 180, rightEdge + availRight * 0.72), y: H * 0.30, angle: -0.38 },
+            coffee: { x: Math.min(W - 110, rightEdge + availRight * 0.22), y: H * 0.22, angle: -0.2 },
+            compass: { x: Math.min(W - 115, rightEdge + availRight * 0.80), y: H * 0.74, angle: -0.25 },
+            cassette: { x: Math.max(120, turntable.cx - turntable.w * 0.22), y: Math.min(H - 115, turntable.cy + turntable.h * 0.5 + 88), angle: 0.16 },
+          };
+        }
+        return {
+          banana_jazz: { x: turntable.spindleX, y: turntable.spindleY, angle: 0, mounted: true },
+          cyber_synth: { x: W * 0.28, y: H * 0.76, angle: 0.2 },
+          crimson_soul: { x: W * 0.72, y: H * 0.76, angle: -0.3 },
+          coffee: { x: W * 0.82, y: H * 0.22, angle: -0.2 },
+          compass: { x: W * 0.18, y: H * 0.22, angle: -0.2 },
+          cassette: { x: W * 0.50, y: H * 0.84, angle: 0.12 },
+        };
+      }
+
+      function initBodies() {
+        bodies.length = 0;
+        const r = turntable.platterRadius;
+        bodies.push(
+          {
+            id: "banana_jazz",
+            label: "Banana Jazz LP",
+            kind: "vinyl",
+            shape: "circle",
+            material: "vinyl",
+            imgKey: "banana_jazz",
+            mass: 1.8,
+            restitution: 0.56,
+            r,
+            drawSize: r * 2.025,
+            x: turntable.spindleX,
+            y: turntable.spindleY,
+            vx: 0, vy: 0,
+            angle: 0, omega: OMEGA_33,
+            z: 20, lift: 0,
+          },
+          {
+            id: "cyber_synth",
+            label: "Cyber Synth LP",
+            kind: "vinyl",
+            shape: "circle",
+            material: "vinyl",
+            imgKey: "cyber_synth",
+            mass: 1.8,
+            restitution: 0.56,
+            r,
+            drawSize: r * 2.025,
+            x: 0, y: 0, vx: 0, vy: 0, angle: 0.24, omega: 0,
+            z: 12, lift: 0,
+          },
+          {
+            id: "crimson_soul",
+            label: "Crimson Soul LP",
+            kind: "vinyl",
+            shape: "circle",
+            material: "vinyl",
+            imgKey: "crimson_soul",
+            mass: 1.8,
+            restitution: 0.56,
+            r,
+            drawSize: r * 2.025,
+            x: 0, y: 0, vx: 0, vy: 0, angle: -0.38, omega: 0,
+            z: 11, lift: 0,
+          },
+          {
+            id: "compass",
+            label: "黄铜航海罗盘",
+            kind: "curio",
+            shape: "circle",
+            material: "brass",
+            imgKey: "compass",
+            mass: 1.35,
+            restitution: 0.48,
+            r: 55, drawW: 110, drawH: 150,
+            x: 0, y: 0, vx: 0, vy: 0, angle: -0.25, omega: 0,
+            z: 14, lift: 0,
+          },
+          {
+            id: "cassette",
+            label: "烟熏琥珀磁带",
+            kind: "curio",
+            shape: "box",
+            material: "plastic",
+            imgKey: "cassette",
+            mass: 0.95,
+            restitution: 0.55,
+            hw: 85, hh: 58, r: 103, drawW: 170, drawH: 116,
+            x: 0, y: 0, vx: 0, vy: 0, angle: 0.16, omega: 0,
+            z: 15, lift: 0,
+          },
+          {
+            id: "coffee",
+            label: "黑陶浓缩咖啡",
+            kind: "curio",
+            shape: "circle",
+            material: "ceramic",
+            imgKey: "coffee",
+            mass: 2.5,
+            restitution: 0.34,
+            r: 72, drawW: 150, drawH: 144,
+            x: 0, y: 0, vx: 0, vy: 0, angle: -0.2, omega: 0,
+            z: 13, lift: 0,
+          }
+        );
+        computeLayoutMetrics();
+        const targets = getTidyTargets();
+        bodies.forEach((b) => {
+          const t = targets[b.id];
+          b.x = t.x;
+          b.y = t.y;
+          b.angle = t.angle;
+        });
+        turntable.mountedBodyId = "banana_jazz";
+        turntable.needleDown = true;
+        turntable.armAngle = 0.37;
+      }
+
+      // =========================================================================
+      // 4. 2D Rigid-Body Collision Physics (Circle-Circle, Circle-Box, Plinth)
+      // =========================================================================
+      let tidyTween = null;
+
+      function clampToArena(b) {
+        const margin = 12;
+        const padX = b.shape === "box" ? Math.max(b.hw, b.hh) * 0.72 : b.r;
+        const padY = padX;
+        const minX = margin + padX;
+        const maxX = W - margin - padX;
+        const minY = 58 + padY;
+        const maxY = H - 72 - padY;
+
+        if (b.x < minX) {
+          b.x = minX;
+          if (b.vx < 0) {
+            audio.playImpact(b.material, "wood", Math.abs(b.vx));
+            b.vx = -b.vx * b.restitution;
+          }
+        } else if (b.x > maxX) {
+          b.x = maxX;
+          if (b.vx > 0) {
+            audio.playImpact(b.material, "wood", Math.abs(b.vx));
+            b.vx = -b.vx * b.restitution;
+          }
+        }
+        if (b.y < minY) {
+          b.y = minY;
+          if (b.vy < 0) {
+            audio.playImpact(b.material, "wood", Math.abs(b.vy));
+            b.vy = -b.vy * b.restitution;
+          }
+        } else if (b.y > maxY) {
+          b.y = maxY;
+          if (b.vy > 0) {
+            audio.playImpact(b.material, "wood", Math.abs(b.vy));
+            b.vy = -b.vy * b.restitution;
+          }
+        }
+      }
+
+      function resolveCircleVsBox(circle, boxPos, boxAngle, hw, hh, boxIsStatic, boxBody) {
+        // Transform circle center into box local space
+        const dx = circle.x - boxPos.x;
+        const dy = circle.y - boxPos.y;
+        const c = Math.cos(-boxAngle);
+        const s = Math.sin(-boxAngle);
+        const lx = dx * c - dy * s;
+        const ly = dx * s + dy * c;
+
+        const cx = Math.max(-hw, Math.min(hw, lx));
+        const cy = Math.max(-hh, Math.min(hh, ly));
+        let diffX = lx - cx;
+        let diffY = ly - cy;
+        let distSq = diffX * diffX + diffY * diffY;
+
+        if (distSq >= circle.r * circle.r) return;
+
+        let nxLocal, nyLocal, pen;
+        if (distSq > 1e-6) {
+          const dist = Math.sqrt(distSq);
+          nxLocal = diffX / dist;
+          nyLocal = diffY / dist;
+          pen = circle.r - dist;
+        } else {
+          // Circle center inside box
+          const penX = hw - Math.abs(lx);
+          const penY = hh - Math.abs(ly);
+          if (penX < penY) {
+            nxLocal = lx >= 0 ? 1 : -1;
+            nyLocal = 0;
+            pen = penX + circle.r;
+          } else {
+            nxLocal = 0;
+            nyLocal = ly >= 0 ? 1 : -1;
+            pen = penY + circle.r;
+          }
+        }
+
+        // Transform normal & contact back to world space
+        const cw = Math.cos(boxAngle);
+        const sw = Math.sin(boxAngle);
+        const nx = nxLocal * cw - nyLocal * sw;
+        const ny = nxLocal * sw + nyLocal * cw;
+        const contactX = boxPos.x + cx * cw - cy * sw;
+        const contactY = boxPos.y + cx * sw + cy * cw;
+
+        // Positional separation
+        const invM1 = 1 / circle.mass;
+        const invM2 = boxIsStatic ? 0 : 1 / boxBody.mass;
+        const invMSum = invM1 + invM2;
+        circle.x += nx * pen * (invM1 / invMSum);
+        circle.y += ny * pen * (invM1 / invMSum);
+        if (!boxIsStatic) {
+          boxBody.x -= nx * pen * (invM2 / invMSum);
+          boxBody.y -= ny * pen * (invM2 / invMSum);
+        }
+
+        // Relative velocity at contact point (including angular velocity!)
+        const rAx = contactX - circle.x;
+        const rAy = contactY - circle.y;
+        const vAx = circle.vx - circle.omega * rAy;
+        const vAy = circle.vy + circle.omega * rAx;
+
+        let vBx = 0, vBy = 0, rBx = 0, rBy = 0;
+        if (!boxIsStatic) {
+          rBx = contactX - boxBody.x;
+          rBy = contactY - boxBody.y;
+          vBx = boxBody.vx - boxBody.omega * rBy;
+          vBy = boxBody.vy + boxBody.omega * rBx;
+        }
+
+        const rvx = vAx - vBx;
+        const rvy = vAy - vBy;
+        const velAlongN = rvx * nx + rvy * ny;
+        if (velAlongN > 0) return;
+
+        const e = boxIsStatic ? circle.restitution * 0.82 : Math.min(circle.restitution, boxBody.restitution);
+        const rACrossN = rAx * ny - rAy * nx;
+        const rBCrossN = boxIsStatic ? 0 : (rBx * ny - rBy * nx);
+        const denom = invM1 + invM2 + (rACrossN * rACrossN) / circle.inertia + (boxIsStatic ? 0 : (rBCrossN * rBCrossN) / boxBody.inertia);
+
+        const j = -(1 + e) * velAlongN / denom;
+        const impX = j * nx;
+        const impY = j * ny;
+
+        circle.vx += impX * invM1;
+        circle.vy += impY * invM1;
+        circle.omega += (rAx * impY - rAy * impX) / circle.inertia;
+
+        if (!boxIsStatic) {
+          boxBody.vx -= impX * invM2;
+          boxBody.vy -= impY * invM2;
+          boxBody.omega -= (rBx * impY - rBy * impX) / boxBody.inertia;
+        }
+
+        // Tangential friction impulse (creates spin on glancing hits!)
+        const tx = -ny, ty = nx;
+        const vt = rvx * tx + rvy * ty;
+        const jt = Math.max(-j * 0.32, Math.min(j * 0.32, -vt / denom));
+        circle.vx += jt * tx * invM1;
+        circle.vy += jt * ty * invM1;
+        circle.omega += (rAx * jt * ty - rAy * jt * tx) / circle.inertia;
+        if (!boxIsStatic) {
+          boxBody.vx -= jt * tx * invM2;
+          boxBody.vy -= jt * ty * invM2;
+          boxBody.omega -= (rBx * jt * ty - rBy * jt * tx) / boxBody.inertia;
+        }
+
+        if (Math.abs(velAlongN) > 45) {
+          if (circle.id === "coffee") coffeeRipple = Math.min(1, coffeeRipple + Math.abs(velAlongN) / 600);
+          audio.playImpact(circle.material, boxIsStatic ? "wood" : boxBody.material, Math.abs(velAlongN));
+        }
+      }
+
+      function resolveBoxVsStaticPlinth(box) {
+        // Approximate cassette OBB corners against static turntable plinth rectangle
+        const pMinX = turntable.cx - turntable.w * 0.5;
+        const pMaxX = turntable.cx + turntable.w * 0.5;
+        const pMinY = turntable.cy - turntable.h * 0.5;
+        const pMaxY = turntable.cy + turntable.h * 0.5;
+
+        const c = Math.cos(box.angle), s = Math.sin(box.angle);
+        const corners = [
+          [-box.hw, -box.hh], [box.hw, -box.hh],
+          [box.hw, box.hh], [-box.hw, box.hh],
+        ];
+        for (const [lx, ly] of corners) {
+          const wx = box.x + lx * c - ly * s;
+          const wy = box.y + lx * s + ly * c;
+          if (wx > pMinX && wx < pMaxX && wy > pMinY && wy < pMaxY) {
+            const dL = wx - pMinX, dR = pMaxX - wx, dT = wy - pMinY, dB = pMaxY - wy;
+            const minD = Math.min(dL, dR, dT, dB);
+            let nx = 0, ny = 0;
+            if (minD === dL) nx = -1;
+            else if (minD === dR) nx = 1;
+            else if (minD === dT) ny = -1;
+            else ny = 1;
+
+            box.x += nx * minD;
+            box.y += ny * minD;
+
+            const rx = wx - box.x;
+            const ry = wy - box.y;
+            const vx = box.vx - box.omega * ry;
+            const vy = box.vy + box.omega * rx;
+            const vn = vx * nx + vy * ny;
+            if (vn < 0) {
+              const rCrossN = rx * ny - ry * nx;
+              const j = -(1 + box.restitution * 0.85) * vn / (1 / box.mass + (rCrossN * rCrossN) / box.inertia);
+              box.vx += (j * nx) / box.mass;
+              box.vy += (j * ny) / box.mass;
+              box.omega += (rx * j * ny - ry * j * nx) / box.inertia;
+              if (Math.abs(vn) > 45) audio.playImpact(box.material, "wood", Math.abs(vn));
+            }
+          }
+        }
+      }
+
+      function resolveCircleVsCircle(a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const distSq = dx * dx + dy * dy;
+        const minDist = a.r + b.r;
+        if (distSq >= minDist * minDist || distSq < 1e-6) return;
+
+        const dist = Math.sqrt(distSq);
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const pen = minDist - dist;
+
+        const invM1 = 1 / a.mass;
+        const invM2 = 1 / b.mass;
+        const invMSum = invM1 + invM2;
+        a.x -= nx * pen * (invM1 / invMSum);
+        a.y -= ny * pen * (invM1 / invMSum);
+        b.x += nx * pen * (invM2 / invMSum);
+        b.y += ny * pen * (invM2 / invMSum);
+
+        const rvx = b.vx - a.vx;
+        const rvy = b.vy - a.vy;
+        const velN = rvx * nx + rvy * ny;
+        if (velN > 0) return;
+
+        const e = Math.min(a.restitution, b.restitution);
+        const j = -(1 + e) * velN / invMSum;
+        a.vx -= j * nx * invM1;
+        a.vy -= j * ny * invM1;
+        b.vx += j * nx * invM2;
+        b.vy += j * ny * invM2;
+
+        // Subtle spin transfer on glancing collision
+        const vt = rvx * (-ny) + rvy * nx;
+        a.omega += (vt * 0.14) / Math.max(20, a.r);
+        b.omega -= (vt * 0.14) / Math.max(20, b.r);
+
+        if (Math.abs(velN) > 40) {
+          if (a.id === "coffee" || b.id === "coffee") {
+            coffeeRipple = Math.min(1, coffeeRipple + Math.abs(velN) / 550);
+          }
+          audio.playImpact(a.material, b.material, Math.abs(velN));
+        }
+      }
+
+      // =========================================================================
+      // 5. Pointer Grab / Throw / Scratch Interaction
+      // =========================================================================
+      const drag = {
+        mode: null,        // "body" | "scratch" | "none"
+        body: null,
+        localX: 0,
+        localY: 0,
+        targetX: 0,
+        targetY: 0,
+        prevAngle: 0,
+        scratchOmega: 0,
+        history: [],       // [{x, y, t}] for crisp throw release velocity
+        hoverBody: null,
+        hoverTonearm: false,
+        hoverDial: false,
+      };
+
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function hitTestBody(px, py) {
+        const sorted = [...bodies].sort((a, b) => b.z - a.z);
+        for (const b of sorted) {
+          if (b.shape === "circle") {
+            if (Math.hypot(px - b.x, py - b.y) <= b.r * 1.02) return b;
+          } else {
+            const dx = px - b.x;
+            const dy = py - b.y;
+            const c = Math.cos(-b.angle), s = Math.sin(-b.angle);
+            const lx = dx * c - dy * s;
+            const ly = dx * s + dy * c;
+            if (Math.abs(lx) <= b.hw * 1.05 && Math.abs(ly) <= b.hh * 1.05) return b;
+          }
+        }
+        return null;
+      }
+
+      function hitTestTonearm(px, py) {
+        // Check circular gimbal OR tonearm shaft line
+        if (Math.hypot(px - turntable.armPivotX, py - turntable.armPivotY) < 38) return true;
+        const armLen = 310 * turntable.armScale;
+        const ang = turntable.armAngle;
+        // Tip in world space
+        const tipX = turntable.armPivotX - Math.sin(ang) * armLen - Math.cos(ang) * 18;
+        const tipY = turntable.armPivotY + Math.cos(ang) * armLen - Math.sin(ang) * 18;
+        // Distance to segment [pivot, tip]
+        const vx = tipX - turntable.armPivotX, vy = tipY - turntable.armPivotY;
+        const len2 = vx * vx + vy * vy;
+        const t = Math.max(0, Math.min(1, ((px - turntable.armPivotX) * vx + (py - turntable.armPivotY) * vy) / len2));
+        const projX = turntable.armPivotX + t * vx, projY = turntable.armPivotY + t * vy;
+        return Math.hypot(px - projX, py - projY) < 26;
+      }
+
+      function showHint(text) {
+        hintToast.textContent = text;
+        hintToast.classList.add("visible");
+        clearTimeout(showHint._timer);
+        showHint._timer = setTimeout(() => hintToast.classList.remove("visible"), 2200);
+      }
+
+      function mountVinyl(body) {
+        if (!body || body.kind !== "vinyl") return;
+        if (turntable.mountedBodyId && turntable.mountedBodyId !== body.id) {
+          // Eject previously mounted disc cleanly to the right side of platter
+          const prev = bodies.find((b) => b.id === turntable.mountedBodyId);
+          if (prev) {
+            prev.x = turntable.cx + turntable.w * 0.5 + prev.r + 18;
+            prev.y = turntable.cy + 20;
+            prev.vx = 240;
+            prev.vy = 60;
+            prev.omega = 2.0;
+            prev.z = ++zCounter;
+          }
+        }
+        turntable.mountedBodyId = body.id;
+        body.x = turntable.spindleX;
+        body.y = turntable.spindleY;
+        body.vx = 0;
+        body.vy = 0;
+        body.z = 5;
+        turntable.needleDown = true;
+        audio.playNeedleDrop();
+        audio.playMechanicalClick(360, 0.25);
+        showHint(`已装入 ${body.label} · 按住唱片左右摩擦可搓盘，拖出转盘可取下`);
+        updateHudUI();
+      }
+
+      function unmountVinyl(body, px, py) {
+        if (turntable.mountedBodyId === body.id) {
+          turntable.mountedBodyId = null;
+          audio.playMechanicalClick(520, 0.16);
+          updateHudUI();
+        }
+      }
+
+      canvas.addEventListener("pointerdown", async (e) => {
+        await audio.unlock();
+        tidyTween = null;
+        const { x, y } = getPointerPos(e);
+        canvas.setPointerCapture(e.pointerId);
+
+        // 1. Check turntable speed dial & tonearm first
+        if (Math.hypot(x - turntable.speedDialX, y - turntable.speedDialY) < 24 ||
+            Math.hypot(x - turntable.powerSwitchX, y - turntable.powerSwitchY) < 20) {
+          toggleRpm();
+          return;
+        }
+        if (hitTestTonearm(x, y)) {
+          toggleTonearm();
+          return;
+        }
+
+        // 2. Hit test physics objects
+        const hit = hitTestBody(x, y);
+        if (!hit) return;
+
+        // If hitting the currently mounted vinyl on the platter:
+        // Start in "scratch" mode; if user pulls pointer far outside platter, detach it smoothly!
+        if (hit.id === turntable.mountedBodyId) {
+          drag.mode = "scratch";
+          drag.body = hit;
+          drag.prevAngle = Math.atan2(y - turntable.spindleY, x - turntable.spindleX);
+          drag.scratchOmega = hit.omega;
+          drag.targetX = x;
+          drag.targetY = y;
+          drag.history = [{ x, y, t: performance.now() }];
+          canvas.classList.add("grabbing");
+          return;
+        }
+
+        // Grab free body
+        drag.mode = "body";
+        drag.body = hit;
+        hit.z = ++zCounter;
+        const dx = x - hit.x, dy = y - hit.y;
+        const c = Math.cos(-hit.angle), s = Math.sin(-hit.angle);
+        drag.localX = dx * c - dy * s;
+        drag.localY = dx * s + dy * c;
+        drag.targetX = x;
+        drag.targetY = y;
+        drag.history = [{ x, y, t: performance.now() }];
+        canvas.classList.add("grabbing");
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        const { x, y } = getPointerPos(e);
+        if (!drag.mode) {
+          drag.hoverTonearm = hitTestTonearm(x, y);
+          drag.hoverDial = Math.hypot(x - turntable.speedDialX, y - turntable.speedDialY) < 24;
+          drag.hoverBody = (drag.hoverTonearm || drag.hoverDial) ? null : hitTestBody(x, y);
+          canvas.classList.toggle("pointer", drag.hoverTonearm || drag.hoverDial);
+          return;
+        }
+
+        const now = performance.now();
+        drag.targetX = x;
+        drag.targetY = y;
+        drag.history.push({ x, y, t: now });
+        while (drag.history.length > 6 && now - drag.history[0].t > 75) {
+          drag.history.shift();
+        }
+
+        if (drag.mode === "scratch" && drag.body) {
+          const distFromSpindle = Math.hypot(x - turntable.spindleX, y - turntable.spindleY);
+          // Pulling pointer well past the platter rim detaches the vinyl smoothly for dragging away
+          if (distFromSpindle > turntable.platterRadius * 1.24) {
+            const b = drag.body;
+            unmountVinyl(b, x, y);
+            drag.mode = "body";
+            const dx = x - b.x, dy = y - b.y;
+            const c = Math.cos(-b.angle), s = Math.sin(-b.angle);
+            drag.localX = Math.max(-b.r * 0.65, Math.min(b.r * 0.65, dx * c - dy * s));
+            drag.localY = Math.max(-b.r * 0.65, Math.min(b.r * 0.65, dx * s + dy * c));
+            b.z = ++zCounter;
+            return;
+          }
+
+          const curAngle = Math.atan2(y - turntable.spindleY, x - turntable.spindleX);
+          let dAng = curAngle - drag.prevAngle;
+          while (dAng > Math.PI) dAng -= Math.PI * 2;
+          while (dAng < -Math.PI) dAng += Math.PI * 2;
+          drag.prevAngle = curAngle;
+
+          drag.body.angle += dAng;
+          drag.scratchOmega = Math.max(-28, Math.min(28, dAng / 0.016));
+          drag.body.omega = drag.scratchOmega;
+        }
+      });
+
+      function endDrag(e) {
+        if (!drag.mode) return;
+        const b = drag.body;
+        if (drag.mode === "body" && b) {
+          // Check magnetic platter snap for vinyls!
+          const distSpindle = Math.hypot(b.x - turntable.spindleX, b.y - turntable.spindleY);
+          if (b.kind === "vinyl" && distSpindle < turntable.platterRadius * 0.85) {
+            mountVinyl(b);
+          } else if (drag.history.length >= 2) {
+            const first = drag.history[0];
+            const last = drag.history[drag.history.length - 1];
+            const dt = Math.max(0.012, (last.t - first.t) / 1000);
+            const vx = (last.x - first.x) / dt;
+            const vy = (last.y - first.y) / dt;
+            const maxSpd = 1850;
+            const spd = Math.hypot(vx, vy);
+            const scale = spd > maxSpd ? maxSpd / spd : 1;
+            b.vx = vx * scale;
+            b.vy = vy * scale;
+          }
+        }
+        drag.mode = null;
+        drag.body = null;
+        canvas.classList.remove("grabbing");
+      }
+
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+
+      // =========================================================================
+      // 6. HUD Actions & Presets
+      // =========================================================================
+      function updateHudUI() {
+        const mounted = bodies.find((b) => b.id === turntable.mountedBodyId);
+        const activePlaying = Boolean(mounted && turntable.needleDown);
+
+        btnRpm.textContent = turntable.rpm45 ? "45 RPM" : "33⅓ RPM";
+        btnRpm.classList.toggle("active", turntable.rpm45);
+
+        btnArm.textContent = turntable.needleDown ? "唱臂 · 落针" : "唱臂 · 抬起";
+        btnArm.classList.toggle("active", turntable.needleDown);
+
+        Object.entries(discBtns).forEach(([id, el]) => {
+          el.classList.toggle("active", turntable.mountedBodyId === id);
+        });
+
+        ledDot.classList.toggle("idle", !activePlaying);
+        eqBars.classList.toggle("playing", activePlaying && audio.unlocked && !audio.muted);
+
+        if (!mounted) {
+          statusText.innerHTML = "转盘空置 · <strong>拖入黑胶唱片开播</strong>";
+        } else if (!turntable.needleDown) {
+          statusText.innerHTML = `已架臂 · <strong>${mounted.label}</strong> 旋转待命`;
+        } else if (!audio.unlocked) {
+          statusText.innerHTML = `旋转中 <strong>${mounted.label}</strong> · 点击任意处解锁音频`;
+        } else {
+          const rpmStr = turntable.rpm45 ? "45" : "33⅓";
+          statusText.innerHTML = `<strong>${mounted.label}</strong> · ${rpmStr} RPM`;
+        }
+      }
+
+      function toggleRpm() {
+        audio.unlock();
+        turntable.rpm45 = !turntable.rpm45;
+        audio.playMechanicalClick(turntable.rpm45 ? 580 : 410, 0.22);
+        updateHudUI();
+      }
+
+      function toggleTonearm() {
+        audio.unlock();
+        turntable.needleDown = !turntable.needleDown;
+        if (turntable.needleDown && turntable.mountedBodyId) {
+          audio.playNeedleDrop();
+        } else {
+          audio.playMechanicalClick(490, 0.2);
+        }
+        updateHudUI();
+      }
+
+      btnRpm.addEventListener("click", toggleRpm);
+      btnArm.addEventListener("click", toggleTonearm);
+
+      Object.entries(discBtns).forEach(([id, el]) => {
+        el.addEventListener("click", async () => {
+          await audio.unlock();
+          tidyTween = null;
+          const b = bodies.find((item) => item.id === id);
+          if (b) mountVinyl(b);
+        });
+      });
+
+      btnTidy.addEventListener("click", async () => {
+        await audio.unlock();
+        audio.playMechanicalClick(460, 0.18);
+        const targets = getTidyTargets();
+        const starts = {};
+        bodies.forEach((b) => {
+          starts[b.id] = { x: b.x, y: b.y, angle: b.angle };
+          b.vx = 0;
+          b.vy = 0;
+          b.omega = 0;
+        });
+        const jazz = bodies.find((b) => b.id === "banana_jazz");
+        if (jazz) mountVinyl(jazz);
+        tidyTween = { t: 0, dur: 0.55, starts, targets };
+      });
+
+      btnScatter.addEventListener("click", async () => {
+        await audio.unlock();
+        tidyTween = null;
+        audio.playMechanicalClick(340, 0.22);
+        bodies.forEach((b) => {
+          if (b.id === turntable.mountedBodyId) return;
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 480 + Math.random() * 680;
+          b.vx = Math.cos(ang) * spd;
+          b.vy = Math.sin(ang) * spd;
+          b.omega = (Math.random() - 0.5) * 14;
+        });
+      });
+
+      btnMute.addEventListener("click", async () => {
+        await audio.unlock();
+        audio.setMuted(!audio.muted);
+        btnMute.textContent = audio.muted ? "🔇 静音" : "🔊 声音";
+        updateHudUI();
+      });
+
+      // =========================================================================
+      // 7. Rendering Helpers (Shadows, Specular Grooves, Turntable, Tonearm)
+      // =========================================================================
+      function drawDeskBackground() {
+        const bg = images.bg;
+        if (bg) {
+          const scale = Math.max(W / bg.width, H / bg.height);
+          const dw = bg.width * scale;
+          const dh = bg.height * scale;
+          ctx.drawImage(bg, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+        } else {
+          ctx.fillStyle = "#0D0B0A";
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Warm listening bar desk-lamp spotlight over turntable
+        const gx = turntable.cx + turntable.w * 0.12;
+        const gy = turntable.cy - turntable.h * 0.08;
+        const rad = Math.max(W, H) * 0.62;
+        const lamp = ctx.createRadialGradient(gx, gy, 20, gx, gy, rad);
+        lamp.addColorStop(0, "rgba(244, 162, 97, 0.08)");
+        lamp.addColorStop(0.55, "rgba(18, 12, 8, 0.12)");
+        lamp.addColorStop(1, "rgba(6, 5, 4, 0.52)");
+        ctx.fillStyle = lamp;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawTurntablePlinth() {
+        const img = images.turntable;
+        if (!img) return;
+        const x0 = turntable.cx - turntable.w * 0.5;
+        const y0 = turntable.cy - turntable.h * 0.5;
+
+        // Heavy dark walnut plinth drop shadow
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+        ctx.shadowBlur = 38;
+        ctx.shadowOffsetX = 12;
+        ctx.shadowOffsetY = 20;
+        ctx.drawImage(img, x0, y0, turntable.w, turntable.h);
+        ctx.restore();
+
+        // Warm strobe LED glow & RPM indicator on lower-left corner
+        const spinning = Boolean(turntable.mountedBodyId);
+        if (spinning) {
+          ctx.save();
+          const ledGrad = ctx.createRadialGradient(
+            turntable.powerSwitchX, turntable.powerSwitchY, 1,
+            turntable.powerSwitchX, turntable.powerSwitchY, 22
+          );
+          ledGrad.addColorStop(0, turntable.rpm45 ? "rgba(255, 118, 87, 0.9)" : "rgba(244, 162, 97, 0.95)");
+          ledGrad.addColorStop(1, "rgba(244, 162, 97, 0)");
+          ctx.fillStyle = ledGrad;
+          ctx.beginPath();
+          ctx.arc(turntable.powerSwitchX, turntable.powerSwitchY, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle strobe rim reflection near bottom-left of brass platter
+          const sx = turntable.spindleX - turntable.platterRadius * 0.72;
+          const sy = turntable.spindleY + turntable.platterRadius * 0.66;
+          const sGrad = ctx.createRadialGradient(sx, sy, 2, sx, sy, 34);
+          sGrad.addColorStop(0, "rgba(255, 145, 77, 0.35)");
+          sGrad.addColorStop(1, "rgba(255, 145, 77, 0)");
+          ctx.fillStyle = sGrad;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Magnetic drop-zone hint ring when user drags a vinyl near the spindle
+        if (drag.mode === "body" && drag.body && drag.body.kind === "vinyl") {
+          const dist = Math.hypot(drag.body.x - turntable.spindleX, drag.body.y - turntable.spindleY);
+          const near = dist < turntable.platterRadius * 1.15;
+          ctx.save();
+          ctx.strokeStyle = near ? "rgba(244, 162, 97, 0.85)" : "rgba(244, 162, 97, 0.32)";
+          ctx.lineWidth = near ? 2.5 : 1.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(turntable.spindleX, turntable.spindleY, turntable.platterRadius * 1.02, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawVinylSpecularSheen(cx, cy, r) {
+        // Stationary overhead studio light bow-tie sheen across the microgrooves
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.96, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2, true);
+        ctx.clip();
+
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.62);
+        const sheen = ctx.createLinearGradient(-r, -r * 0.3, r, r * 0.3);
+        sheen.addColorStop(0, "rgba(255, 240, 215, 0.0)");
+        sheen.addColorStop(0.45, "rgba(255, 240, 215, 0.06)");
+        sheen.addColorStop(0.5, "rgba(255, 245, 230, 0.14)");
+        sheen.addColorStop(0.55, "rgba(255, 240, 215, 0.06)");
+        sheen.addColorStop(1, "rgba(255, 240, 215, 0.0)");
+        ctx.fillStyle = sheen;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, -0.34, 0.34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, Math.PI - 0.34, Math.PI + 0.34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSpindleCap() {
+        ctx.save();
+        const grad = ctx.createRadialGradient(
+          turntable.spindleX - 1.5, turntable.spindleY - 1.5, 0.5,
+          turntable.spindleX, turntable.spindleY, 5.5
+        );
+        grad.addColorStop(0, "#F6F6F6");
+        grad.addColorStop(0.6, "#B6B8BC");
+        grad.addColorStop(1, "#55575B");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(turntable.spindleX, turntable.spindleY, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBody(b) {
+        const img = images[b.imgKey];
+        if (!img) return;
+        const isMounted = b.id === turntable.mountedBodyId;
+        const liftScale = 1 + b.lift * 0.045;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        // Realistic elevation shadow
+        if (!isMounted) {
+          ctx.shadowColor = `rgba(0, 0, 0, ${0.55 + b.lift * 0.12})`;
+          ctx.shadowBlur = 16 + b.lift * 22;
+          ctx.shadowOffsetX = 6 + b.lift * 12;
+          ctx.shadowOffsetY = 10 + b.lift * 18;
+        } else {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetX = 1;
+          ctx.shadowOffsetY = 2;
+        }
+
+        ctx.scale(liftScale, liftScale);
+        ctx.rotate(b.angle);
+
+        if (b.kind === "vinyl") {
+          ctx.drawImage(img, -b.drawSize * 0.5, -b.drawSize * 0.5, b.drawSize, b.drawSize);
+        } else {
+          ctx.drawImage(img, -b.drawW * 0.5, -b.drawH * 0.5, b.drawW, b.drawH);
+        }
+        ctx.restore();
+
+        // Stationary specular highlight over rotating vinyl grooves
+        if (b.kind === "vinyl") {
+          drawVinylSpecularSheen(b.x, b.y, b.r * liftScale);
+        }
+
+        // Subtle coffee crema ripple when espresso cup gets bumped
+        if (b.id === "coffee" && coffeeRipple > 0.02) {
+          ctx.save();
+          ctx.translate(b.x - 4, b.y);
+          ctx.strokeStyle = `rgba(235, 195, 138, ${coffeeRipple * 0.38})`;
+          ctx.lineWidth = 1.4;
+          const phase = (1 - coffeeRipple) * 26;
+          for (let i = 0; i < 2; i++) {
+            const rr = ((phase + i * 13) % 28) + 8;
+            ctx.beginPath();
+            ctx.arc(0, 0, rr, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Subtle hover highlight ring
+        if (drag.hoverBody === b && !drag.mode) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(244, 162, 97, 0.38)";
+          ctx.lineWidth = 1.5;
+          if (b.shape === "circle") {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.translate(b.x, b.y);
+            ctx.rotate(b.angle);
+            ctx.strokeRect(-b.hw - 3, -b.hh - 3, (b.hw + 3) * 2, (b.hh + 3) * 2);
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawTonearm() {
+        const img = images.tonearm;
+        if (!img) return;
+        const w = img.width * turntable.armScale;
+        const h = img.height * turntable.armScale;
+        // Exact gimbal pivot inside brass_tonearm.png: (0.50, 0.273)
+        const px = w * 0.5;
+        const py = h * 0.273;
+
+        ctx.save();
+        ctx.translate(turntable.armPivotX, turntable.armPivotY);
+        ctx.rotate(turntable.armAngle);
+        ctx.shadowColor = "rgba(0, 0, 0, 0.56)";
+        ctx.shadowBlur = turntable.needleDown ? 9 : 16;
+        ctx.shadowOffsetX = turntable.needleDown ? 4 : 9;
+        ctx.shadowOffsetY = turntable.needleDown ? 7 : 14;
+        ctx.drawImage(img, -px, -py, w, h);
+        ctx.restore();
+
+        if (drag.hoverTonearm && !drag.mode) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(244, 162, 97, 0.55)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(turntable.armPivotX, turntable.armPivotY, 34, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // 8. Main 60fps Simulation Loop
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function step(now) {
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        // 1. Update Tidy Tween if active
+        if (tidyTween) {
+          tidyTween.t += dt;
+          const u = Math.min(1, tidyTween.t / tidyTween.dur);
+          const ease = 1 - Math.pow(1 - u, 3);
+          bodies.forEach((b) => {
+            if (b.id === turntable.mountedBodyId) return;
+            const s = tidyTween.starts[b.id];
+            const dst = tidyTween.targets[b.id];
+            b.x = s.x + (dst.x - s.x) * ease;
+            b.y = s.y + (dst.y - s.y) * ease;
+            b.angle = s.angle + (dst.angle - s.angle) * ease;
+          });
+          if (u >= 1) tidyTween = null;
+        }
+
+        // 2. Update Physics & Pointer Spring
+        bodies.forEach((b) => {
+          const isGrabbed = drag.mode === "body" && drag.body === b;
+          const targetLift = isGrabbed ? 1 : 0;
+          b.lift += (targetLift - b.lift) * Math.min(1, dt * 16);
+
+          if (b.id === turntable.mountedBodyId) {
+            b.x = turntable.spindleX;
+            b.y = turntable.spindleY;
+            b.vx = 0;
+            b.vy = 0;
+
+            const targetOmega = turntable.rpm45 ? OMEGA_45 : OMEGA_33;
+            if (drag.mode === "scratch" && drag.body === b) {
+              // Decay scratch velocity slightly when hand pauses on vinyl
+              drag.scratchOmega *= Math.pow(0.08, dt);
+              b.omega = drag.scratchOmega;
+            } else {
+              // Direct-drive motor torque smoothly recovers to target RPM
+              b.omega += (targetOmega - b.omega) * Math.min(1, dt * 7.5);
+              b.angle += b.omega * dt;
+            }
+            return;
+          }
+
+          if (isGrabbed) {
+            // Spring pull toward pointer grab point (with natural rotational torque!)
+            const c = Math.cos(b.angle), s = Math.sin(b.angle);
+            const grabWorldX = b.x + drag.localX * c - drag.localY * s;
+            const grabWorldY = b.y + drag.localX * s + drag.localY * c;
+            const ex = drag.targetX - grabWorldX;
+            const ey = drag.targetY - grabWorldY;
+
+            const k = 280;
+            const fx = ex * k - b.vx * 18;
+            const fy = ey * k - b.vy * 18;
+            b.vx += (fx / b.mass) * dt;
+            b.vy += (fy / b.mass) * dt;
+
+            const rx = grabWorldX - b.x;
+            const ry = grabWorldY - b.y;
+            const torque = rx * fy - ry * fx;
+            b.omega += (torque / b.inertia) * dt * 0.55;
+            b.omega *= Math.pow(0.18, dt);
+          } else if (!tidyTween) {
+            // Walnut tabletop friction (viscous + light Coulomb drag)
+            b.vx *= Math.pow(0.06, dt);
+            b.vy *= Math.pow(0.06, dt);
+            b.omega *= Math.pow(0.09, dt);
+            if (Math.hypot(b.vx, b.vy) < 4) { b.vx = 0; b.vy = 0; }
+            if (Math.abs(b.omega) < 0.03) b.omega = 0;
+          }
+
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.angle += b.omega * dt;
+        });
+
+        // 3. Collision Resolution (skip mounted vinyl & currently tweening tidy)
+        if (!tidyTween) {
+          const freeBodies = bodies.filter((b) => b.id !== turntable.mountedBodyId);
+          for (let iter = 0; iter < 2; iter++) {
+            for (let i = 0; i < freeBodies.length; i++) {
+              const a = freeBodies[i];
+              // Curios collide solidly with turntable plinth; vinyls glide onto/over plinth so user can mount them easily!
+              if (a.kind === "curio") {
+                if (a.shape === "circle") {
+                  resolveCircleVsBox(a, { x: turntable.cx, y: turntable.cy }, 0, turntable.w * 0.5, turntable.h * 0.5, true, null);
+                } else {
+                  resolveBoxVsStaticPlinth(a);
+                }
+              }
+
+              for (let j = i + 1; j < freeBodies.length; j++) {
+                const b = freeBodies[j];
+                if (a.shape === "circle" && b.shape === "circle") {
+                  resolveCircleVsCircle(a, b);
+                } else if (a.shape === "circle" && b.shape === "box") {
+                  resolveCircleVsBox(a, b, b.angle, b.hw, b.hh, false, b);
+                } else if (a.shape === "box" && b.shape === "circle") {
+                  resolveCircleVsBox(b, a, a.angle, a.hw, a.hh, false, a);
+                }
+              }
+              clampToArena(a);
+            }
+          }
+        }
+
+        // 4. Spring-damped Brass Tonearm Animation
+        const mounted = bodies.find((b) => b.id === turntable.mountedBodyId);
+        const wantOnGroove = Boolean(mounted && turntable.needleDown);
+        // Subtle inward tracking creep over 8s loop
+        const grooveSweep = wantOnGroove ? 0.355 + (audio.playheadSec / 8.0) * 0.14 : -0.04;
+        const armAccel = (grooveSweep - turntable.armAngle) * 140 - turntable.armVel * 18;
+        turntable.armVel += armAccel * dt;
+        turntable.armAngle += turntable.armVel * dt;
+
+        // 5. Sync WebAudio Turntable Groove Engine
+        const isScratch = drag.mode === "scratch";
+        audio.updateTurntablePlayback(
+          mounted ? mounted.id : null,
+          turntable.needleDown && Math.abs(turntable.armAngle - grooveSweep) < 0.14,
+          mounted ? mounted.omega : 0,
+          OMEGA_33,
+          dt,
+          isScratch
+        );
+        coffeeRipple = Math.max(0, coffeeRipple - dt * 0.9);
+
+        // 6. Render Frame
+        ctx.save();
+        ctx.scale(DPR, DPR);
+        drawDeskBackground();
+        drawTurntablePlinth();
+
+        // Draw mounted vinyl beneath tonearm & spindle cap
+        if (mounted) {
+          drawBody(mounted);
+          drawSpindleCap();
+        }
+        drawTonearm();
+
+        // Draw all unmounted bodies sorted by Z
+        const rest = bodies
+          .filter((b) => b.id !== turntable.mountedBodyId)
+          .sort((a, b) => a.z - b.z);
+        for (const b of rest) {
+          drawBody(b);
+        }
+        ctx.restore();
+
+        requestAnimationFrame(step);
+      }
+
+      // =========================================================================
+      // 9. Boot
+      // =========================================================================
+      window.addEventListener("resize", computeLayoutMetrics);
+
+      function unlockVinylAudioOnGesture() {
+        if (!audio.unlocked || (audio.ctx && audio.ctx.state === "suspended")) {
+          audio.unlock().catch(() => {});
+        }
+      }
+      window.addEventListener("pointerdown", unlockVinylAudioOnGesture, { capture: true, passive: true });
+      window.addEventListener("keydown", unlockVinylAudioOnGesture, { capture: true, passive: true });
+      window.addEventListener("pagehide", () => {
+        if (audio.ctx && audio.ctx.state !== "closed") audio.ctx.close().catch(() => {});
+      });
+
+      loadAllAssets().then(() => {
+        initBodies();
+        updateHudUI();
+        showHint("抓抛黑胶与桌面奇物，拖上转盘自动落针发声");
+        audio.unlock().catch(() => {});
+        requestAnimationFrame(step);
+      });
+    })();
+  </script>
+</body>
+</html>

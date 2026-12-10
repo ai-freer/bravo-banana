@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bravo Banana // Interactive Banana 3 Lab</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="alternate icon" href="favicon.ico" />
+  <link rel="stylesheet" href="shell/styles.css" />
+</head>
+<body>
+  <div id="app" class="bb-shell">
+    <!-- Top Electric Banana Lab Header -->
+    <header class="bb-topbar">
+      <div class="bb-brand">
+        <span class="bb-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <path d="M27.8 6.4C26.2 5.4 24.4 6.5 23.6 8.3C20.9 14.8 15.2 21.1 7.8 23.9C5.8 24.6 4.7 26.2 5.4 27.9C6.1 29.7 8.4 30.8 11.7 30.3C21.1 28.9 28.9 20.6 30.3 10.6C30.6 8.6 29.5 7.4 27.8 6.4Z" fill="#111214" stroke="#111214" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M25.5 8.8C22.4 16.2 16.1 22.8 8.3 25.7" stroke="#FFE135" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="bb-brand-text">
+          <h1 class="bb-title">BRAVO BANANA <span class="bb-slash">//</span> LAB</h1>
+          <p class="bb-tagline" id="bb-tagline">Banana 3 结构化视觉能力 · 可把玩交互卡带聚合站</p>
+        </div>
+      </div>
+
+      <div class="bb-topbar-meta">
+        <div class="bb-spec-stamp" id="spec-stamp">
+          <span class="bb-led" aria-hidden="true"></span>
+          <span>15 LIVE CARTRIDGES · 15 PATTERNS · 0 VIDEO</span>
+        </div>
+
+        <button type="button" class="bb-peel-switch" id="gallery-peel-toggle" aria-pressed="false" title="在画廊卡片上直接预览 Banana 3 底牌资产">
+          <span class="bb-switch-label">🍌 PEEL PREVIEW · OFF</span>
+          <span class="bb-switch-track"><span class="bb-switch-knob"></span></span>
+        </button>
+
+        <button type="button" class="bb-lang-switch" id="lang-toggle" aria-label="切换中英文 / Switch Language">
+          <span class="bb-lang-opt is-active" data-lang-opt="zh">中</span>
+          <span class="bb-lang-sep">/</span>
+          <span class="bb-lang-opt" data-lang-opt="en">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Capability Family Filter Tabs -->
+    <nav class="bb-filterbar" id="filterbar" aria-label="Banana 3 能力象限筛选">
+      <div class="bb-tabs" id="family-tabs" role="tablist">
+        <button type="button" class="bb-tab is-active" data-family="all" role="tab" aria-selected="true">
+          <span class="bb-tab-label">ALL</span> <span class="bb-tab-count" id="count-all">15</span>
+        </button>
+        <button type="button" class="bb-tab" data-family="spatial" role="tab" aria-selected="false">
+          <span class="bb-tab-label">01 空间与光影</span> <span class="bb-tab-count">03</span>
+        </button>
+        <button type="button" class="bb-tab" data-family="layers" role="tab" aria-selected="false">
+          <span class="bb-tab-label">02 拆层与叙事</span> <span class="bb-tab-count">03</span>
+        </button>
+        <button type="button" class="bb-tab" data-family="tactile" role="tab" aria-selected="false">
+          <span class="bb-tab-label">03 触感与表面</span> <span class="bb-tab-count">03</span>
+        </button>
+        <button type="button" class="bb-tab" data-family="semantic" role="tab" aria-selected="false">
+          <span class="bb-tab-label">04 语义与建造</span> <span class="bb-tab-count">03</span>
+        </button>
+        <button type="button" class="bb-tab" data-family="vector" role="tab" aria-selected="false">
+          <span class="bb-tab-label">05 矢量与尺度</span> <span class="bb-tab-count">03</span>
+        </button>
+      </div>
+
+      <div class="bb-lab-note">
+        <span class="bb-mono-chip" id="lab-chip">外潮玩画廊 × 内自适应剧场</span>
+        <span class="bb-lab-note-text" id="lab-note-text">点开卡带进入沉浸舞台，舞台底色随作品光学气质自动切换（暗房 / 工作室 / 宣纸）</span>
+      </div>
+    </nav>
+
+    <!-- Live Cartridge Gallery Grid -->
+    <main class="bb-main">
+      <section class="bb-grid" id="cartridge-grid" aria-label="首批首发镇馆作品卡带">
+        <!-- Populated dynamically from demos/registry.json -->
+      </section>
+
+      <!-- Reserved Blueprint Slots (#06 - #15) -->
+      <section class="bb-roadmap" id="roadmap-section" aria-label="其余 10 种 Banana 3 玩法预留卡槽">
+        <div class="bb-roadmap-head">
+          <div>
+            <span class="bb-roadmap-kicker" id="roadmap-kicker">CARTRIDGE EXPANSION BAY · #06 – #15</span>
+            <h2 class="bb-roadmap-title" id="roadmap-title">其余 10 个待插卡槽蓝图（随时按 DEMO_SPEC.md 扩展上架）</h2>
+          </div>
+          <button type="button" class="bb-roadmap-toggle" id="roadmap-toggle" aria-expanded="true">
+            收起蓝图
+          </button>
+        </div>
+        <div class="bb-roadmap-grid" id="roadmap-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="bb-footer">
+      <span>BRAVO BANANA LAB // ZERO-FRAMEWORK CARTRIDGE SHELL</span>
+      <span id="footer-shortcuts">按 <kbd>P</kbd> 一键剥皮看素材 · 按 <kbd>Esc</kbd> 返回画廊</span>
+    </footer>
+  </div>
+
+  <!-- Adaptive Cinema Theater Modal -->
+  <div id="theater" class="bb-theater" data-chrome="dark" hidden role="dialog" aria-modal="true" aria-labelledby="theater-title">
+    <header class="bb-theater-hud">
+      <div class="bb-hud-left">
+        <button type="button" class="bb-hud-btn bb-hud-back" id="theater-close" title="返回画廊 (Esc)">
+          ← 画廊 <kbd>Esc</kbd>
+        </button>
+        <div class="bb-hud-title-wrap">
+          <span class="bb-hud-num" id="theater-num">#01</span>
+          <div>
+            <h2 class="bb-hud-title" id="theater-title">作品标题</h2>
+            <p class="bb-hud-sub" id="theater-sub">副标题</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bb-hud-center">
+        <div class="bb-ambience-pill" id="ambience-pill">
+          <span class="bb-ambience-dot" id="ambience-dot"></span>
+          <span id="ambience-label">漆黑暗房</span>
+          <div class="bb-ambience-switcher" id="ambience-switcher" role="group" aria-label="舞台沉浸底色预览">
+            <button type="button" class="bb-amp-btn is-active" data-backdrop-mode="auto" title="作品推荐沉浸底色">推荐</button>
+            <button type="button" class="bb-amp-btn" data-backdrop-mode="dark" title="对比纯暗房黑">暗房</button>
+            <button type="button" class="bb-amp-btn" data-backdrop-mode="light" title="对比亮白宣纸/画廊底">亮底</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bb-hud-right">
+        <button type="button" class="bb-hud-btn bb-peel-cta" id="theater-peel-btn" aria-pressed="false" title="剥开香蕉看 Banana 3 原始素材 (P)">
+          🍌 Peel 看底牌 <kbd>P</kbd>
+        </button>
+        <a class="bb-hud-btn" id="theater-standalone" href="#" target="_blank" rel="noopener" title="在新标签页独立打开此作品">
+          ↗ 独立打开
+        </a>
+        <button type="button" class="bb-hud-btn bb-hud-lang" id="theater-lang-toggle" aria-label="切换中英文 / Switch Language">
+          <span class="bb-lang-opt is-active" data-lang-opt="zh">中</span>
+          <span class="bb-lang-sep">/</span>
+          <span class="bb-lang-opt" data-lang-opt="en">EN</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="bb-theater-body">
+      <div class="bb-stage-wrap">
+        <iframe id="theater-frame" class="bb-stage-frame" sandbox="allow-scripts allow-same-origin" allow="autoplay" title="交互作品舞台"></iframe>
+      </div>
+
+      <!-- Peel Anatomy Drawer -->
+      <aside id="peel-drawer" class="bb-peel-drawer" hidden aria-label="🍌 Peel 资产解剖台">
+        <div class="bb-peel-header">
+          <div>
+            <span class="bb-peel-kicker" id="peel-kicker">🍌 PEEL ANATOMY // 底牌拆解</span>
+            <h3 class="bb-peel-headline" id="peel-headline">素材结构</h3>
+          </div>
+          <button type="button" class="bb-peel-close" id="peel-close" aria-label="关闭解剖台">✕</button>
+        </div>
+
+        <div class="bb-peel-scroll" id="peel-content">
+          <!-- Rendered by PeelInspector -->
+        </div>
+
+        <div class="bb-peel-foot">
+          <div class="bb-stage-rationale" id="peel-stage-note"></div>
+          <div class="bb-peel-footprint" id="peel-footprint">0 Video</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="bb-theater-dock">
+      <button type="button" class="bb-dock-nav" id="theater-prev">← 上一个</button>
+      <div class="bb-dock-strip" id="theater-strip" aria-label="快速切换卡带"></div>
+      <button type="button" class="bb-dock-nav" id="theater-next">下一个 →</button>
+    </footer>
+  </div>
+
+  <script src="shell/i18n.js"></script>
+  <script src="shell/peel-inspector.js"></script>
+  <script src="shell/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{
+  "id": "10-watertown-isometric-builder",
+  "order": 10,
+  "title": "水院叠叠乐",
+  "subtitle": "30° 锁机位等轴测江南微缩沙盘造景器",
+  "summary": "6 枚 30° 等轴测江南微缩黏土切片锁死同一菱形底盘，在 6×6 沙盘上以画师 Y 深度排序实时拼装，支持悬停预览、Q 弹落位声效与晴昼/暮金/烟雨三时天光。",
+  "family": "semantic",
+  "familyLabel": "04 语义与建造",
+  "capabilities": [
+    "30° 锁机位等轴拼贴",
+    "画师 Y 深度排序",
+    "晴昼/暮金/烟雨天光"
+  ],
+  "gesture": "点选落子造水院",
+  "gestureIcon": "pointer",
+  "stats": "6 枚等轴切片 · Canvas 2D · WebAudio",
+  "cover": "cover.jpg",
+  "coverFg": "cover-fg.png",
+  "entry": "index.html",
+  "stage": {
+    "mood": "celadon-diorama-studio",
+    "backdrop": "#ECEAE2",
+    "chrome": "light",
+    "accent": "#2A9D8F",
+    "ambienceLabel": "天青微缩沙盘台 · Celadon Diorama Studio",
+    "note": "柔和漫射天光底色让 30° 等轴测微缩地块像实体黏土模型一样悬浮于沙盘"
+  },
+  "peel": {
+    "mode": "layers",
+    "headline": "6 枚统一菱形足迹的 30° 等轴测黏土切片",
+    "summary": "所有江南建筑与水系切片均经去影抠图与统一 2:1 菱形基座配准，可在 6×6 微缩沙盘上无缝咬合拼接，并以晴昼、暮金、烟雨三时天光实时着色。",
+    "items": [
+      {
+        "label": "01 · 临水青石渠 (Canal)",
+        "src": "assets/tile_canal.png",
+        "tag": "ISO WATER"
+      },
+      {
+        "label": "02 · 江南石拱桥 (Arch Bridge)",
+        "src": "assets/tile_arch_bridge.png",
+        "tag": "ISO BRIDGE"
+      },
+      {
+        "label": "03 · 乌篷船码头 (Boat Dock)",
+        "src": "assets/tile_boat_dock.png",
+        "tag": "ISO DOCK"
+      },
+      {
+        "label": "04 · 飞檐临水茶亭 (Tea Pavilion)",
+        "src": "assets/tile_tea_pavilion.png",
+        "tag": "ISO PAVILION"
+      },
+      {
+        "label": "05 · 月洞竹石庭 (Bamboo Yard)",
+        "src": "assets/tile_bamboo_yard.png",
+        "tag": "ISO GARDEN"
+      },
+      {
+        "label": "06 · 三重天青古塔 (Celadon Pagoda)",
+        "src": "assets/tile_pagoda.png",
+        "tag": "ISO PAGODA"
+      }
+    ]
+  },
+  "en": {
+    "title": "Watertown Isometric Sandbox",
+    "subtitle": "30° Camera-Locked Jiangnan Diorama Builder",
+    "summary": "Six 30° isometric clay tiles locked to one diamond footprint snap onto a 6×6 courtyard grid with painter's Y-sorting, hover ghosts, ceramic placement chimes, and Day/Dusk/Rain moods.",
+    "familyLabel": "04 Semantic & Build",
+    "capabilities": [
+      "30° Locked Iso Tiling",
+      "Painter's Y-Depth Sort",
+      "Day / Dusk / Rain Lighting"
+    ],
+    "gesture": "Click to Build Courtyard",
+    "stats": "6 Iso Tiles · Canvas 2D · WebAudio",
+    "stage": {
+      "ambienceLabel": "Celadon Diorama Studio",
+      "note": "Soft diffused studio daylight makes the 30° isometric tiles float like physical painted clay miniatures."
+    },
+    "peel": {
+      "headline": "6 Footprint-Locked 30° Isometric Clay Tiles",
+      "summary": "All architecture and canal tiles share a de-shadowed 2:1 diamond base so they interlock seamlessly on the 6×6 grid under Day, Dusk, and Rain atmospheres.",
+      "items": [
+        "01 · Bluestone Canal",
+        "02 · Stone Arch Bridge",
+        "03 · Black-Canopy Boat Dock",
+        "04 · Waterside Tea Pavilion",
+        "05 · Bamboo Moon-Gate Yard",
+        "06 · Triple-Tier Celadon Pagoda"
+      ]
+    }
+  }
+}

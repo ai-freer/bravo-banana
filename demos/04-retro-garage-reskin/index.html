@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>复古未来改装间 — 密集实例分割实时无损换肤</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: #141518;
+      font-family: "Space Grotesk", "PingFang SC", system-ui, sans-serif;
+      user-select: none;
+    }
+    .atelier {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 18px 84px;
+      gap: 10px;
+    }
+    .viewport {
+      position: relative;
+      width: min(1060px, 94vw, calc(76vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #141518;
+      box-shadow: 6px 6px 0 rgba(17, 18, 20, 0.22);
+      cursor: crosshair;
+      background: #D8D3C8;
+    }
+    canvas#garage-gl {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hover-pill {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: rgba(250, 248, 241, 0.94);
+      border: 1.5px solid #141518;
+      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      pointer-events: none;
+      box-shadow: 2px 2px 0 #141518;
+    }
+    .studio-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      max-width: 96vw;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(255, 253, 247, 0.94);
+      border: 2px solid #141518;
+      box-shadow: 4px 4px 0 rgba(17, 18, 20, 0.22);
+      z-index: 20;
+    }
+    .part-tabs {
+      display: flex;
+      gap: 4px;
+      padding-right: 8px;
+      border-right: 1.5px solid rgba(17, 18, 20, 0.16);
+    }
+    .part-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 10px;
+      border: 1.5px solid rgba(17, 18, 20, 0.25);
+      background: #F4F1E8;
+      color: #141518;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .part-btn.is-active {
+      background: #141518;
+      color: #FFE135;
+      border-color: #141518;
+    }
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #141518;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.is-active {
+      box-shadow: 0 0 0 2px #FFFDF7, 0 0 0 4px #EA580C;
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1.5px solid #141518;
+      background: #FFE135;
+      color: #141518;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .tool-btn.is-secondary {
+      background: #FFFFFF;
+    }
+    .tool-btn.is-active {
+      background: #EA580C;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <div class="atelier">
+    <div class="viewport" id="viewport">
+      <canvas id="garage-gl" width="1600" height="900"></canvas>
+      <div class="hover-pill" id="hover-pill">🎯 移动鼠标拾取车身 / 轮毂 / 座舱 / 灯牌 / 地坪</div>
+    </div>
+  </div>
+
+  <div class="studio-dock">
+    <div class="part-tabs" id="part-tabs">
+      <button type="button" class="part-btn is-active" data-part="1">车壳涂装</button>
+      <button type="button" class="part-btn" data-part="2">锻造轮毂</button>
+      <button type="button" class="part-btn" data-part="3">座舱天幕</button>
+      <button type="button" class="part-btn" data-part="4">工坊灯牌</button>
+      <button type="button" class="part-btn" data-part="5">环氧地坪</button>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <button type="button" class="tool-btn" id="random-btn">🎲 随机潮改</button>
+    <button type="button" class="tool-btn is-secondary" id="seg-overlay-btn">👁️ 透视分割 ID 图</button>
+  </div>
+
+  <script>
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    const REGIONS = [
+      { id: 0, name: "背景墙体 (静态环境)", rgb: [28, 30, 36] },
+      { id: 1, name: "车壳涂装 Bodywork", rgb: [255, 59, 48] },
+      { id: 2, name: "锻造轮毂 Forged Wheels", rgb: [52, 199, 89] },
+      { id: 3, name: "座舱天幕 Canopy Glass", rgb: [0, 122, 255] },
+      { id: 4, name: "工坊灯牌 Studio Neon", rgb: [255, 204, 0] },
+      { id: 5, name: "环氧地坪 Atelier Floor", rgb: [175, 82, 222] }
+    ];
+
+    const PRESETS = {
+      1: [
+        { label: "原厂银灰", color: [0.85, 0.86, 0.88], strength: 0.0, finish: 0, css: "#C8CCD2" },
+        { label: "法拉利红", color: [0.86, 0.09, 0.12], strength: 0.94, finish: 1, css: "#DB171F" },
+        { label: "香蕉电黄", color: [0.98, 0.82, 0.10], strength: 0.94, finish: 1, css: "#FAD11A" },
+        { label: "海湾粉蓝", color: [0.22, 0.72, 0.94], strength: 0.92, finish: 2, css: "#38B8F0" },
+        { label: "英国赛车绿", color: [0.06, 0.36, 0.21], strength: 0.95, finish: 1, css: "#0F5C36" },
+        { label: "锻造碳纤维", color: [0.16, 0.17, 0.20], strength: 0.90, finish: 3, css: "#292B33" }
+      ],
+      2: [
+        { label: "原厂暗枪灰", color: [0.35, 0.32, 0.30], strength: 0.0, finish: 0, css: "#59524C" },
+        { label: "冠军香槟金", color: [0.94, 0.76, 0.32], strength: 0.88, finish: 1, css: "#F0C252" },
+        { label: "亮白拉力", color: [0.95, 0.95, 0.96], strength: 0.88, finish: 0, css: "#F2F2F5" },
+        { label: "熔岩橙", color: [0.95, 0.36, 0.09], strength: 0.88, finish: 1, css: "#F25C17" }
+      ],
+      3: [
+        { label: "原厂深青玻", color: [0.18, 0.38, 0.45], strength: 0.0, finish: 0, css: "#2E6173" },
+        { label: "琥珀金镀膜", color: [0.92, 0.62, 0.18], strength: 0.74, finish: 1, css: "#EB9E2E" },
+        { label: "电光紫幻彩", color: [0.56, 0.28, 0.92], strength: 0.78, finish: 1, css: "#8F47EB" },
+        { label: "深邃黑武士", color: [0.08, 0.09, 0.12], strength: 0.82, finish: 0, css: "#14171F" }
+      ],
+      4: [
+        { label: "原厂暖橘灯", color: [1.0, 0.38, 0.12], strength: 0.0, finish: 0, css: "#FF611F" },
+        { label: "赛博冰青", color: [0.08, 0.88, 0.98], strength: 0.95, finish: 0, css: "#14E0FA" },
+        { label: "香蕉亮黄", color: [1.0, 0.88, 0.18], strength: 0.95, finish: 0, css: "#FFE02E" },
+        { label: "洋红霓虹", color: [0.98, 0.18, 0.68], strength: 0.95, finish: 0, css: "#FA2EAD" }
+      ],
+      5: [
+        { label: "原厂陶土岩", color: [0.78, 0.45, 0.30], strength: 0.0, finish: 0, css: "#C7734D" },
+        { label: "冷冽水泥", color: [0.56, 0.59, 0.63], strength: 0.80, finish: 0, css: "#8F96A1" },
+        { label: "深空展台黑", color: [0.16, 0.17, 0.20], strength: 0.86, finish: 1, css: "#292B33" },
+        { label: "浅暖米岩", color: [0.85, 0.82, 0.75], strength: 0.78, finish: 0, css: "#D9D1BF" }
+      ]
+    };
+
+    const activeMat = { 1: 1, 2: 1, 3: 0, 4: 0, 5: 0 };
+    let selectedPart = 1;
+    let hoveredPart = 0;
+    let showSegOverlay = false;
+    let pulseUntil = 0;
+
+    const viewport = document.getElementById("viewport");
+    const hoverPill = document.getElementById("hover-pill");
+    const swatchesEl = document.getElementById("swatches");
+    const partTabs = document.getElementById("part-tabs");
+    const canvas = document.getElementById("garage-gl");
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+
+    function renderSwatches() {
+      partTabs.querySelectorAll(".part-btn").forEach((b) => {
+        b.classList.toggle("is-active", Number(b.dataset.part) === selectedPart);
+      });
+      const list = PRESETS[selectedPart] || [];
+      swatchesEl.innerHTML = "";
+      list.forEach((p, idx) => {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = `swatch ${activeMat[selectedPart] === idx ? "is-active" : ""}`;
+        sw.style.background = p.css;
+        sw.title = p.label;
+        sw.setAttribute("aria-label", p.label);
+        sw.addEventListener("click", () => {
+          activeMat[selectedPart] = idx;
+          renderSwatches();
+        });
+        swatchesEl.appendChild(sw);
+      });
+    }
+    renderSwatches();
+
+    partTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".part-btn");
+      if (!btn) return;
+      selectedPart = Number(btn.dataset.part);
+      pulseUntil = performance.now() + 850;
+      renderSwatches();
+    });
+
+    document.getElementById("random-btn").addEventListener("click", () => {
+      [1, 2, 3, 4, 5].forEach((pid) => {
+        const list = PRESETS[pid];
+        activeMat[pid] = Math.floor(Math.random() * list.length);
+      });
+      renderSwatches();
+    });
+
+    const segBtn = document.getElementById("seg-overlay-btn");
+    segBtn.addEventListener("click", () => {
+      showSegOverlay = !showSegOverlay;
+      segBtn.classList.toggle("is-active", showSegOverlay);
+      segBtn.textContent = showSegOverlay ? "👁️ 分割 ID 图：已开启" : "👁️ 透视分割 ID 图";
+    });
+
+    const segCanvas = document.createElement("canvas");
+    let segCtx = null;
+
+    function identifyRegion(r, g, b) {
+      let bestId = 0;
+      let bestDist = 1e9;
+      for (const reg of REGIONS) {
+        const dr = r - reg.rgb[0];
+        const dg = g - reg.rgb[1];
+        const db = b - reg.rgb[2];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = reg.id;
+        }
+      }
+      return bestDist < 12000 ? bestId : 0;
+    }
+
+    viewport.addEventListener("pointermove", (e) => {
+      if (!segCtx) return;
+      const rect = viewport.getBoundingClientRect();
+      const x = Math.max(0, Math.min(segCanvas.width - 1, Math.floor(((e.clientX - rect.left) / rect.width) * segCanvas.width)));
+      const y = Math.max(0, Math.min(segCanvas.height - 1, Math.floor(((e.clientY - rect.top) / rect.height) * segCanvas.height)));
+      const px = segCtx.getImageData(x, y, 1, 1).data;
+      hoveredPart = identifyRegion(px[0], px[1], px[2]);
+      const rInfo = REGIONS.find((r) => r.id === hoveredPart);
+      hoverPill.textContent = hoveredPart > 0
+        ? `🎯 语义命中 [${rInfo.name}] · 点击选中并切换下方材质`
+        : "🎯 移动鼠标拾取车身 / 轮毂 / 座舱 / 灯牌 / 地坪";
+    });
+    viewport.addEventListener("pointerleave", () => {
+      hoveredPart = 0;
+      hoverPill.textContent = "🎯 移动鼠标拾取车身 / 轮毂 / 座舱 / 灯牌 / 地坪";
+    });
+    viewport.addEventListener("click", () => {
+      if (hoveredPart > 0) {
+        selectedPart = hoveredPart;
+        pulseUntil = performance.now() + 850;
+        renderSwatches();
+      }
+    });
+
+    const vsSrc = `#version 300 es
+      in vec2 a_pos;
+      out vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        v_uv.y = 1.0 - v_uv.y;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSrc = `#version 300 es
+      precision highp float;
+      in vec2 v_uv;
+      uniform sampler2D u_base;
+      uniform sampler2D u_seg;
+      uniform sampler2D u_shade;
+      uniform vec3 u_colors[6];
+      uniform float u_strength[6];
+      uniform int u_finish[6];
+      uniform int u_hover;
+      uniform int u_selected;
+      uniform float u_pulseAlpha;
+      uniform float u_time;
+      uniform int u_showSeg;
+      uniform vec2 u_texel;
+      out vec4 fragColor;
+
+      int segIdAt(vec2 uv) {
+        vec3 c = texture(u_seg, uv).rgb * 255.0;
+        vec3 pal[6];
+        pal[0] = vec3(28.0, 30.0, 36.0);
+        pal[1] = vec3(255.0, 59.0, 48.0);
+        pal[2] = vec3(52.0, 199.0, 89.0);
+        pal[3] = vec3(0.0, 122.0, 255.0);
+        pal[4] = vec3(255.0, 204.0, 0.0);
+        pal[5] = vec3(175.0, 82.0, 222.0);
+        int best = 0;
+        float bestD = 1e9;
+        for (int i = 0; i < 6; i++) {
+          vec3 diff = c - pal[i];
+          float d = dot(diff, diff);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        return best;
+      }
+
+      void main() {
+        vec3 base = texture(u_base, v_uv).rgb;
+        vec3 segRaw = texture(u_seg, v_uv).rgb;
+        int id = segIdAt(v_uv);
+
+        float baseLum = dot(base, vec3(0.299, 0.587, 0.114));
+        float shadowCurve = smoothstep(0.025, 0.84, baseLum);
+        float hiSpec = smoothstep(0.62, 0.96, baseLum);
+        vec3 outCol = base;
+
+        if (id > 0) {
+          float str = u_strength[id];
+          vec3 target = u_colors[id];
+          int fin = u_finish[id];
+
+          // Zero-washout PBR shading: dark contact shadows stay dark, softbox highlights stay glossy white
+          vec3 recolored = target * (shadowCurve * 1.42) + vec3(1.0) * pow(hiSpec, 1.8) * (fin == 1 ? 0.65 : 0.34);
+
+          if (fin == 2) {
+            float stripe = smoothstep(0.014, 0.0, abs(v_uv.y - 0.56 - (v_uv.x - 0.42) * 0.14) - 0.016);
+            recolored = mix(recolored, vec3(0.98, 0.44, 0.12) * (shadowCurve * 1.35), stripe * 0.88);
+          } else if (fin == 3) {
+            vec2 g = floor(v_uv * vec2(320.0, 180.0));
+            float weave = mod(g.x + g.y, 2.0);
+            recolored *= (0.76 + 0.30 * weave);
+          }
+
+          if (id == 4) {
+            recolored = mix(base, target * (0.65 + 0.85 * baseLum), str);
+          }
+
+          outCol = mix(base, recolored, str);
+        }
+
+        // Crisp glowing semantic contour ONLY on hover or brief click pulse
+        int activeId = u_hover > 0 ? u_hover : (u_pulseAlpha > 0.01 ? u_selected : 0);
+        if (activeId > 0) {
+          vec2 o = u_texel * 2.2;
+          bool edge = false;
+          if (id == activeId) {
+            if (segIdAt(v_uv + vec2(o.x, 0.0)) != activeId ||
+                segIdAt(v_uv - vec2(o.x, 0.0)) != activeId ||
+                segIdAt(v_uv + vec2(0.0, o.y)) != activeId ||
+                segIdAt(v_uv - vec2(0.0, o.y)) != activeId) {
+              edge = true;
+            }
+          }
+          if (edge) {
+            float alpha = u_hover > 0 ? (0.76 + 0.24 * sin(u_time * 5.0)) : u_pulseAlpha;
+            vec3 rimCol = u_hover > 0 ? vec3(1.0, 0.88, 0.22) : vec3(0.98, 0.42, 0.10);
+            outCol = mix(outCol, rimCol, alpha);
+          }
+        }
+
+        if (u_showSeg == 1) {
+          outCol = mix(outCol, segRaw, 0.72);
+        }
+
+        fragColor = vec4(outCol, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    function loadTex(unit, url, nearest = false) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const tex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
+          resolve(img);
+        };
+        img.src = url;
+      });
+    }
+
+    Promise.all([
+      loadTex(0, "assets/garage_base.jpg", false),
+      loadTex(1, "assets/garage_seg_id.png", true),
+      loadTex(2, "assets/garage_shading.png", false)
+    ]).then(([, segImg]) => {
+      segCanvas.width = segImg.naturalWidth;
+      segCanvas.height = segImg.naturalHeight;
+      segCtx = segCanvas.getContext("2d", { willReadFrequently: true });
+      segCtx.drawImage(segImg, 0, 0);
+
+      gl.uniform1i(gl.getUniformLocation(prog, "u_base"), 0);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_seg"), 1);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_shade"), 2);
+      gl.uniform2f(gl.getUniformLocation(prog, "u_texel"), 1 / canvas.width, 1 / canvas.height);
+
+      const uColors = gl.getUniformLocation(prog, "u_colors");
+      const uStrength = gl.getUniformLocation(prog, "u_strength");
+      const uFinish = gl.getUniformLocation(prog, "u_finish");
+      const uHover = gl.getUniformLocation(prog, "u_hover");
+      const uSelected = gl.getUniformLocation(prog, "u_selected");
+      const uPulseAlpha = gl.getUniformLocation(prog, "u_pulseAlpha");
+      const uTime = gl.getUniformLocation(prog, "u_time");
+      const uShowSeg = gl.getUniformLocation(prog, "u_showSeg");
+
+      const tick = (now) => {
+        const colors = [0, 0, 0];
+        const strengths = [0];
+        const finishes = [0];
+        for (let pid = 1; pid <= 5; pid++) {
+          const p = PRESETS[pid][activeMat[pid]];
+          colors.push(...p.color);
+          strengths.push(p.strength);
+          finishes.push(p.finish);
+        }
+
+        const pulseAlpha = Math.max(0, Math.min(1, (pulseUntil - now) / 850));
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform3fv(uColors, new Float32Array(colors));
+        gl.uniform1fv(uStrength, new Float32Array(strengths));
+        gl.uniform1iv(uFinish, new Int32Array(finishes));
+        gl.uniform1i(uHover, hoveredPart);
+        gl.uniform1i(uSelected, selectedPart);
+        gl.uniform1f(uPulseAlpha, pulseAlpha);
+        gl.uniform1f(uTime, now * 0.001);
+        gl.uniform1i(uShowSeg, showSegOverlay ? 1 : 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

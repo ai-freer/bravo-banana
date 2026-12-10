@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雨夜霓虹霜窗 — 凝霜涂抹与真实融水折射画布</title>
+  <script src="../../shell/demo-i18n.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090B10;
+      color: #F4F4F5;
+      font-family: "Space Grotesk", "PingFang SC", system-ui, sans-serif;
+      user-select: none;
+    }
+    .wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 18px 18px 66px;
+    }
+    .window-frame {
+      position: relative;
+      width: min(1080px, 94vw, calc(82vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), inset 0 0 40px rgba(186, 230, 253, 0.08);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    canvas#frost-gl {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hud {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 99px;
+      background: rgba(9, 11, 16, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.07);
+      color: #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .btn.is-active {
+      background: #38BDF8;
+      color: #090B10;
+      border-color: #38BDF8;
+    }
+    .hint {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(9, 11, 16, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #BAE6FD;
+      pointer-events: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div class="hint">🖌️ 在结霜车窗上滑动涂抹，融化冰晶并触发重力水珠折射</div>
+
+  <div class="wrap">
+    <div class="window-frame" id="frame">
+      <canvas id="frost-gl" width="1600" height="900"></canvas>
+    </div>
+  </div>
+
+  <div class="hud">
+    <button type="button" class="btn" id="refrost-btn">🌬️ 哈气重新结霜</button>
+    <button type="button" class="btn is-active" id="size-btn">笔刷：中等</button>
+    <button type="button" class="btn is-active" id="regen-btn">✨ 缓慢凝雾：开</button>
+    <button type="button" class="btn" id="clear-btn">💧 一键擦亮全窗</button>
+  </div>
+
+  <script>
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") {
+        window.parent?.postMessage({ type: "bb:key", code: e.code }, "*");
+      }
+    });
+
+    const frame = document.getElementById("frame");
+    const canvas = document.getElementById("frost-gl");
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+
+    // Offscreen mask canvas: R = wipe melt amount, G = water droplet trail height
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = 800;
+    maskCanvas.height = 450;
+    const mctx = maskCanvas.getContext("2d");
+
+    // Pre-wipe a tiny dramatic starter swipe so first paint immediately shows the contrast
+    function seedStarterWipe() {
+      mctx.fillStyle = "rgb(0, 0, 0)";
+      mctx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+
+      const pts = [
+        [270, 250], [330, 225], [395, 210], [465, 200], [525, 215]
+      ];
+      pts.forEach(([x, y], i) => {
+        const rad = 44 + (i % 2) * 8;
+        const g = mctx.createRadialGradient(x, y, 4, x, y, rad);
+        g.addColorStop(0, "rgba(255, 190, 0, 0.95)");
+        g.addColorStop(0.65, "rgba(210, 120, 0, 0.55)");
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        mctx.globalCompositeOperation = "lighter";
+        mctx.fillStyle = g;
+        mctx.beginPath();
+        mctx.arc(x, y, rad, 0, Math.PI * 2);
+        mctx.fill();
+      });
+      mctx.globalCompositeOperation = "source-over";
+    }
+    seedStarterWipe();
+
+    const droplets = [];
+    let brushRadius = 46;
+    let slowRefrost = true;
+    let wiping = false;
+    let lastPt = null;
+
+    function spawnDroplet(x, y) {
+      if (droplets.length > 55) droplets.shift();
+      droplets.push({
+        x: x + (Math.random() - 0.5) * 20,
+        y: y + (Math.random() - 0.5) * 10,
+        vy: 0.35 + Math.random() * 0.7,
+        r: 4 + Math.random() * 4.5,
+        wobble: Math.random() * 6.28
+      });
+    }
+
+    function paintMelt(nx, ny) {
+      const x = nx * maskCanvas.width;
+      const y = ny * maskCanvas.height;
+      const steps = lastPt ? Math.max(1, Math.ceil(Math.hypot(x - lastPt.x, y - lastPt.y) / 8)) : 1;
+
+      mctx.globalCompositeOperation = "lighter";
+      for (let i = 1; i <= steps; i++) {
+        const px = lastPt ? lastPt.x + ((x - lastPt.x) * i) / steps : x;
+        const py = lastPt ? lastPt.y + ((y - lastPt.y) * i) / steps : y;
+        const g = mctx.createRadialGradient(px, py, 2, px, py, brushRadius);
+        g.addColorStop(0, "rgba(235, 160, 0, 0.55)");
+        g.addColorStop(0.55, "rgba(180, 90, 0, 0.25)");
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        mctx.fillStyle = g;
+        mctx.beginPath();
+        mctx.arc(px, py, brushRadius, 0, Math.PI * 2);
+        mctx.fill();
+      }
+      mctx.globalCompositeOperation = "source-over";
+      if (Math.random() < 0.35) spawnDroplet(x, y);
+      lastPt = { x, y };
+    }
+
+    function clientToNorm(clientX, clientY) {
+      const r = frame.getBoundingClientRect();
+      return {
+        nx: Math.max(0, Math.min(1, (clientX - r.left) / r.width)),
+        ny: Math.max(0, Math.min(1, (clientY - r.top) / r.height))
+      };
+    }
+
+    frame.addEventListener("pointerdown", (e) => {
+      wiping = true;
+      frame.setPointerCapture(e.pointerId);
+      lastPt = null;
+      const { nx, ny } = clientToNorm(e.clientX, e.clientY);
+      paintMelt(nx, ny);
+    });
+    frame.addEventListener("pointermove", (e) => {
+      if (!wiping) return;
+      const { nx, ny } = clientToNorm(e.clientX, e.clientY);
+      paintMelt(nx, ny);
+    });
+    frame.addEventListener("pointerup", () => { wiping = false; lastPt = null; });
+
+    document.getElementById("refrost-btn").addEventListener("click", () => {
+      mctx.fillStyle = "#000";
+      mctx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+      droplets.length = 0;
+    });
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      mctx.fillStyle = "rgb(255, 80, 0)";
+      mctx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+    });
+    const sizeBtn = document.getElementById("size-btn");
+    const sizes = [
+      { label: "笔刷：精细", r: 26 },
+      { label: "笔刷：中等", r: 46 },
+      { label: "笔刷：宽掌", r: 74 }
+    ];
+    let sizeIdx = 1;
+    sizeBtn.addEventListener("click", () => {
+      sizeIdx = (sizeIdx + 1) % sizes.length;
+      brushRadius = sizes[sizeIdx].r;
+      sizeBtn.textContent = sizes[sizeIdx].label;
+    });
+
+    const regenBtn = document.getElementById("regen-btn");
+    regenBtn.addEventListener("click", () => {
+      slowRefrost = !slowRefrost;
+      regenBtn.classList.toggle("is-active", slowRefrost);
+      regenBtn.textContent = slowRefrost ? "✨ 缓慢凝雾：开" : "✨ 缓慢凝雾：关";
+    });
+
+    const vsSrc = `#version 300 es
+      in vec2 a_pos;
+      out vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        v_uv.y = 1.0 - v_uv.y;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSrc = `#version 300 es
+      precision highp float;
+      in vec2 v_uv;
+      uniform sampler2D u_clear;
+      uniform sampler2D u_frosted;
+      uniform sampler2D u_crystal;
+      uniform sampler2D u_mask;
+      uniform vec2 u_texel;
+      out vec4 fragColor;
+
+      void main() {
+        vec4 crystal = texture(u_crystal, v_uv);
+        vec4 mask = texture(u_mask, v_uv);
+
+        // Organic crystal-modulated thaw front
+        float thaw = clamp((mask.r * 1.25 - crystal.b * 0.36) * 1.6, 0.0, 1.0);
+
+        // Wet rim derivative for meniscus refraction & specular bead
+        float mL = texture(u_mask, v_uv - vec2(u_texel.x, 0.0)).g;
+        float mR = texture(u_mask, v_uv + vec2(u_texel.x, 0.0)).g;
+        float mU = texture(u_mask, v_uv - vec2(0.0, u_texel.y)).g;
+        float mD = texture(u_mask, v_uv + vec2(0.0, u_texel.y)).g;
+        vec2 dropGrad = vec2(mL - mR, mU - mD);
+
+        vec2 crystalNormal = (crystal.rg * 2.0 - 1.0) * 0.012 * (1.0 - thaw);
+        vec2 refractUv = clamp(v_uv + dropGrad * 0.048 + crystalNormal, 0.002, 0.998);
+
+        vec3 clearCol = texture(u_clear, refractUv).rgb;
+        vec3 frostCol = texture(u_frosted, clamp(v_uv + crystalNormal * 1.5, 0.002, 0.998)).rgb;
+
+        // Edge condensation sheen right around the melt rim
+        float rim = smoothstep(0.15, 0.5, thaw) * (1.0 - smoothstep(0.5, 0.92, thaw));
+        float dropSpec = pow(clamp(length(dropGrad) * 4.5, 0.0, 1.0), 1.8);
+
+        vec3 col = mix(frostCol, clearCol, thaw);
+        col += vec3(0.75, 0.9, 1.0) * rim * 0.16;
+        col += vec3(0.88, 0.96, 1.0) * dropSpec * 0.48;
+
+        fragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    function loadTex(unit, url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const tex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          resolve(tex);
+        };
+        img.src = url;
+      });
+    }
+
+    const maskTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, maskTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    Promise.all([
+      loadTex(0, "assets/street_clear.jpg"),
+      loadTex(1, "assets/street_frosted.jpg"),
+      loadTex(2, "assets/frost_normal_roughness.png")
+    ]).then(() => {
+      gl.uniform1i(gl.getUniformLocation(prog, "u_clear"), 0);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_frosted"), 1);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_crystal"), 2);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_mask"), 3);
+      gl.uniform2f(gl.getUniformLocation(prog, "u_texel"), 1 / maskCanvas.width, 1 / maskCanvas.height);
+
+      let frameCount = 0;
+      const tick = () => {
+        frameCount++;
+        if (slowRefrost && frameCount % 3 === 0) {
+          mctx.fillStyle = "rgba(0, 0, 0, 0.008)";
+          mctx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+        }
+
+        // Update gravity water droplets
+        for (let i = droplets.length - 1; i >= 0; i--) {
+          const d = droplets[i];
+          d.vy = Math.min(3.2, d.vy + 0.035);
+          d.y += d.vy;
+          d.x += Math.sin(d.y * 0.08 + d.wobble) * 0.45;
+          if (d.y > maskCanvas.height + 12) {
+            droplets.splice(i, 1);
+            continue;
+          }
+          mctx.globalCompositeOperation = "lighter";
+          const g = mctx.createRadialGradient(d.x, d.y, 0.5, d.x, d.y, d.r * 1.5);
+          g.addColorStop(0, "rgba(230, 240, 0, 0.85)");
+          g.addColorStop(0.55, "rgba(180, 140, 0, 0.35)");
+          g.addColorStop(1, "rgba(0, 0, 0, 0)");
+          mctx.fillStyle = g;
+          mctx.beginPath();
+          mctx.arc(d.x, d.y, d.r * 1.5, 0, Math.PI * 2);
+          mctx.fill();
+          mctx.globalCompositeOperation = "source-over";
+        }
+
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, maskTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
