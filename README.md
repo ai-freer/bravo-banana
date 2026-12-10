@@ -2,6 +2,11 @@
 
 15 个可直接在浏览器运行的互动 Demo。两个托管平台共用 `dist/` 静态产物。
 
+## 在线体验
+
+- [GitHub Pages](https://ai-freer.github.io/bravo-banana/)
+- [Firebase Hosting](https://bravo-banana.web.app/)
+
 ## 本地预览
 
 ```sh
@@ -23,5 +28,3 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 node scripts/build-site.mjs
 npx firebase-tools deploy --only hosting --project bravo-banana
 ```
-
-默认 Hosting 地址为 [bravo-banana.web.app](https://bravo-banana.web.app/)。
