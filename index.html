@@ -25,71 +25,83 @@
 </head>
 <body>
   <div id="app" class="bb-shell">
-    <!-- Top Electric Banana Lab Header -->
-    <header class="bb-topbar">
-      <div class="bb-brand">
-        <span class="bb-logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-            <path d="M27.8 6.4C26.2 5.4 24.4 6.5 23.6 8.3C20.9 14.8 15.2 21.1 7.8 23.9C5.8 24.6 4.7 26.2 5.4 27.9C6.1 29.7 8.4 30.8 11.7 30.3C21.1 28.9 28.9 20.6 30.3 10.6C30.6 8.6 29.5 7.4 27.8 6.4Z" fill="#111214" stroke="#111214" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M25.5 8.8C22.4 16.2 16.1 22.8 8.3 25.7" stroke="#FFE135" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <div class="bb-brand-text">
-          <h1 class="bb-title">BRAVO BANANA <span class="bb-slash">//</span> LAB</h1>
-          <p class="bb-tagline" id="bb-tagline">Banana 3 结构化视觉能力 · 可把玩交互卡带聚合站</p>
-        </div>
-      </div>
-
-      <div class="bb-topbar-meta">
-        <div class="bb-spec-stamp" id="spec-stamp">
-          <span class="bb-led" aria-hidden="true"></span>
-          <span>15 款在线卡带 · 15 种交互范式 · 0 视频</span>
+    <!-- Top Electric Banana Lab Header & Sticky Filter Bar -->
+    <div class="bb-sticky-header" id="sticky-header">
+      <header class="bb-topbar">
+        <div class="bb-brand">
+          <span class="bb-logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+              <path d="M27.8 6.4C26.2 5.4 24.4 6.5 23.6 8.3C20.9 14.8 15.2 21.1 7.8 23.9C5.8 24.6 4.7 26.2 5.4 27.9C6.1 29.7 8.4 30.8 11.7 30.3C21.1 28.9 28.9 20.6 30.3 10.6C30.6 8.6 29.5 7.4 27.8 6.4Z" fill="#111214" stroke="#111214" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M25.5 8.8C22.4 16.2 16.1 22.8 8.3 25.7" stroke="#FFE135" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="bb-brand-text">
+            <h1 class="bb-title">BRAVO BANANA <span class="bb-slash">//</span> LAB</h1>
+            <p class="bb-tagline" id="bb-tagline">Banana 3 结构化视觉能力 · 可把玩交互卡带聚合站</p>
+          </div>
         </div>
 
-        <button type="button" class="bb-peel-switch" id="gallery-peel-toggle" aria-pressed="false" title="在画廊卡片上直接预览 Banana 3 底牌资产">
-          <span class="bb-switch-label">🍌 底牌预览 · 关</span>
-          <span class="bb-switch-track"><span class="bb-switch-knob"></span></span>
-        </button>
+        <div class="bb-topbar-meta">
+          <div class="bb-spec-stamp" id="spec-stamp">
+            <span class="bb-led" aria-hidden="true"></span>
+            <span>15 款在线卡带 · 15 种交互范式 · 0 视频</span>
+          </div>
 
-        <div class="bb-lang-dropdown" id="lang-dropdown">
-          <button type="button" class="bb-lang-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择语言 / Select Language">
-            <span class="bb-lang-flag" data-lang-flag></span>
-            <span class="bb-lang-name" data-lang-name>简体中文</span>
-            <span class="bb-lang-caret" aria-hidden="true">▾</span>
+          <button type="button" class="bb-peel-switch" id="gallery-peel-toggle" aria-pressed="false" title="在画廊卡片上直接预览 Banana 3 底牌资产">
+            <span class="bb-switch-label">🍌 底牌预览 · 关</span>
+            <span class="bb-switch-track"><span class="bb-switch-knob"></span></span>
           </button>
-          <div class="bb-lang-menu" id="lang-menu" role="listbox" hidden></div>
+
+          <div class="bb-lang-dropdown" id="lang-dropdown">
+            <button type="button" class="bb-lang-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择语言 / Select Language">
+              <span class="bb-lang-flag" data-lang-flag></span>
+              <span class="bb-lang-name" data-lang-name>简体中文</span>
+              <span class="bb-lang-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="bb-lang-menu" id="lang-menu" role="listbox" hidden></div>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <!-- Capability Family Filter Tabs -->
-    <nav class="bb-filterbar" id="filterbar" aria-label="Banana 3 能力象限筛选">
-      <div class="bb-tabs" id="family-tabs" role="tablist">
-        <button type="button" class="bb-tab is-active" data-family="all" role="tab" aria-selected="true">
-          <span class="bb-tab-label">全部</span> <span class="bb-tab-count" id="count-all">15</span>
-        </button>
-        <button type="button" class="bb-tab" data-family="spatial" role="tab" aria-selected="false">
-          <span class="bb-tab-label">I · 空间与光影</span> <span class="bb-tab-count">3</span>
-        </button>
-        <button type="button" class="bb-tab" data-family="layers" role="tab" aria-selected="false">
-          <span class="bb-tab-label">II · 拆层与叙事</span> <span class="bb-tab-count">3</span>
-        </button>
-        <button type="button" class="bb-tab" data-family="tactile" role="tab" aria-selected="false">
-          <span class="bb-tab-label">III · 触感与表面</span> <span class="bb-tab-count">3</span>
-        </button>
-        <button type="button" class="bb-tab" data-family="semantic" role="tab" aria-selected="false">
-          <span class="bb-tab-label">IV · 语义与建造</span> <span class="bb-tab-count">3</span>
-        </button>
-        <button type="button" class="bb-tab" data-family="vector" role="tab" aria-selected="false">
-          <span class="bb-tab-label">V · 矢量与尺度</span> <span class="bb-tab-count">3</span>
-        </button>
-      </div>
+      <!-- Capability Family Filter Tabs -->
+      <nav class="bb-filterbar" id="filterbar" aria-label="Banana 3 能力象限筛选">
+        <div class="bb-filterbar-row">
+          <div class="bb-tabs" id="family-tabs" role="tablist">
+            <button type="button" class="bb-tab is-active" data-family="all" role="tab" aria-selected="true">
+              <span class="bb-tab-label">全部</span> <span class="bb-tab-count" id="count-all">15</span>
+            </button>
+            <button type="button" class="bb-tab" data-family="spatial" role="tab" aria-selected="false">
+              <span class="bb-tab-label">I · 空间与光影</span> <span class="bb-tab-count">3</span>
+            </button>
+            <button type="button" class="bb-tab" data-family="layers" role="tab" aria-selected="false">
+              <span class="bb-tab-label">II · 拆层与叙事</span> <span class="bb-tab-count">3</span>
+            </button>
+            <button type="button" class="bb-tab" data-family="tactile" role="tab" aria-selected="false">
+              <span class="bb-tab-label">III · 触感与表面</span> <span class="bb-tab-count">3</span>
+            </button>
+            <button type="button" class="bb-tab" data-family="semantic" role="tab" aria-selected="false">
+              <span class="bb-tab-label">IV · 语义与建造</span> <span class="bb-tab-count">3</span>
+            </button>
+            <button type="button" class="bb-tab" data-family="vector" role="tab" aria-selected="false">
+              <span class="bb-tab-label">V · 矢量与尺度</span> <span class="bb-tab-count">3</span>
+            </button>
+          </div>
 
-      <div class="bb-lab-note">
-        <span class="bb-mono-chip" id="lab-chip">外潮玩画廊 × 内自适应剧场</span>
-        <span class="bb-lab-note-text" id="lab-note-text">点开卡带进入沉浸舞台，舞台底色随作品光学气质自动切换（暗房 / 工作室 / 宣纸）</span>
-      </div>
-    </nav>
+          <a class="bb-x-link" id="topbar-x-link" href="https://x.com/Fancyfreer" target="_blank" rel="noopener noreferrer" aria-label="Creator @Fancyfreer on X · 作者 X 主页" title="@Fancyfreer on X">
+            <svg class="bb-x-icon" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"/>
+            </svg>
+            <span class="bb-x-handle">@Fancyfreer</span>
+            <span class="bb-x-arr" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="bb-lab-note">
+          <span class="bb-mono-chip" id="lab-chip">外潮玩画廊 × 内自适应剧场</span>
+          <span class="bb-lab-note-text" id="lab-note-text">点开卡带进入沉浸舞台，舞台底色随作品光学气质自动切换（暗房 / 工作室 / 宣纸）</span>
+        </div>
+      </nav>
+    </div>
 
     <!-- Live Cartridge Gallery Grid -->
     <main class="bb-main">

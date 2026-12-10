@@ -152,6 +152,7 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
+      width: max-content;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -209,6 +210,11 @@
       border-color: var(--accent);
       color: #FFF4E6;
       box-shadow: 0 0 16px rgba(244, 162, 97, 0.18);
+    }
+
+    .btn.is-muted {
+      opacity: 0.65;
+      border-style: dashed;
     }
 
     .btn-mono {
@@ -387,13 +393,17 @@
         async unlock() {
           if (this.ctx) {
             if (this.ctx.state === "suspended") {
-              this.ctx.resume().catch(() => {});
+              await this.ctx.resume().catch(() => {});
             }
+            if (typeof updateHudUI === "function") updateHudUI();
             return;
           }
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
           this.ctx = new AudioCtx();
+          this.ctx.onstatechange = () => {
+            if (typeof updateHudUI === "function") updateHudUI();
+          };
 
           this.masterGain = this.ctx.createGain();
           this.masterGain.gain.value = this.muted ? 0 : 0.90;
@@ -435,8 +445,9 @@
           this.startNoiseBeds();
           this.buildAllTracks();
           if (this.ctx.state === "suspended") {
-            this.ctx.resume().catch(() => {});
+            await this.ctx.resume().catch(() => {});
           }
+          if (typeof updateHudUI === "function") updateHudUI();
         }
 
         startNoiseBeds() {
@@ -1485,6 +1496,7 @@
 
       canvas.addEventListener("pointerdown", async (e) => {
         await audio.unlock();
+        updateHudUI();
         tidyTween = null;
         const { x, y } = getPointerPos(e);
         canvas.setPointerCapture(e.pointerId);
@@ -1624,7 +1636,14 @@
         });
 
         ledDot.classList.toggle("idle", !activePlaying);
-        eqBars.classList.toggle("playing", activePlaying && audio.unlocked && !audio.muted);
+        const audioRunning = Boolean(audio.unlocked && audio.ctx && audio.ctx.state === "running");
+        const soundOn = audioRunning && !audio.muted;
+        eqBars.classList.toggle("playing", activePlaying && soundOn);
+
+        btnMute.classList.toggle("active", soundOn);
+        btnMute.classList.toggle("is-muted", audio.muted);
+        btnMute.setAttribute("aria-pressed", String(soundOn));
+        btnMute.textContent = audio.muted ? "🔇 静音" : "🔊 声音";
 
         if (!mounted) {
           statusText.innerHTML = "转盘空置 · <strong>拖入黑胶唱片开播</strong>";
@@ -1699,9 +1718,13 @@
       });
 
       btnMute.addEventListener("click", async () => {
+        const wasRunning = Boolean(audio.unlocked && audio.ctx && audio.ctx.state === "running");
         await audio.unlock();
-        audio.setMuted(!audio.muted);
-        btnMute.textContent = audio.muted ? "🔇 静音" : "🔊 声音";
+        if (!wasRunning && !audio.muted) {
+          audio.setMuted(false);
+        } else {
+          audio.setMuted(!audio.muted);
+        }
         updateHudUI();
       });
 
@@ -2103,7 +2126,7 @@
 
       function unlockVinylAudioOnGesture() {
         if (!audio.unlocked || (audio.ctx && audio.ctx.state === "suspended")) {
-          audio.unlock().catch(() => {});
+          audio.unlock().then(() => updateHudUI()).catch(() => {});
         }
       }
       window.addEventListener("pointerdown", unlockVinylAudioOnGesture, { capture: true, passive: true });
@@ -2116,7 +2139,7 @@
         initBodies();
         updateHudUI();
         showHint("抓抛黑胶与桌面奇物，拖上转盘自动落针发声");
-        audio.unlock().catch(() => {});
+        audio.unlock().then(() => updateHudUI()).catch(() => {});
         requestAnimationFrame(step);
       });
     })();

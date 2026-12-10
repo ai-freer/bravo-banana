@@ -3675,7 +3675,7 @@
       position: "fixed",
       right: "14px",
       top: isBottomRight ? "auto" : "14px",
-      bottom: isBottomRight ? "14px" : "auto",
+      bottom: isBottomRight ? "52px" : "auto",
       zIndex: "9999",
       display: "inline-flex",
       fontFamily: "system-ui, -apple-system, sans-serif"
@@ -3842,10 +3842,92 @@
     }
   });
 
+  function mountDemoXBadge() {
+    if (!document.body || document.getElementById("bb-demo-x-badge")) return;
+    const LIGHT_DEMOS = new Set([
+      "05-teapot-infinite-zoom",
+      "06-pop-up-origami-book",
+      "07-living-svg-jazz-poster",
+      "10-watertown-isometric-builder",
+      "11-misty-tea-parallax-scroll",
+      "15-camera-projection-papercraft"
+    ]);
+    const isLight = LIGHT_DEMOS.has(DEMO_ID);
+    const isPapercraft = DEMO_ID === "15-camera-projection-papercraft";
+    const isLantern = DEMO_ID === "08-lantern-night-relight";
+
+    if (!document.getElementById("bb-demo-x-style")) {
+      const style = document.createElement("style");
+      style.id = "bb-demo-x-style";
+      style.textContent =
+        "#bb-demo-x-badge{" +
+        "position:fixed;right:14px;bottom:14px;z-index:9998;" +
+        "display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 9px;" +
+        "border-radius:999px;text-decoration:none;white-space:nowrap;" +
+        "font:600 11.5px/1 'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,system-ui,sans-serif;" +
+        "letter-spacing:0.01em;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);" +
+        "transition:transform .16s ease,background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;" +
+        "}" +
+        "#bb-demo-x-badge[data-theme='dark']{" +
+        "background:rgba(14,16,22,0.74);color:rgba(244,244,245,0.88);" +
+        "border:1px solid rgba(255,255,255,0.18);box-shadow:0 6px 18px rgba(0,0,0,0.34);" +
+        "}" +
+        "#bb-demo-x-badge[data-theme='dark']:hover{" +
+        "transform:translateY(-1px);background:rgba(14,16,22,0.92);color:#FFE135;" +
+        "border-color:rgba(255,225,53,0.72);box-shadow:0 8px 22px rgba(0,0,0,0.48);" +
+        "}" +
+        "#bb-demo-x-badge[data-theme='light']{" +
+        "background:rgba(250,248,241,0.84);color:#111214;" +
+        "border:1px solid rgba(17,18,20,0.2);box-shadow:0 6px 18px rgba(17,18,20,0.12);" +
+        "}" +
+        "#bb-demo-x-badge[data-theme='light']:hover{" +
+        "transform:translateY(-1px);background:#111214;color:#FFE135;" +
+        "border-color:#111214;box-shadow:0 8px 22px rgba(17,18,20,0.22);" +
+        "}" +
+        "#bb-demo-x-badge svg{display:block;width:12px;height:12px;flex-shrink:0;}" +
+        "#bb-demo-x-badge .bb-x-arr{font-size:10.5px;opacity:0.65;}" +
+        "#bb-demo-x-badge:hover .bb-x-arr{opacity:1;}" +
+        "@media (max-width:520px){" +
+        "#bb-demo-x-badge{right:10px;bottom:10px;height:26px;padding:0 8px;gap:5px;font-size:10.5px;}" +
+        "#bb-demo-x-badge .bb-x-arr{display:none;}" +
+        "}";
+      document.head.appendChild(style);
+    }
+
+    if (isLantern) {
+      const hint = document.querySelector(".hint-badge");
+      if (hint) hint.style.bottom = "56px";
+    }
+
+    const link = document.createElement("a");
+    link.id = "bb-demo-x-badge";
+    link.href = "https://x.com/Fancyfreer";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("data-theme", isLight ? "light" : "dark");
+    link.setAttribute("aria-label", "Creator @Fancyfreer on X · 作者 X 主页");
+    link.title = "@Fancyfreer on X";
+    if (isPapercraft) {
+      link.style.bottom = "116px";
+      link.style.right = "18px";
+    }
+    link.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"/></svg>' +
+      '<span>@Fancyfreer</span>' +
+      '<span class="bb-x-arr" aria-hidden="true">↗</span>';
+
+    ["pointerdown", "pointerup", "mousedown", "touchstart", "touchend", "wheel", "click"].forEach((ev) => {
+      link.addEventListener(ev, (e) => e.stopPropagation());
+    });
+
+    document.body.appendChild(link);
+  }
+
   function boot() {
     if (document.body) {
       applyTree(document.body);
       mountStandaloneDropdown();
+      mountDemoXBadge();
     }
     observer.observe(document.documentElement, {
       childList: true,
