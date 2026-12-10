@@ -109,7 +109,7 @@ window.addEventListener("keydown", (e) => {
 });
 ```
 
-`manifest.json` 亦支持可选的 `"en"` 字段（结构镜像 `title`、`subtitle`、`summary`、`familyLabel`、`capabilities`、`gesture`、`stats`、`stage.ambienceLabel`、`stage.note`、`peel.headline`、`peel.summary` 及 `peel.items` 英文标签数组），供主站画廊与 Peel 抽屉在英文模式下使用。
+`manifest.json` 亦支持可选的多语言字段（`"en"` / `"ja"` / `"ko"` / `"es"` / `"fr"`，结构镜像 `title`、`subtitle`、`summary`、`familyLabel`、`capabilities`、`gesture`、`stats`、`stage.ambienceLabel`、`stage.note`、`peel.headline`、`peel.summary` 及 `peel.items` 译文标签数组），供主站画廊与 Peel 抽屉在对应语言模式下使用。
 
 ---
 

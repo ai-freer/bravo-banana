@@ -5,7 +5,7 @@
   "subtitle": "万物可抓 2D 刚体物理与唱机发声玩具盒",
   "summary": "在暗调胡桃木桌面自由抓抛黑胶唱片与黄铜奇物，将唱片吸合到转盘主轴并落下唱臂，即可触发 33⅓/45 RPM 切换、黑胶爆豆底噪与真实搓盘划碟发声。",
   "family": "tactile",
-  "familyLabel": "03 触感与表面",
+  "familyLabel": "III · 触感与表面",
   "capabilities": [
     "2D 刚体碰撞物理",
     "WebAudio 唱针合成器",
@@ -13,7 +13,7 @@
   ],
   "gesture": "抓抛桌面奇物 · 放上黑胶搓盘",
   "gestureIcon": "pointer",
-  "stats": "8 张透明拆件 · 2D 刚体 · WebAudio",
+  "stats": "8 张透明拆件 · Canvas 2D · 2D 刚体 · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -64,30 +64,146 @@
   },
   "en": {
     "title": "Midnight Vinyl & Curio Desk",
-    "subtitle": "2D Rigid-Body Physics & Turntable Sound Toybox",
-    "summary": "Grab and toss vinyl records and brass curios across a walnut listening desk. Drop any LP onto the spindle and lower the tonearm for 33⅓/45 RPM switching, vinyl crackle, and real-time phase scratching.",
-    "familyLabel": "03 Tactile & Surface",
+    "subtitle": "Tactile 2D Rigid-Body Physics & Playable Turntable Sandbox",
+    "summary": "Toss vinyl LPs and brass curios freely across a dark walnut listening desk. Snap any record onto the platter spindle and lower the tonearm to switch between 33⅓ and 45 RPM, hear warm vinyl crackle, and scratch tracks in real time.",
+    "familyLabel": "III · Surface & Tactility",
     "capabilities": [
       "2D Rigid-Body Collisions",
-      "WebAudio Stylus Synth",
-      "Live Scratch & RPM Switch"
+      "WebAudio Stylus Synthesizer",
+      "Live Platter Scratch & RPM Switch"
     ],
-    "gesture": "Toss Curios · Spin & Scratch LP",
-    "stats": "8 RGBA Cutouts · 2D Physics · WebAudio",
+    "gesture": "🎛️ Toss Curios · Spin & Scratch LPs",
+    "stats": "8 RGBA Cutouts · Canvas 2D · 2D Physics · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Walnut Listening Desk",
-      "note": "Deep walnut wood grain sets off the brushed brass tonearm sheen and rotating vinyl groove highlights."
+      "note": "A low-lit walnut listening bar accentuates brushed-brass tonearm highlights and spinning vinyl groove reflections."
     },
     "peel": {
-      "headline": "Walnut Deck + Brass Tonearm + Vinyl & Curio RGBA Cutouts",
-      "summary": "Every object on the desk is driven by crisp RGBA cutouts and 2D rigid-body colliders with impact foley, spindle snapping, and live stylus phase scratching.",
+      "headline": "Walnut Plinth + Articulated Brass Tonearm + Vinyl & Curio Cutouts",
+      "summary": "Every tabletop item combines a crisp RGBA cutout with a 2D rigid-body collider — supporting free throwing, material impact foley, magnetic spindle capture, and live stylus phase-scrubbing.",
       "items": [
-        "01 · Dark Walnut Desk Backdrop",
+        "01 · Dark Walnut Listening Desk",
         "02 · Turntable Plinth & Brass Platter",
-        "03 · Brass S-Shaped Tonearm",
-        "04 · Banana Jazz Vinyl LP",
-        "05 · Cyber Synth Vinyl LP",
+        "03 · Pivoting S-Shaped Brass Tonearm",
+        "04 · Banana Jazz 12-Inch Vinyl LP",
+        "05 · Cyber Synth 12-Inch Vinyl LP",
         "06 · Brass Marine Compass Curio"
+      ]
+    }
+  },
+  "ja": {
+    "title": "真夜中のアナログレコード卓",
+    "subtitle": "何でも掴める 2D 剛体物理 ＆ ターンテーブル音響トイ",
+    "summary": "深みのあるウォールナット材の机上でレコード盤や真鍮の骨董品を自在に掴んで投げ合えます。スピンドルに盤を載せてトーンアームを落とせば 33⅓/45 RPM 切替、チリパチノイズ、スクラッチ演奏が楽しめます。",
+    "familyLabel": "III · 質感と触覚",
+    "capabilities": [
+      "2D 剛体衝突物理",
+      "WebAudio 針音シンセ",
+      "スクラッチ ＆ 回転数切替"
+    ],
+    "gesture": "🎛️ 小物を投げる · 盤を載せてスクラッチ",
+    "stats": "透過パーツ 8 点 · Canvas 2D · 2D 剛体 · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "ウォールナット試聴デスク",
+      "note": "落ち着いた胡桃木の天板が、真鍮アームの金属光沢と回転するレコード溝のハイライトを美しく引き立てます。"
+    },
+    "peel": {
+      "headline": "胡桃木ターンテーブル + 真鍮アーム + レコード＆小物パーツ",
+      "summary": "机上の全アイテムは高精細な透過 RGBA 切り抜きと 2D 剛体コライダーで駆動し、投げ当て効果音・スピンドル吸着・位相スクラッチに対応します。",
+      "items": [
+        "01 · ダークウォールナット卓上背景",
+        "02 · ターンテーブル台座＆真鍮プラッター",
+        "03 · 真鍮 S字トーンアーム",
+        "04 · バナナジャズ LPレコード",
+        "05 · サイバーシンセ LPレコード",
+        "06 · 真鍮製マリンコンパス"
+      ]
+    }
+  },
+  "ko": {
+    "title": "자정의 바이닐 골동품 데스크",
+    "subtitle": "무엇이든 잡는 2D 강체 물리 & 턴테이블 사운드 토이박스",
+    "summary": "어두운 호두나무 책상 위에서 바이닐 음반과 황동 골동품을 자유롭게 잡고 던질 수 있습니다. 음반을 스핀들에 올려 톤암을 내리면 33⅓/45 RPM 전환, 아날로그 크랙클 노이즈, 실시간 스크래치 연주가 펼쳐집니다.",
+    "familyLabel": "III · 질감과 촉각",
+    "capabilities": [
+      "2D 강체 충돌 물리",
+      "WebAudio 스타일러스 신스",
+      "실시간 스크래치 & RPM 전환"
+    ],
+    "gesture": "🎛️ 소품 던지기 · 음반 올려 스크래치",
+    "stats": "투명 파츠 8종 · Canvas 2D · 2D 강체 · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "월넛 리스닝 데스크",
+      "note": "짙은 호두나무 결이 황동 톤암의 금속 광택과 회전하는 바이닐 음반 홈의 하이라이트를 돋보이게 합니다."
+    },
+    "peel": {
+      "headline": "호두나무 턴테이블 + 황동 톤암 + 바이닐·소품 RGBA 파츠",
+      "summary": "책상 위 모든 소품이 정밀 RGBA 컷아웃과 2D 강체 콜라이더로 구동되며 충돌 효과음, 스핀들 흡착, 실시간 위상 스크래치를 지원합니다.",
+      "items": [
+        "01 · 다크 월넛 책상 배경",
+        "02 · 턴테이블 베이스 & 황동 플래터",
+        "03 · 황동 S형 톤암",
+        "04 · 바나나 재즈 바이닐 LP",
+        "05 · 사이버 신스 바이닐 LP",
+        "06 · 황동 항해 나침반 소품"
+      ]
+    }
+  },
+  "es": {
+    "title": "Mesa Nocturna de Vinilos y Curiosidades",
+    "subtitle": "Física Rígida 2D Táctil y Tocadiscos Sintetizado",
+    "summary": "Agarra y lanza vinilos y curiosidades de latón sobre un escritorio de nogal oscuro. Encaja cualquier LP en el eje y baja el brazo para alternar 33⅓/45 RPM, escuchar crepitación cálida y hacer scratch en tiempo real.",
+    "familyLabel": "III · Superficie y Tacto",
+    "capabilities": [
+      "Colisiones Rígidas 2D",
+      "Sintetizador de Aguja WebAudio",
+      "Scratch en Vivo y Selector RPM"
+    ],
+    "gesture": "🎛️ Lanza Objetos · Pon un Vinilo y Haz Scratch",
+    "stats": "8 Recortes RGBA · Canvas 2D · Física 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Mesa de Escucha en Nogal",
+      "note": "La veta oscura de nogal realza el brillo cepillado del brazo de latón y los destellos en los surcos giratorios."
+    },
+    "peel": {
+      "headline": "Plinto de Nogal + Brazo de Latón + Vinilos y Curiosidades RGBA",
+      "summary": "Cada pieza del escritorio une un recorte RGBA nítido con colisionadores rígidos 2D: lanzamientos libres, sonido de impacto, acople al eje y scratch por fase.",
+      "items": [
+        "01 · Fondo de Escritorio en Nogal Oscuro",
+        "02 · Base de Tocadiscos y Plato de Latón",
+        "03 · Brazo Pivotante en S de Latón",
+        "04 · Vinilo LP Banana Jazz",
+        "05 · Vinilo LP Cyber Synth",
+        "06 · Brújula Náutica de Latón"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Bureau Nocturne Vinyles & Curiosités",
+    "subtitle": "Physique Rigide 2D Tactile & Platine Vinyle Jouable",
+    "summary": "Saisissez et lancez disques vinyles et curiosités en laiton sur un bureau en noyer sombre. Posez un 33 tours sur l'axe et abaissez le bras pour basculer 33⅓/45 RPM, entendre le crépitement et scratcher en direct.",
+    "familyLabel": "III · Surface & Tactilité",
+    "capabilities": [
+      "Collisions Rigides 2D",
+      "Synthé de Diamant WebAudio",
+      "Scratch Direct & 33/45 RPM"
+    ],
+    "gesture": "🎛️ Lancez les Objets · Posez & Scratchez",
+    "stats": "8 Découpes RGBA · Canvas 2D · Corps Rigides 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Bureau d'Écoute en Noyer",
+      "note": "Le noyer sombre sublime les reflets du bras en laiton brossé et les sillons brillants du vinyle en rotation."
+    },
+    "peel": {
+      "headline": "Platine en Noyer + Bras en Laiton + Vinyles & Objets RGBA",
+      "summary": "Chaque objet combine découpe RGBA et physique rigide 2D avec bruitages d'impact, aimantation sur l'axe et scratch de phase en temps réel.",
+      "items": [
+        "01 · Plateau de Bureau en Noyer Sombre",
+        "02 · Socle de Platine & Plateau en Laiton",
+        "03 · Bras en S Pivotant en Laiton",
+        "04 · Vinyle LP Banana Jazz",
+        "05 · Vinyle LP Cyber Synth",
+        "06 · Boussole Marine en Laiton"
       ]
     }
   }

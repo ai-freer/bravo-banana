@@ -5,7 +5,7 @@
   "subtitle": "5 幕 2.5D 景深视差叙事画卷",
   "summary": "六重青绿山水透明景深切片在温润宣纸底色上层叠呼吸，随滚轮推拉与指针轻晃穿梭于晨曦、飞瀑、茶垄、山寮与苍松之间。",
   "family": "layers",
-  "familyLabel": "02 拆层与叙事",
+  "familyLabel": "II · 拆层与叙事",
   "capabilities": [
     "6 层 2.5D 景深",
     "动态景深散焦",
@@ -13,7 +13,7 @@
   ],
   "gesture": "滚轮推进 · 指针微视差",
   "gestureIcon": "pointer",
-  "stats": "6 层 RGBA · Canvas 2D · 0 视频",
+  "stats": "6 层 RGBA · Canvas 2D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -63,31 +63,147 @@
     ]
   },
   "en": {
-    "title": "Misty Tea Pavilion",
-    "subtitle": "5-Act 2.5D Depth Parallax Narrative Scroll",
-    "summary": "Six green-landscape RGBA depth slices breathe atop warm xuan paper as scroll progression and pointer tilt glide through dawn sun, cliff waterfall, tea terraces, mountain pavilion, and foreground pines.",
-    "familyLabel": "02 Layers & Story",
+    "title": "Misty Ridge Tea House",
+    "subtitle": "Five-Act 2.5D Parallax Landscape Handscroll",
+    "summary": "Six blue-green ink landscape layers breathe over warm Xuan paper. Scroll and tilt to drift through five poetic acts — from breaking dawn and cliffside cascades to terraced tea slopes, a mid-mountain tea house, and wind-swept pines.",
+    "familyLabel": "II · Layers & Narrative",
     "capabilities": [
-      "6-Layer 2.5D Depth",
-      "Dynamic Tilt-Shift DOF",
-      "5-Act Poetic Camera"
+      "6-Plane 2.5D Ink Depth",
+      "Dynamic Tilt-Shift Bokeh",
+      "5-Act Poetic Camera Path"
     ],
-    "gesture": "Scroll Acts · Tilt Parallax",
-    "stats": "6 RGBA Layers · Canvas 2D · 0 Video",
+    "gesture": "📜 Scroll Five Acts · Tilt Parallax",
+    "stats": "6 RGBA Ink Planes · Canvas 2D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Misty Tea Scroll",
-      "note": "Blue-green landscape washes and drifting mountain mist breathe naturally over warm xuan-paper ground."
+      "note": "Classical blue-green mineral washes and drifting mountain mist breathe naturally against a warm Xuan-paper ground."
     },
     "peel": {
-      "headline": "6 Green-Ink Depth Layers × Xuan-Paper Mist",
-      "summary": "Separated from far to near into dawn sky, distant peaks, waterfall ridge, tea terraces, mid-mountain pavilion, and foreground pine, choreographed with drifting mist and tea leaves.",
+      "headline": "6 Blue-Green Ink Depth Planes × Breathing Xuan-Paper Mist",
+      "summary": "Staged from far horizon to foreground into dawn sun, distant indigo ridges, cliff cascade, terraced tea rows, mid-mountain pavilion, and welcoming pine — woven together with procedural mist, drifting tea leaves, and rack-focus blur.",
       "items": [
-        "01 · Dawn Sky & Sun (Z0)",
+        "01 · Breaking Dawn Sky & Sun (Z0)",
         "02 · Distant Indigo Peaks (Z1)",
-        "03 · Cliff Waterfall Ridge (Z2)",
-        "04 · Terraced Tea Fields (Z3)",
-        "05 · Mid-Mountain Tea Pavilion (Z4)",
-        "06 · Foreground Pine (Z5)"
+        "03 · Cliffside Cascade Ridge (Z2)",
+        "04 · Terraced Tea Slopes (Z3)",
+        "05 · Mid-Mountain Tea House (Z4)",
+        "06 · Foreground Welcoming Pine (Z5)"
+      ]
+    }
+  },
+  "ja": {
+    "title": "霧嶺の茶寮",
+    "subtitle": "五幕構成 2.5D 視差・青緑山水絵巻",
+    "summary": "温かな宣紙の地の上に六重の青緑山水レイヤーが静かに息づきます。スクロールとポインターの傾きに合わせ、朝靄の峰・崖の滝・段々茶畑・中腹の茶寮・蒼松の間を優美に巡ります。",
+    "familyLabel": "II · レイヤーと物語",
+    "capabilities": [
+      "6層 2.5D 奥行き視差",
+      "動的チルトシフト被写界深度",
+      "5幕の詩的カメラワーク"
+    ],
+    "gesture": "📜 スクロール推進 · 微視差チルト",
+    "stats": "6層 RGBA · Canvas 2D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "霧靄青緑絵巻",
+      "note": "青緑水墨の茶山と漂う山霧が、生成り宣紙の明るい余白の上で伸びやかに呼吸します。"
+    },
+    "peel": {
+      "headline": "六重の青緑山水レイヤー × 宣紙の霧気ブレス",
+      "summary": "遠景から近景へ朝陽の空・遠黛の山々・崖の滝・茶畑の段々・山腹の茶寮・前景の蒼松の6層へ分解し、流れる雲霧と舞う茶芽・被写界深度で五幕の絵巻を紡ぎます。",
+      "items": [
+        "01 · 朝曦の天光 (Z0 · Sky)",
+        "02 · 遠黛の連峰 (Z1 · Peaks)",
+        "03 · 崖壁の飛瀑 (Z2 · Cascade)",
+        "04 · 梯田の茶畝 (Z3 · Terraces)",
+        "05 · 半山の茶寮 (Z4 · Pavilion)",
+        "06 · 迎客の蒼松 (Z5 · Fore Pine)"
+      ]
+    }
+  },
+  "ko": {
+    "title": "안개 고개 다실",
+    "subtitle": "5막 2.5D 깊이 시차 청록산수 두루마리",
+    "summary": "따뜻한 선지 바탕 위에 여섯 겹의 청록산수 RGBA 레이어가 숨 쉽니다. 스크롤과 포인터 기울기에 따라 새벽 햇살, 절벽 폭포, 계단식 차밭, 산허리 다실, 푸른 소나무 사이를 시적으로 유영합니다.",
+    "familyLabel": "II · 레이어와 서사",
+    "capabilities": [
+      "6층 2.5D 깊이 시차",
+      "동적 틸트시프트 심도",
+      "5막 시적 카메라 워킹"
+    ],
+    "gesture": "📜 스크롤 진행 · 포인터 시차",
+    "stats": "6층 RGBA · Canvas 2D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "안개 청록 화첩",
+      "note": "청록 수묵 차산과 흐르는 산안개가 밝은 선지 바탕 위에서 자연스럽게 호흡하며 펼쳐집니다."
+    },
+    "peel": {
+      "headline": "여섯 겹 청록 깊이 레이어 × 선지 안개 호흡",
+      "summary": "먼 하늘부터 먼 산, 절벽 폭포, 계단식 차밭, 산중 다실, 전경 소나무까지 6개 RGBA 레이어로 나누고 구름 안개, 찻잎, 초점 이동으로 5막 두루마리를 완성했습니다.",
+      "items": [
+        "01 · 새벽 여명 하늘 (Z0)",
+        "02 · 아득한 청록 산봉우리 (Z1)",
+        "03 · 절벽 비폭 능선 (Z2)",
+        "04 · 계단식 차밭 이랑 (Z3)",
+        "05 · 산허리 다실 정자 (Z4)",
+        "06 · 전경의 푸른 소나무 (Z5)"
+      ]
+    }
+  },
+  "es": {
+    "title": "Casa de Té en la Bruma",
+    "subtitle": "Rollo Paisajístico 2.5D en Cinco Actos con Paralaje",
+    "summary": "Seis planos de paisaje tinta azul-verde respiran sobre cálido papel Xuan. Desplázate e inclina la vista para recorrer cinco actos poéticos entre el alba, la cascada, terrazas de té, el pabellón y pinos centenarios.",
+    "familyLabel": "II · Capas y Narrativa",
+    "capabilities": [
+      "6 Planos de Profundidad 2.5D",
+      "Desenfoque Dinámico Tilt-Shift",
+      "Cámara Poética en 5 Actos"
+    ],
+    "gesture": "📜 Desplaza 5 Actos · Inclina Vista",
+    "stats": "6 Planos RGBA · Canvas 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Rollo de Té y Niebla",
+      "note": "Los lavados azul-verde y la bruma de montaña respiran con naturalidad sobre papel Xuan claro."
+    },
+    "peel": {
+      "headline": "6 Planos de Profundidad en Tinta Azul-Verde × Bruma Viva",
+      "summary": "Desglosado de horizonte a primer plano: cielo del alba, picos índigo, cascada, terrazas de té, pabellón serrano y pino frontal, unidos con niebla procedural y hojas flotantes.",
+      "items": [
+        "01 · Cielo y Sol del Alba (Z0)",
+        "02 · Picos Índigo Distantes (Z1)",
+        "03 · Acantilado con Cascada (Z2)",
+        "04 · Terrazas de Té Escaladas (Z3)",
+        "05 · Casa de Té de Media Montaña (Z4)",
+        "06 · Pino de Bienvenida en Primer Plano (Z5)"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Pavillon de Thé dans la Brume",
+    "subtitle": "Rouleau Paysager 2.5D en Cinq Actes à Parallaxe",
+    "summary": "Six plans de paysage bleu-vert respirent sur un papier Xuan chaleureux. Faites défiler et inclinez pour traverser cinq actes poétiques : aube naissante, cascade, terrasses de thé, pavillon montagnard et pins.",
+    "familyLabel": "II · Couches & Récit",
+    "capabilities": [
+      "6 Plans de Profondeur 2.5D",
+      "Flou Dynamique Tilt-Shift",
+      "Travelling Poétique en 5 Actes"
+    ],
+    "gesture": "📜 Défilez 5 Actes · Inclinez le Regard",
+    "stats": "6 Plans RGBA · Canvas 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Rouleau Brume & Thé",
+      "note": "Les lavis minéraux bleu-vert et la brume alpine respirent naturellement sur un fond de papier Xuan clair."
+    },
+    "peel": {
+      "headline": "6 Plans en Lavis Bleu-Vert × Brume sur Papier Xuan",
+      "summary": "Décomposé du ciel d'aube aux crêtes lointaines, cascade, terrasses de thé, pavillon et pin d'avant-plan — animé par brume procédurale, feuilles flottantes et mise au point variable.",
+      "items": [
+        "01 · Ciel & Soleil de l'Aube (Z0)",
+        "02 · Crêtes Indigo Lointaines (Z1)",
+        "03 · Falaise & Cascade (Z2)",
+        "04 · Terrasses de Thé (Z3)",
+        "05 · Pavillon de Thé à Mi-Pente (Z4)",
+        "06 · Pin d'Avant-Plan (Z5)"
       ]
     }
   }

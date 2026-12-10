@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>午夜蓝调 · 活体矢量海报 — Bravo Banana #07</title>
+  <title>午夜蓝调 · 活体矢量海报 — Bravo Banana #05</title>
   <script src="../../shell/demo-i18n.js"></script>
   <style>
     :root {
@@ -498,7 +498,7 @@
 
   <div class="top-stamp">
     <span class="stamp-dot"></span>
-    <span>SWISS PRINT ATELIER · #07 LIVING SVG</span>
+    <span>SWISS PRINT ATELIER · #05 LIVING SVG</span>
   </div>
 
   <!-- Left Collapsible Swiss Atelier Controls -->
@@ -1027,7 +1027,7 @@
         freqData = new Uint8Array(analyser.frequencyBinCount);
 
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.72;
+        masterGain.gain.value = 0.85;
         masterGain.connect(analyser);
         analyser.connect(audioCtx.destination);
 
@@ -1184,14 +1184,7 @@
           scheduleJazzSteps();
         } else {
           autoUnlockPending = true;
-          audioCtx.resume().then(() => {
-            if (isPlayingAudio && audioCtx && audioCtx.state === "running") {
-              autoUnlockPending = false;
-              syncAudioUI();
-              nextNoteTime = audioCtx.currentTime + 0.04;
-              scheduleJazzSteps();
-            }
-          }).catch(() => {});
+          audioCtx.resume().catch(() => {});
         }
       }
 

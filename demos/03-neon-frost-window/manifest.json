@@ -1,18 +1,18 @@
 {
   "id": "03-neon-frost-window",
-  "order": 3,
+  "order": 12,
   "title": "雨夜霓虹霜窗",
   "subtitle": "凝霜涂抹与真实融水折射画布",
   "summary": "同构对齐的洁净霓虹雨街与冰霜模糊态，结合晶状冰花法线/粗糙度通道。手指划过之处冰霜融化成透明水痕，并派生受重力滑落的光学折射水珠。",
   "family": "tactile",
-  "familyLabel": "03 触感与表面",
+  "familyLabel": "III · 触感与表面",
   "capabilities": [
     "同构表面材质状态对",
     "冰晶粗糙度/法线通道",
     "重力水滴光学折射"
   ],
   "gesture": "🖌️ 涂抹擦拭融霜",
-  "stats": "3 张对齐纹理 · WebGL2 · 0 视频",
+  "stats": "3 张对齐纹理 · WebGL2 · Canvas 2D · 0 视频",
   "cover": "cover.jpg",
   "entry": "index.html",
   "stage": {
@@ -46,28 +46,132 @@
     ]
   },
   "en": {
-    "title": "Neon Rain Frost Window",
-    "subtitle": "Frost Wiping & Refractive Meltwater Canvas",
-    "summary": "Aligned clear neon rain street and frosted scatter states paired with a crystal normal/roughness channel. Wiping melts ice crystals into clear trails and spawns gravity-driven refractive droplets.",
-    "familyLabel": "03 Tactile & Surface",
+    "title": "Frostbound Neon Window",
+    "subtitle": "Tactile Frost Melting & Refractive Raindrop Canvas",
+    "summary": "Pairs a crystal-clear rainy neon street with a pixel-aligned frosted state and a crystalline normal/roughness map. Wipe your finger across the pane to melt frost into clear streaks and spawn gravity-pulled droplets that refract the streetlights beyond.",
+    "familyLabel": "III · Surface & Tactility",
     "capabilities": [
-      "Aligned Material State Pair",
-      "Crystal Normal/Roughness",
+      "Co-Registered Material States",
+      "Ice-Crystal Normal & Roughness",
       "Refractive Gravity Droplets"
     ],
-    "gesture": "🖌️ Wipe to Melt Frost",
-    "stats": "3 Aligned Textures · WebGL2 · 0 Video",
+    "gesture": "🖌️ Wipe Glass to Melt Frost",
+    "stats": "3 Aligned Surface Maps · WebGL2 · Canvas 2D · 0 Video",
     "stage": {
       "ambienceLabel": "Midnight Cabin",
-      "note": "Simulates gazing out from a warm midnight car cabin so specular meltwater trails and neon street bokeh gain tactile depth."
+      "note": "Evokes looking out from a dimly lit midnight car cabin, giving wet meltwater highlights and defocused neon bokeh convincing spatial depth."
     },
     "peel": {
-      "headline": "Clear Vista + Frosted Scatter State + Crystal Normal/Roughness",
-      "summary": "Instead of simple circular erasing, WebGL2 modulates wipe edges with crystal density for feathery frost fringes and renders live refractive water droplets.",
+      "headline": "Clear Street Plate + Frosted Scatter State + Ice-Crystal Normal/Roughness",
+      "summary": "Rather than erasing with a plain circle brush, WebGL2 modulates wipe edges against ice-crystal density for feathery frost fringes and simulates live refractive water beads across wet trails.",
       "items": [
-        "01 · Clear Rainy Neon Street",
-        "02 · Frosted Scatter Blur State",
-        "03 · Crystal Normal & Melt Mask"
+        "01 · Clear Rain-Soaked Neon Street",
+        "02 · Frosted Subsurface-Scatter State",
+        "03 · Ice-Crystal Normal & Melt-Threshold Map"
+      ]
+    }
+  },
+  "ja": {
+    "title": "雨夜ネオンの霜窓",
+    "subtitle": "霜拭き取り ＆ リアル融解水滴屈折キャンバス",
+    "summary": "同一構図のクリアな雨夜ネオン街と氷結ぼかし態に、氷晶法線・粗さマップを融合。指でなぞると氷の結晶が溶けて透明な軌跡が残り、重力で滑り落ちる水滴が背景のネオンを屈折させます。",
+    "familyLabel": "III · 質感と触覚",
+    "capabilities": [
+      "同構図マテリアル状態対",
+      "氷晶法線・粗さチャンネル",
+      "重力水滴の光学屈折"
+    ],
+    "gesture": "🖌️ なぞって霜を溶かす",
+    "stats": "整合テクスチャ 3 枚 · WebGL2 · Canvas 2D · 動画なし",
+    "stage": {
+      "ambienceLabel": "深夜の車窓",
+      "note": "深夜の暖かい車内から外を眺める暗環境を再現し、濡れた水跡のハイライトとネオンボケに自然な奥行きを与えます。"
+    },
+    "peel": {
+      "headline": "クリア夜景 + 結霜散乱態 + 氷晶法線・融解しきい値マップ",
+      "summary": "単なる丸型消しゴムではなく、氷晶密度チャンネルで拭き取り境界を変調して繊細な霜の縁を生み、濡れた領域には街並みを屈折する水滴を生成します。",
+      "items": [
+        "01 · 雨夜のネオン街（クリア実景）",
+        "02 · 結霜散乱ブラー態",
+        "03 · 氷晶法線・融解しきい値マップ"
+      ]
+    }
+  },
+  "ko": {
+    "title": "비 내리는 네온 성에 창",
+    "subtitle": "성에 닦기 & 물리 빗방울 굴절 캔버스",
+    "summary": "정밀 정합된 맑은 네온 밤거리와 성에 흐림 상태에 얼음 결정 노멀·거칠기 맵을 결합했습니다. 손끝으로 닦으면 성에가 녹아 맑은 물자국이 남고, 중력을 따라 흐르는 물방울이 네온 불빛을 굴절시킵니다.",
+    "familyLabel": "III · 질감과 촉각",
+    "capabilities": [
+      "정합 재질 상태 쌍",
+      "얼음 결정 노멀/거칠기",
+      "중력 물방울 광학 굴절"
+    ],
+    "gesture": "🖌️ 문질러 성에 녹이기",
+    "stats": "정렬 텍스처 3종 · WebGL2 · Canvas 2D · 영상 0",
+    "stage": {
+      "ambienceLabel": "심야 차창 미광",
+      "note": "한밤중 따뜻한 차 안에서 바깥을 내다보는 어두운 환경을 모사해 물기 어린 자국의 반사광과 네온 보케에 입체감을 더합니다."
+    },
+    "peel": {
+      "headline": "맑은 야경 + 성에 산란 상태 + 얼음 결정 노멀/거칠기 마스크",
+      "summary": "단순한 원형 지우기가 아니라 WebGL2가 얼음 결정 밀도로 가장자리를 변조해 섬세한 서리 결을 만들고, 젖은 부위에 실시간 굴절 물방울을 생성합니다.",
+      "items": [
+        "01 · 창밖 비 내리는 네온 거리",
+        "02 · 결빙 성에 산란 흐림 상태",
+        "03 · 얼음 결정 노멀·융해 임계 맵"
+      ]
+    }
+  },
+  "es": {
+    "title": "Ventana Helada de Neón",
+    "subtitle": "Desempañado Táctil y Gotas Refractivas por Gravedad",
+    "summary": "Combina una calle nocturna lluviosa y nítida con su estado escarchado alineado y un mapa cristalino de normales y rugosidad. Desliza para derretir la escarcha en estelas limpias con gotas que refractan el neón.",
+    "familyLabel": "III · Superficie y Tacto",
+    "capabilities": [
+      "Par de Estados Co-Registrados",
+      "Normales y Rugosidad Cristalina",
+      "Gotas Refractivas con Gravedad"
+    ],
+    "gesture": "🖌️ Desliza para Derretir Escarcha",
+    "stats": "3 Mapas Alineados · WebGL2 · Canvas 2D · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Cabina Nocturna",
+      "note": "Recrea mirar desde la cabina cálida de un coche a medianoche, dando profundidad óptica a las estelas húmedas y al bokeh de neón."
+    },
+    "peel": {
+      "headline": "Vista Nítida + Estado Escarchado + Normales de Cristal de Hielo",
+      "summary": "En lugar de borrar con un círculo plano, WebGL2 modula el borde del trazo según la densidad cristalina y genera gotas físicas que refractan la calle.",
+      "items": [
+        "01 · Calle Nocturna con Neón y Lluvia",
+        "02 · Estado Disperso con Escarcha",
+        "03 · Mapa de Normales y Umbral de Fusión"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Vitre Givrée au Néon",
+    "subtitle": "Givre Tactile & Gouttes Réfractives par Gravité",
+    "summary": "Associe une rue nocturne pluvieuse et nette à son état givré aligné ainsi qu'une carte cristalline de normales et rugosité. Essuyez la vitre pour fondre le givre et faire glisser des gouttes qui réfractent les néons.",
+    "familyLabel": "III · Surface & Tactilité",
+    "capabilities": [
+      "États Matériaux Co-Alignés",
+      "Normales & Rugosité Cristalline",
+      "Gouttes Réfractives par Gravité"
+    ],
+    "gesture": "🖌️ Essuyez pour Fondre le Givre",
+    "stats": "3 Textures Alignées · WebGL2 · Canvas 2D · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Habitacle de Minuit",
+      "note": "Restitue le regard depuis un habitacle tiède à minuit, donnant une vraie profondeur aux traînées humides et au bokeh néon."
+    },
+    "peel": {
+      "headline": "Vue Nette + État Givré + Normales de Cristaux de Glace",
+      "summary": "Au lieu d'un simple gommage circulaire, WebGL2 module les bords selon la densité cristalline pour créer des franges de givre et simule des gouttes réfractives en temps réel.",
+      "items": [
+        "01 · Rue Pluvieuse aux Néons (Nette)",
+        "02 · État Givré à Diffusion Douce",
+        "03 · Carte Normales & Seuil de Fonte"
       ]
     }
   }

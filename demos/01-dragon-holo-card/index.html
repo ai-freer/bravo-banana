@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>山海鎏金 · 应龙 — 裸眼 3D 破框全息闪卡</title>
-  <script src="../../shell/demo-i18n.js"></script>
+  <script src="../../shell/demo-i18n.js?v=20261211b"></script>
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
   <style>
     * { box-sizing: border-box; }
@@ -143,6 +143,8 @@
       left: 50%;
       bottom: 14px;
       transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100vw - 24px);
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
@@ -153,6 +155,15 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(12px);
       z-index: 20;
+    }
+    @media (max-width: 580px) {
+      .controls {
+        border-radius: 16px;
+        gap: 6px;
+      }
+      .ctrl-sep {
+        display: none;
+      }
     }
     .ctrl-btn {
       display: inline-flex;
@@ -218,7 +229,7 @@
     <button type="button" class="ctrl-btn" data-preset="1">✨ 鎏金星芒</button>
     <button type="button" class="ctrl-btn" data-preset="2">💎 棱镜碎钻</button>
     <span class="ctrl-sep" aria-hidden="true"></span>
-    <button type="button" class="ctrl-btn orbit-toggle is-active" id="auto-orbit">● 自动巡游：开</button>
+    <button type="button" class="ctrl-btn orbit-toggle is-active" id="auto-orbit" aria-pressed="true">● 自动巡游：开</button>
   </div>
 
   <script>
@@ -243,7 +254,9 @@
     let targetX = 0.25, targetY = -0.15;
     let curX = 0, curY = 0;
     let autoOrbit = true;
-    let pointerActive = false;
+    let orbitAnchor = null;
+    let orbitGraceUntil = performance.now() + 500;
+    let gyroAnchor = null;
     let preset = 0;
 
     const PRESET_THEMES = [
@@ -289,24 +302,78 @@
     });
 
     const orbitBtn = document.getElementById("auto-orbit");
-    orbitBtn.addEventListener("click", () => {
-      autoOrbit = !autoOrbit;
-      orbitBtn.classList.toggle("is-active", autoOrbit);
-      orbitBtn.textContent = autoOrbit ? "● 自动巡游：开" : "○ 自动巡游：关";
+    const sceneEl = document.getElementById("scene");
+
+    function setAutoOrbit(next) {
+      const enabled = Boolean(next);
+      autoOrbit = enabled;
+      orbitBtn.classList.toggle("is-active", enabled);
+      orbitBtn.setAttribute("aria-pressed", String(enabled));
+      orbitBtn.textContent = enabled ? "● 自动巡游：开" : "○ 自动巡游：关";
+      if (enabled) {
+        orbitAnchor = null;
+        gyroAnchor = null;
+        orbitGraceUntil = performance.now() + 500;
+      }
+    }
+
+    function updateManualTarget(clientX, clientY) {
+      targetX = (clientX / window.innerWidth - 0.5) * 2;
+      targetY = (clientY / window.innerHeight - 0.5) * 2;
+    }
+
+    orbitBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setAutoOrbit(!autoOrbit);
     });
 
     window.addEventListener("pointermove", (e) => {
-      pointerActive = true;
-      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (e.target && e.target.closest && e.target.closest(".controls")) {
+        return;
+      }
+      if (autoOrbit) {
+        if (performance.now() < orbitGraceUntil) {
+          return;
+        }
+        const overCard = e.target && e.target.closest && e.target.closest("#card-rig");
+        if (!overCard) {
+          orbitAnchor = null;
+          return;
+        }
+        if (!orbitAnchor) {
+          orbitAnchor = { x: e.clientX, y: e.clientY };
+          return;
+        }
+        if (Math.hypot(e.clientX - orbitAnchor.x, e.clientY - orbitAnchor.y) < 18) {
+          return;
+        }
+        setAutoOrbit(false);
+      }
+      updateManualTarget(e.clientX, e.clientY);
     });
-    window.addEventListener("pointerleave", () => {
-      pointerActive = false;
+
+    sceneEl.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest && e.target.closest(".controls")) {
+        return;
+      }
+      if (autoOrbit) {
+        setAutoOrbit(false);
+      }
+      updateManualTarget(e.clientX, e.clientY);
     });
 
     window.addEventListener("deviceorientation", (e) => {
       if (e.gamma !== null && e.beta !== null) {
-        pointerActive = true;
+        if (autoOrbit) {
+          if (!gyroAnchor) {
+            gyroAnchor = { gamma: e.gamma, beta: e.beta };
+            return;
+          }
+          if (Math.abs(e.gamma - gyroAnchor.gamma) < 3 && Math.abs(e.beta - gyroAnchor.beta) < 3) {
+            return;
+          }
+          setAutoOrbit(false);
+        }
         targetX = Math.max(-1, Math.min(1, e.gamma / 28));
         targetY = Math.max(-1, Math.min(1, (e.beta - 35) / 28));
       }
@@ -511,9 +578,9 @@
 
       const tick = (now) => {
         const t = now * 0.001;
-        if (autoOrbit && !pointerActive) {
-          targetX = Math.sin(t * 0.85) * 0.65;
-          targetY = Math.cos(t * 0.62) * 0.45;
+        if (autoOrbit) {
+          targetX = Math.sin(t * 0.95) * 0.72;
+          targetY = Math.cos(t * 0.68) * 0.50;
         }
         curX += (targetX - curX) * 0.1;
         curY += (targetY - curY) * 0.1;

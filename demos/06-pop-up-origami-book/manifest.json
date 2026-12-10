@@ -5,7 +5,7 @@
   "subtitle": "折痕铰链 3D 立体折纸书",
   "summary": "以暖白手造宣纸对开书页为脊轴，耦合 V 型折与箱型支撑铰链机构，拖拽即可将远山、拱桥、朱红飞檐亭台与双鹤祥云从合拢 0° 平滑立体竖起至 180°。",
   "family": "layers",
-  "familyLabel": "02 拆层与叙事",
+  "familyLabel": "II · 拆层与叙事",
   "capabilities": [
     "折痕铰链耦合运动学",
     "5 层镂空剪纸 RGBA",
@@ -13,7 +13,7 @@
   ],
   "gesture": "水平拖拽或滚轮翻折开合",
   "gestureIcon": "pointer",
-  "stats": "5 层纸雕 · CSS 3D · WebAudio",
+  "stats": "5 层纸雕 · CSS 3D · Canvas 2D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -58,30 +58,142 @@
     ]
   },
   "en": {
-    "title": "Jiangnan Pop-Up Book",
-    "subtitle": "Crease-Hinge 3D Pop-Up Origami Book",
-    "summary": "Anchored by a warm handmade washi-paper spine, coupled V-fold and box-fold hinges smoothly erect distant peaks, stone arch bridge, crimson pavilion, and twin cranes from 0° flat to 180°.",
-    "familyLabel": "02 Layers & Story",
+    "title": "Cranes Over Jiangnan · Pop-Up Book",
+    "subtitle": "Paper-Engineered Crease-Hinge 3D Pop-Up Book",
+    "summary": "Built around a warm handmade washi-paper spine, coupled V-fold and box-fold hinges unfurl distant peaks, a stone arch bridge, a crimson flying-eave pavilion, and soaring cranes smoothly from 0° closed to a full 180° spread.",
+    "familyLabel": "II · Layers & Narrative",
     "capabilities": [
-      "Crease-Hinge Kinematics",
-      "5 Cut-Paper RGBA Layers",
-      "Cast Shadows & Paper Audio"
+      "Coupled Crease-Hinge Kinematics",
+      "5 Die-Cut Paper RGBA Layers",
+      "Live Cast Shadows & Paper Foley"
     ],
-    "gesture": "Drag or Scroll to Fold",
-    "stats": "5 Paper Layers · CSS 3D · WebAudio",
+    "gesture": "📖 Drag or Scroll to Open Spread",
+    "stats": "5 Die-Cut Layers · CSS 3D · Canvas 2D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Washi Book Desk",
-      "note": "Die-cut paper fibers and cast crease shadows feel most tactile on a warm handmade paper desk."
+      "note": "Deckle-edged paper fibers and soft crease shadows feel most tactile against a warm handmade-paper reading desk."
     },
     "peel": {
-      "headline": "Dual-Page Spine × 5-Layer Cut-Paper Crease Hinges",
-      "summary": "A washi-paper spread forms the spine hinge while four die-cut paper layers rise at coupled ratios and cast soft directional shadows.",
+      "headline": "Center-Spine Hinge × 5 Die-Cut Paper Pop-Up Planes",
+      "summary": "A handmade xuan-paper double spread anchors the folding spine while four white-bordered die-cut tiers rise at coupled hinge ratios and cast soft directional shadows across the pages.",
       "items": [
-        "01 · Washi Book Spread Base",
-        "02 · Distant Gilded Mountain Ridge",
+        "01 · Handmade Xuan-Paper Book Spread",
+        "02 · Gilded Distant Mountain Silhouette",
         "03 · Jiangnan Stone Arch Bridge",
         "04 · Crimson Flying-Eave Pavilion",
-        "05 · Cranes & Auspicious Clouds"
+        "05 · Soaring Cranes & Auspicious Clouds"
+      ]
+    }
+  },
+  "ja": {
+    "title": "江南折桂 · 飛び出す絵本",
+    "subtitle": "折り目ヒンジ連動 3D 仕掛け絵本",
+    "summary": "温かな手漉き和紙の見開き背軸を基準に、V字折りと箱型支持ヒンジが連動。ドラッグ操作ひとつで遠山・石の太鼓橋・朱塗りの楼閣・舞う双鶴が 0° の閉じた状態から 180° まで滑らかに立ち上がります。",
+    "familyLabel": "II · レイヤーと物語",
+    "capabilities": [
+      "折り目ヒンジ連動機構",
+      "5層 切り絵透かし RGBA",
+      "リアルタイム投影と紙の音"
+    ],
+    "gesture": "📖 ドラッグ／スクロールで開閉",
+    "stats": "5層 紙彫り · CSS 3D · Canvas 2D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "暖木和紙の書机",
+      "note": "切り絵の紙繊維と折り目の落ち影は、温かみのある生成り和紙の書机の上で最も実物らしい手触りを見せます。"
+    },
+    "peel": {
+      "headline": "見開き背軸 × 5層 切り抜き和紙ポップアップ機構",
+      "summary": "手漉き和紙の見開きが回転軸となり、白縁取りの型抜き4層が開閉角に応じた異なるヒンジ比で立ち上がり、柔らかな紙影を落とします。",
+      "items": [
+        "01 · 手漉き和紙 見開き土台",
+        "02 · 遠山金脊シルエット",
+        "03 · 江南の石造太鼓橋",
+        "04 · 朱塗り反り屋根の楼閣",
+        "05 · 舞う仙鶴と瑞雲"
+      ]
+    }
+  },
+  "ko": {
+    "title": "강남절계 · 입체 그림책",
+    "subtitle": "접힘 힌지 연동 3D 종이공예 팝업북",
+    "summary": "따뜻한 한지 펼침면을 책등 축으로 삼아 V폴드와 박스 지지 힌지가 연동됩니다. 드래그하면 0°로 닫힌 책장에서 먼 산, 무지개다리, 붉은 누각, 쌍학이 180°까지 매끄럽게 솟아오릅니다.",
+    "familyLabel": "II · 레이어와 서사",
+    "capabilities": [
+      "접힘 힌지 연동 운동학",
+      "5층 절지 RGBA 레이어",
+      "실시간 그림자 & 종이 효과음"
+    ],
+    "gesture": "📖 드래그·스크롤로 펼치기",
+    "stats": "5층 종이 조각 · CSS 3D · Canvas 2D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "원목 한지 서안",
+      "note": "투각 한지 섬유질과 접힘 선의 음영은 부드러운 미색 원목 책상 위에서 가장 실물 같은 손맛을 전합니다."
+    },
+    "peel": {
+      "headline": "양면 책등 축 × 5층 투각 한지 힌지 팝업",
+      "summary": "수제 한지 펼침면이 중심 축을 이루고, 네 겹의 다이컷 종이 레이어가 각기 다른 힌지 비율로 기립하며 은은한 종이 그림자를 드리웁니다.",
+      "items": [
+        "01 · 수제 한지 펼침면 베이스",
+        "02 · 원산 금빛 산등성이 실루엣",
+        "03 · 강남 돌 아치교와 물결",
+        "04 · 주홍빛 추녀 누각",
+        "05 · 날아오르는 학과 상서로운 구름"
+      ]
+    }
+  },
+  "es": {
+    "title": "Grullas en Jiangnan · Libro Pop-Up",
+    "subtitle": "Libro Tridimensional con Bisagras de Pliegue 3D",
+    "summary": "Articulado sobre un lomo de papel artesanal cálido, sus pliegues en V y soportes en caja despliegan suavemente montañas lejanas, puente de piedra, pabellón carmesí y grullas desde 0° cerrado hasta 180°.",
+    "familyLabel": "II · Capas y Narrativa",
+    "capabilities": [
+      "Cinemática de Pliegues Acoplados",
+      "5 Capas Troqueladas RGBA",
+      "Sombras Proyectadas y Audio Papel"
+    ],
+    "gesture": "📖 Arrastra o Haz Scroll para Abrir",
+    "stats": "5 Capas de Papel · CSS 3D · Canvas 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Escritorio de Papel Artesanal",
+      "note": "Las fibras del papel troquelado y las sombras de cada pliegue cobran tacto real sobre un escritorio claro y cálido."
+    },
+    "peel": {
+      "headline": "Lomo Central × 5 Planos Pop-Up de Papel Troquelado",
+      "summary": "Un pliego de papel artesanal actúa como eje mientras cuatro láminas troqueladas se alzan según sus proporciones de bisagra proyectando sombras suaves.",
+      "items": [
+        "01 · Pliego Base de Papel Artesanal",
+        "02 · Silueta Dorada de Montañas Lejanas",
+        "03 · Puente de Arco de Piedra",
+        "04 · Pabellón Carmesí de Aleros Volados",
+        "05 · Grullas en Vuelo y Nubes Auspiciosas"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Grues du Jiangnan · Livre Pop-Up",
+    "subtitle": "Livre Animé 3D à Charnières Plissées",
+    "summary": "Articulé autour d'une reliure en papier artisanal chaud, un système couplé de plis en V et en boîte déploie montagnes, pont de pierre, pavillon vermillon et grues en plein vol de 0° fermé jusqu'à 180°.",
+    "familyLabel": "II · Couches & Récit",
+    "capabilities": [
+      "Cinématique de Plis Couplés",
+      "5 Découpes Papier RGBA",
+      "Ombres Portées & Bruitage Papier"
+    ],
+    "gesture": "📖 Glissez ou Scrollez pour Ouvrir",
+    "stats": "5 Couches Papier · CSS 3D · Canvas 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Bureau Papier Washi",
+      "note": "Les fibres du papier découpé et les ombres des plis prennent tout leur relief tactile sur une table claire en papier artisanal."
+    },
+    "peel": {
+      "headline": "Charnière Centrale × 5 Plans Pop-Up en Papier Découpé",
+      "summary": "Une double page en papier artisanal forme l'axe tandis que quatre découpes se redressent à des angles couplés en projetant de douces ombres.",
+      "items": [
+        "01 · Double Page en Papier Artisanal",
+        "02 · Silhouette Dorée des Monts Lointains",
+        "03 · Pont de Pierre en Arc du Jiangnan",
+        "04 · Pavillon Pourpre aux Avant-Toits",
+        "05 · Grues Célestes & Nuages Auspicieux"
       ]
     }
   }

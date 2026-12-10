@@ -5,14 +5,14 @@
   "subtitle": "裸眼 3D 破框全息闪卡",
   "summary": "单张应龙底图叠加深度、法线与局部烫金遮罩，配合破框透明前景层在 WebGL2 中实时解算薄膜干涉彩虹流光与 3D 立体悬浮。",
   "family": "spatial",
-  "familyLabel": "01 空间与光影",
+  "familyLabel": "I · 空间与光影",
   "capabilities": [
     "Depth + Normal 重打光",
     "RGBA 破框透明前景",
     "Foil Mask 薄膜干涉"
   ],
   "gesture": "🖱️ 晃动倾转追光",
-  "stats": "5 张对齐通道图 · WebGL2 · 0 视频",
+  "stats": "5 张对齐通道图 · WebGL2 · CSS 3D · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -57,30 +57,142 @@
     ]
   },
   "en": {
-    "title": "Gilded Shan-Hai · Yinglong",
-    "subtitle": "Naked-Eye 3D Pop-Out Holo Card",
-    "summary": "A single Yinglong card plate paired with depth, normal, and selective foil masks, plus an RGBA pop-out layer for real-time thin-film interference and 3D parallax.",
-    "familyLabel": "01 Space & Light",
+    "title": "Gilded Mythos · Winged Yinglong",
+    "subtitle": "Frame-Breaking 3D Holographic Foil Card",
+    "summary": "A single dragon illustration paired with aligned depth, normal, and selective gold-foil masks — topped by a frame-breaking RGBA cutout for real-time thin-film iridescence and glasses-free 3D parallax in WebGL2.",
+    "familyLabel": "I · Space & Light",
     "capabilities": [
       "Depth + Normal Relighting",
-      "RGBA Pop-Out Foreground",
-      "Foil Mask Interference"
+      "Frame-Breaking RGBA Cutout",
+      "Thin-Film Foil Diffraction"
     ],
-    "gesture": "🖱️ Tilt & Sweep Light",
-    "stats": "5 Aligned Channels · WebGL2 · 0 Video",
+    "gesture": "🖱️ Tilt to Catch the Light",
+    "stats": "5 Aligned Channel Maps · WebGL2 · CSS 3D · 0 Video",
     "stage": {
       "ambienceLabel": "Obsidian Darkroom",
-      "note": "Holographic thin-film interference and gilded highlights require a low-reflection dark backdrop to achieve physical SAR-card dynamic range."
+      "note": "Thin-film diffraction and gilded specular highlights demand a low-glare obsidian backdrop to match the dynamic contrast of collector-grade holographic foil cards."
     },
     "peel": {
-      "headline": "Card Backdrop + Depth / Normal / Foil + RGBA Pop-Out",
-      "summary": "WebGL2 samples depth parallax, Blinn-Phong normal highlights, and foil interference masks inside the frame, while the dragon head, wings, and claws float 54px forward in RGBA.",
+      "headline": "Card Backdrop + Depth / Normal / Foil Channels + Frame-Breaking RGBA Cutout",
+      "summary": "Inside the card frame, WebGL2 resolves depth parallax, Blinn-Phong normal highlights, and rainbow foil diffraction in real time — while Yinglong's head, wings, and claws hover 54px proud of the frame as an independent RGBA layer.",
       "items": [
-        "01 · Starlight Cloud Card Backdrop",
+        "01 · Astral Cloud Card Backdrop",
         "02 · Tangent-Space Normal Map",
         "03 · Relative Depth Map (Depth Z)",
-        "04 · Selective Gilded Foil Mask",
-        "05 · Pop-Out Yinglong RGBA Layer"
+        "04 · Selective Gold-Foil Diffraction Mask",
+        "05 · Frame-Breaking Yinglong Cutout (RGBA)"
+      ]
+    }
+  },
+  "ja": {
+    "title": "山海鎏金 · 応龍",
+    "subtitle": "枠を破る裸眼 3D ホログラムカード",
+    "summary": "一枚の応龍原画に深度・法線・部分箔押しマスクを重ね、枠外へ飛び出す透過RGBA前景と組み合わせて WebGL2 で薄膜干渉の虹彩と立体視差をリアルタイム演算。",
+    "familyLabel": "I · 空間と光影",
+    "capabilities": [
+      "Depth + Normal リライティング",
+      "枠外飛び出し RGBA 前景",
+      "薄膜箔押し干渉"
+    ],
+    "gesture": "🖱️ 傾けて光を追う",
+    "stats": "整合チャンネル 5 枚 · WebGL2 · CSS 3D · 動画なし",
+    "stage": {
+      "ambienceLabel": "漆黒暗室",
+      "note": "ホログラムの薄膜干渉と金箔ハイライトは、外光反射を抑えた漆黒の背景でこそ実物カードさながらのダイナミックレンジを発揮します。"
+    },
+    "peel": {
+      "headline": "カード背板 + 深度/法線/箔マスク + 枠外飛び出し RGBA 前景",
+      "summary": "カード枠内は WebGL2 が深度視差・Blinn-Phong ハイライト・虹彩干渉をリアルタイム計算し、応龍の頭部と翼・前爪は Z 軸 54px 手前に独立 RGBA レイヤーとして浮かびます。",
+      "items": [
+        "01 · 星宿暗雲カード背景板",
+        "02 · 接線空間法線マップ (Normal)",
+        "03 · 相対深度マップ (Depth Z)",
+        "04 · 部分金箔ホログラムマスク",
+        "05 · 枠外飛び出し応龍透過レイヤー"
+      ]
+    }
+  },
+  "ko": {
+    "title": "산해유금 · 응룡",
+    "subtitle": "프레임을 뚫고 나오는 무안경 3D 홀로그램 카드",
+    "summary": "단일 응룡 원화에 깊이·노멀·부분 금박 마스크를 결합하고, 프레임을 벗어나는 RGBA 전경 레이어로 WebGL2 실시간 박막 간섭 무지개 광택과 3D 시차를 구현합니다.",
+    "familyLabel": "I · 공간과 빛",
+    "capabilities": [
+      "Depth + Normal 재조명",
+      "프레임 돌파 RGBA 전경",
+      "박막 금박 회절 간섭"
+    ],
+    "gesture": "🖱️ 기울여 빛 추적",
+    "stats": "정렬 채널 5종 · WebGL2 · CSS 3D · 영상 0",
+    "stage": {
+      "ambienceLabel": "칠흑 암실",
+      "note": "홀로그램 박막 간섭과 금박 하이라이트는 반사광을 억제한 짙은 흑색 배경 위에서 실물 레어 카드 수준의 대비를 발휘합니다."
+    },
+    "peel": {
+      "headline": "카드 배경판 + 깊이/노멀/금박 채널 + 프레임 돌파 RGBA 전경",
+      "summary": "프레임 내부는 WebGL2가 깊이 시차, Blinn-Phong 정반사, 무지개 간섭을 계산하고, 응룡의 머리·날개·앞발은 Z축 54px 앞에 독립 RGBA 레이어로 떠 있습니다.",
+      "items": [
+        "01 · 성수 암운 카드 배경판",
+        "02 · 접선 공간 노멀 맵 (Normal)",
+        "03 · 상대 깊이 맵 (Depth Z)",
+        "04 · 부분 금박 홀로그램 마스크",
+        "05 · 프레임 돌파 응룡 투명 레이어"
+      ]
+    }
+  },
+  "es": {
+    "title": "Mito Dorado · Dragón Yinglong",
+    "subtitle": "Carta Holográfica 3D sin Gafas que Rompe el Marco",
+    "summary": "Una sola ilustración de Yinglong combinada con mapas alineados de profundidad, normales y máscara de lámina dorada, más un recorte RGBA que sobresale del marco con iridiscencia WebGL2 en tiempo real.",
+    "familyLabel": "I · Espacio y Luz",
+    "capabilities": [
+      "Reiluminación Depth + Normal",
+      "Recorte RGBA Fuera de Marco",
+      "Difracción de Lámina Fina"
+    ],
+    "gesture": "🖱️ Inclina para Seguir la Luz",
+    "stats": "5 Canales Alineados · WebGL2 · CSS 3D · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Cuarto Oscuro Obsidiana",
+      "note": "La interferencia de película delgada y los brillos dorados exigen un fondo negro mate para alcanzar el contraste dinámico de una carta holográfica física."
+    },
+    "peel": {
+      "headline": "Fondo de Carta + Canales Depth / Normal / Foil + Recorte RGBA",
+      "summary": "Dentro del marco, WebGL2 resuelve paralaje de profundidad, especular Blinn-Phong e iridiscencia arcoíris, mientras la cabeza, alas y garras flotan 54 px por delante en RGBA.",
+      "items": [
+        "01 · Fondo Nocturno de Nubes Astrales",
+        "02 · Mapa de Normales Tangentes (Normal)",
+        "03 · Mapa de Profundidad Relativa (Depth Z)",
+        "04 · Máscara Selectiva de Lámina Dorada",
+        "05 · Capa RGBA Yinglong Fuera de Marco"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Mythe Doré · Dragon Yinglong",
+    "subtitle": "Carte Holographique 3D Hors-Cadre sans Lunettes",
+    "summary": "Une seule illustration du dragon Yinglong enrichie de cartes de profondeur, normales et dorure sélective, surmontée d'un détourage RGBA hors-cadre animant en WebGL2 interférences irisées et parallaxe 3D.",
+    "familyLabel": "I · Espace & Lumière",
+    "capabilities": [
+      "Rééclairage Depth + Normal",
+      "Détourage RGBA Hors-Cadre",
+      "Interférence Film Mince"
+    ],
+    "gesture": "🖱️ Inclinez pour Capter la Lumière",
+    "stats": "5 Canaux Alignés · WebGL2 · CSS 3D · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Chambre Noire Obsidienne",
+      "note": "L'irisation en couche mince et les reflets dorés nécessitent un fond noir profond sans reflets pour restituer le contraste d'une carte holographique de collection."
+    },
+    "peel": {
+      "headline": "Fond de Carte + Canaux Depth / Normal / Dorure + Découpe RGBA",
+      "summary": "Dans le cadre, WebGL2 calcule parallaxe de profondeur, reflets Blinn-Phong et diffraction arc-en-ciel, tandis que tête, ailes et griffes flottent 54 px devant en RGBA.",
+      "items": [
+        "01 · Fond de Carte Nuages Astraux",
+        "02 · Carte de Normales Tangentes (Normal)",
+        "03 · Carte de Profondeur Relative (Depth Z)",
+        "04 · Masque Sélectif de Dorure Holographique",
+        "05 · Couche RGBA Yinglong Hors-Cadre"
       ]
     }
   }

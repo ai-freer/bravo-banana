@@ -8,12 +8,12 @@
   <style>
     :root {
       --bg: #0B0E13;
-      --accent: #72EFDD;
+      --accent: #6EE787;
       --panel: rgba(11, 14, 19, 0.72);
       --border: rgba(255, 255, 255, 0.11);
       --text: #EEF3F8;
       --muted: rgba(238, 243, 248, 0.58);
-      --season-glow: rgba(114, 239, 221, 0.16);
+      --season-glow: rgba(110, 231, 135, 0.18);
     }
 
     * {
@@ -208,23 +208,23 @@
       border-radius: 999px;
       background: linear-gradient(
         90deg,
-        rgba(255, 194, 214, 0.35) 0%,
-        rgba(114, 239, 221, 0.35) 33.3%,
-        rgba(244, 132, 68, 0.35) 66.7%,
-        rgba(125, 173, 255, 0.35) 100%
+        rgba(110, 231, 135, 0.34) 0%,
+        rgba(255, 107, 107, 0.34) 25%,
+        rgba(245, 184, 65, 0.34) 50%,
+        rgba(240, 246, 255, 0.38) 75%,
+        rgba(110, 231, 135, 0.34) 100%
       );
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
     }
 
     .dial-fill {
       position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
+      inset: 0;
+      width: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #FFB8D0, #72EFDD, #FF9654, #8DB8FF);
-      box-shadow: 0 0 12px rgba(114, 239, 221, 0.45);
+      background: linear-gradient(90deg, #6EE787 0%, #FF6B6B 25%, #F5B841 50%, #F0F6FF 75%, #6EE787 100%);
+      clip-path: inset(0 calc(100% - var(--fill-pct, 0%)) 0 0);
+      box-shadow: 0 0 12px var(--season-glow);
     }
 
     .dial-ticks {
@@ -260,7 +260,7 @@
       border-radius: 50%;
       background: #FFFFFF;
       border: 2.5px solid var(--accent);
-      box-shadow: 0 0 16px rgba(114, 239, 221, 0.7), 0 2px 6px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0 16px var(--season-glow), 0 2px 6px rgba(0, 0, 0, 0.6);
       pointer-events: none;
       transition: transform 0.12s ease;
     }
@@ -317,15 +317,15 @@
     }
 
     .btn.active {
-      background: rgba(114, 239, 221, 0.16);
-      border-color: rgba(114, 239, 221, 0.65);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 65%, transparent);
       color: var(--accent);
-      box-shadow: 0 0 14px rgba(114, 239, 221, 0.18);
+      box-shadow: 0 0 14px var(--season-glow);
     }
 
     .btn-swatch {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       display: inline-block;
     }
@@ -420,8 +420,9 @@
           <div class="dial-fill" id="dial-fill"></div>
           <div class="dial-ticks">
             <span class="dial-tick reached" style="left:0%"></span>
-            <span class="dial-tick" style="left:33.33%"></span>
-            <span class="dial-tick" style="left:66.67%"></span>
+            <span class="dial-tick" style="left:25%"></span>
+            <span class="dial-tick" style="left:50%"></span>
+            <span class="dial-tick" style="left:75%"></span>
             <span class="dial-tick" style="left:100%"></span>
           </div>
           <div class="dial-thumb" id="dial-thumb"></div>
@@ -432,10 +433,10 @@
 
     <div class="controls-row">
       <div class="season-presets">
-        <button class="btn active" data-season="0" title="春晓 (1)"><span class="btn-swatch" style="background:#FFB8D0"></span>春晓</button>
-        <button class="btn" data-season="0.3333" title="夏霖 (2)"><span class="btn-swatch" style="background:#72EFDD"></span>夏霖</button>
-        <button class="btn" data-season="0.6667" title="秋暝 (3)"><span class="btn-swatch" style="background:#FF9654"></span>秋暝</button>
-        <button class="btn" data-season="1" title="冬夜 (4)"><span class="btn-swatch" style="background:#8DB8FF"></span>冬夜</button>
+        <button class="btn active" data-season="0" title="春晓 (1)"><span class="btn-swatch" style="background:#6EE787"></span>春晓</button>
+        <button class="btn" data-season="0.25" title="夏霖 (2)"><span class="btn-swatch" style="background:#FF6B6B"></span>夏霖</button>
+        <button class="btn" data-season="0.5" title="秋暝 (3)"><span class="btn-swatch" style="background:#F5B841"></span>秋暝</button>
+        <button class="btn" data-season="0.75" title="冬夜 (4)"><span class="btn-swatch" style="background:#F0F6FF"></span>冬夜</button>
       </div>
 
       <div class="tool-toggles">
@@ -468,25 +469,24 @@
     });
 
     const ASSETS = [
-      "assets/01_spring_dawn.jpg",
-      "assets/02_summer_rain.jpg",
-      "assets/03_autumn_dusk.jpg",
-      "assets/04_winter_night.jpg",
-      "assets/surface_snow_glow_mask.png"
+      "assets/01_spring_dawn.jpg?v=2",
+      "assets/02_summer_rain.jpg?v=2",
+      "assets/03_autumn_dusk.jpg?v=2",
+      "assets/04_winter_night.jpg?v=2",
+      "assets/surface_snow_glow_mask.png?v=2"
     ];
 
     const SEASONS = [
-      { t: 0.0,    name: "春晓 · 清明樱落", color: "#FFB8D0", glow: "rgba(255, 184, 208, 0.16)" },
-      { t: 0.3333, name: "夏霖 · 芒种听雨", color: "#72EFDD", glow: "rgba(114, 239, 221, 0.16)" },
-      { t: 0.6667, name: "秋暝 · 霜降枫燃", color: "#FF9654", glow: "rgba(255, 150, 84, 0.18)" },
-      { t: 1.0,    name: "冬夜 · 大雪映灯", color: "#8DB8FF", glow: "rgba(141, 184, 255, 0.18)" }
+      { t: 0.0,  name: "春晓 · 清明樱落", color: "#6EE787", glow: "rgba(110, 231, 135, 0.22)" },
+      { t: 0.25, name: "夏霖 · 芒种听雨", color: "#FF6B6B", glow: "rgba(255, 107, 107, 0.22)" },
+      { t: 0.5,  name: "秋暝 · 霜降枫燃", color: "#F5B841", glow: "rgba(245, 184, 65, 0.22)" },
+      { t: 0.75, name: "冬夜 · 大雪映灯", color: "#F0F6FF", glow: "rgba(240, 246, 255, 0.24)" }
     ];
 
     const state = {
       t: 0.0,
       targetT: 0.0,
       autoPlay: false,
-      autoDir: 1,
       sliceMode: false,
       particlesOn: true,
       audioOn: true,
@@ -562,6 +562,11 @@
         return fract(p.x * p.y);
       }
 
+      float circDist(float a, float b) {
+        float d = abs(a - b);
+        return min(d, 1.0 - d);
+      }
+
       // Apply subtle depth parallax & lake ripple distortion
       vec2 computeSampleUv(vec2 baseUv, float localT) {
         vec4 m0 = texture(uMask, baseUv);
@@ -573,8 +578,9 @@
         vec2 uv = baseUv + uParallax * depthWeight;
         uv = clamp(uv, vec2(0.003), vec2(0.997));
 
-        // Lake horizontal ripple + rain impact rings in Summer Rain (around t=0.333)
-        float summerWeight = max(0.0, 1.0 - abs(localT - 0.3333) * 4.0);
+        // Lake horizontal ripple + rain impact rings in Summer Rain (around t=0.25)
+        float p = fract(localT);
+        float summerWeight = max(0.0, 1.0 - circDist(p, 0.25) * 4.0);
         float breezeWave = sin(uv.y * 195.0 - uTime * 2.1 + sin(uv.x * 26.0 + uTime * 0.7)) * 0.0011;
         float shimmerWave = cos(uv.y * 320.0 + uTime * 3.2 - uv.x * 18.0) * 0.0005;
 
@@ -594,7 +600,8 @@
       }
 
       vec3 evaluateSeasonColor(vec2 baseUv, float t) {
-        vec2 uv = computeSampleUv(baseUv, t);
+        float p = fract(t);
+        vec2 uv = computeSampleUv(baseUv, p);
         vec3 mask = texture(uMask, uv).rgb;
         float snowM = mask.r;
         float glowM = mask.g;
@@ -606,30 +613,36 @@
         vec3 c3 = texture(uWinter, uv).rgb;
 
         vec3 col;
-        if (t < 0.333333) {
-          float k = smoothstep(0.0, 1.0, t / 0.333333);
-          // Canopy/foliage transitions slightly ahead of ambient tone
+        if (p < 0.25) {
+          float k = smoothstep(0.0, 1.0, p / 0.25);
           col = mix(c0, c1, k);
-        } else if (t < 0.666667) {
-          float k = smoothstep(0.0, 1.0, (t - 0.333333) / 0.333333);
+        } else if (p < 0.50) {
+          float k = smoothstep(0.0, 1.0, (p - 0.25) / 0.25);
           col = mix(c1, c2, k);
-        } else {
-          float k = smoothstep(0.0, 1.0, (t - 0.666667) / 0.333333);
+        } else if (p < 0.75) {
+          float k = smoothstep(0.0, 1.0, (p - 0.50) / 0.25);
           // Directional snow accumulation: high snowM (roof/top ledges) turns snowy first!
           float snowLead = clamp(k * 1.45 - (1.0 - snowM) * 0.42, 0.0, 1.0);
           float blendFactor = mix(k, smoothstep(0.0, 1.0, snowLead), snowM * 0.88);
           col = mix(c2, c3, blendFactor);
+        } else {
+          float k = smoothstep(0.0, 1.0, (p - 0.75) / 0.25);
+          // Directional spring thaw from winter snow back to spring dawn
+          float thawLead = clamp(k * 1.38 - snowM * 0.36, 0.0, 1.0);
+          float blendFactor = mix(k, smoothstep(0.0, 1.0, thawLead), snowM * 0.82);
+          col = mix(c3, c0, blendFactor);
         }
 
-        // Dynamic shoji warm lantern breathe at dusk & winter night
-        float duskGlow = smoothstep(0.45, 0.72, t);
-        float nightGlow = smoothstep(0.75, 0.98, t);
-        float flicker = 0.94 + 0.06 * sin(uTime * 2.4 + sin(uTime * 5.7) * 0.5);
-        float extraGlow = glowM * (0.14 * duskGlow + 0.24 * nightGlow) * flicker;
-        col += vec3(1.0, 0.66, 0.24) * extraGlow * (0.5 + 0.5 * (1.0 - lakeM));
+        // Dynamic shoji warm lantern breathe at dusk & winter night (preserving dark wood lattice)
+        float duskGlow = max(0.0, 1.0 - circDist(p, 0.50) * 4.0);
+        float nightGlow = max(0.0, 1.0 - circDist(p, 0.75) * 4.0);
+        float flicker = 0.92 + 0.08 * sin(uTime * 2.2 + sin(uTime * 5.3) * 0.45);
+        float paperLum = smoothstep(0.14, 0.52, dot(col, vec3(0.299, 0.587, 0.114)));
+        float extraGlow = glowM * paperLum * (0.06 * duskGlow + 0.11 * nightGlow) * flicker;
+        col += vec3(1.0, 0.64, 0.24) * extraGlow * (1.0 - col * 0.65) * (0.55 + 0.45 * (1.0 - lakeM));
 
         // Subtle cool rain specular sheen on water in summer
-        float rainPeak = max(0.0, 1.0 - abs(t - 0.3333) * 4.5);
+        float rainPeak = max(0.0, 1.0 - circDist(p, 0.25) * 4.2);
         float sheen = sin(uv.x * 90.0 + uv.y * 40.0 - uTime * 3.0) * 0.5 + 0.5;
         col += vec3(0.48, 0.78, 0.84) * lakeM * rainPeak * sheen * 0.035;
 
@@ -646,7 +659,7 @@
         float b1 = uBounds.x;
         float b2 = uBounds.y;
         float b3 = uBounds.z;
-        float sliceT = uv.x < b1 ? 0.0 : (uv.x < b2 ? 0.333333 : (uv.x < b3 ? 0.666667 : 1.0));
+        float sliceT = uv.x < b1 ? 0.0 : (uv.x < b2 ? 0.25 : (uv.x < b3 ? 0.50 : 0.75));
         vec3 sliceCol = evaluateSeasonColor(uv, sliceT);
 
         // Crisp luminous hairline seams on slice boundaries
@@ -746,17 +759,18 @@
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         // Determine local seasonal t (supports 4-column accordion seamlessly!)
-        let lt = state.t;
+        let lt = wrapPhase(state.t);
         if (state.sliceMix > 0.5) {
           const b = state.bounds;
-          lt = p.x < b[0] ? 0.0 : p.x < b[1] ? 0.3333 : p.x < b[2] ? 0.6667 : 1.0;
+          lt = p.x < b[0] ? 0.0 : p.x < b[1] ? 0.25 : p.x < b[2] ? 0.5 : 0.75;
         }
 
-        // Smooth season weights: spring, summer, autumn, winter
-        const wSpring = Math.max(0, 1 - Math.abs(lt - 0.0) * 3.0);
-        const wSummer = Math.max(0, 1 - Math.abs(lt - 0.3333) * 3.0);
-        const wAutumn = Math.max(0, 1 - Math.abs(lt - 0.6667) * 3.0);
-        const wWinter = Math.max(0, 1 - Math.abs(lt - 1.0) * 3.0);
+        // Smooth circular season weights: spring, summer, autumn, winter
+        const sw = getSeasonWeights(lt);
+        const wSpring = sw.spring;
+        const wSummer = sw.summer;
+        const wAutumn = sw.autumn;
+        const wWinter = sw.winter;
 
         // Physics per season
         const wind = (state.smoothPX - 0.5) * 0.14;
@@ -873,25 +887,37 @@
     // --- Synthesized WebAudio 4-Season Acoustic Worlds (Zero external files) ---
     let audioCtx = null;
     let audioGain = null;
-    let brookFilter = null;
-    let brookGain = null;
-    let rainFilter = null;
-    let rainGain = null;
-    let rainShimmerGain = null;
+    let cleanNoiseBuf = null;
+    let brookBodyGain = null;
+    let brookTrickleGain = null;
+    let rainBodyGain = null;
+    let rainMistGain = null;
     let autumnBreezeGain = null;
     let winterWindFilter = null;
     let winterWindGain = null;
     let accentTimer = null;
     let cricketTimer = null;
     let accentTick = 0;
+    let inSummerZone = false;
+    let lastThunderAt = -10;
     let autoUnlockPending = false;
 
+    function wrapPhase(t) {
+      return ((t % 1) + 1) % 1;
+    }
+
+    function circDist(a, b) {
+      const d = Math.abs(wrapPhase(a - b));
+      return Math.min(d, 1 - d);
+    }
+
     function getSeasonWeights(t) {
+      const p = wrapPhase(t);
       return {
-        spring: Math.max(0, 1 - t * 3.1),
-        summer: Math.max(0, 1 - Math.abs(t - 0.3333) * 3.2),
-        autumn: Math.max(0, 1 - Math.abs(t - 0.6667) * 3.2),
-        winter: Math.max(0, 1 - (1.0 - t) * 3.1)
+        spring: Math.max(0, 1 - circDist(p, 0.0) * 4.0),
+        summer: Math.max(0, 1 - circDist(p, 0.25) * 4.0),
+        autumn: Math.max(0, 1 - circDist(p, 0.5) * 4.0),
+        winter: Math.max(0, 1 - circDist(p, 0.75) * 4.0)
       };
     }
 
@@ -916,97 +942,297 @@
       }
     }
 
+    function triggerDistantThunder(startTime, scale, summerWeight) {
+      if (!state.audioOn || !audioCtx || audioCtx.state !== "running" || !audioGain || !cleanNoiseBuf) return;
+      const offset = Math.random() * 2.8;
+
+      // Layer A: Deep rolling thunder noise body (480 Hz -> 115 Hz sweep)
+      const thSrc = audioCtx.createBufferSource();
+      const thLp = audioCtx.createBiquadFilter();
+      const thG = audioCtx.createGain();
+      thSrc.buffer = cleanNoiseBuf;
+      thSrc.loop = true;
+      thLp.type = "lowpass";
+      thLp.Q.setValueAtTime(1.6, startTime);
+      thLp.frequency.setValueAtTime(480, startTime);
+      thLp.frequency.exponentialRampToValueAtTime(115, startTime + 2.6);
+
+      const peak1 = Math.max(0.0002, 1.85 * scale * summerWeight);
+      const dip = Math.max(0.0002, 0.72 * scale * summerWeight);
+      const peak2 = Math.max(0.0002, 1.45 * scale * summerWeight);
+      thG.gain.setValueAtTime(0.0001, startTime);
+      thG.gain.linearRampToValueAtTime(peak1, startTime + 0.16);
+      thG.gain.linearRampToValueAtTime(dip, startTime + 0.62);
+      thG.gain.linearRampToValueAtTime(peak2, startTime + 1.05);
+      thG.gain.exponentialRampToValueAtTime(0.0001, startTime + 2.65);
+
+      thSrc.connect(thLp).connect(thG).connect(audioGain);
+      thSrc.start(startTime, offset);
+      thSrc.stop(startTime + 2.7);
+
+      // Layer B: Muffled distant sky-crack onset so thunder reads cleanly over rain on small speakers
+      const crSrc = audioCtx.createBufferSource();
+      const crBp = audioCtx.createBiquadFilter();
+      const crG = audioCtx.createGain();
+      crSrc.buffer = cleanNoiseBuf;
+      crSrc.loop = true;
+      crBp.type = "bandpass";
+      crBp.Q.setValueAtTime(1.2, startTime);
+      crBp.frequency.setValueAtTime(820, startTime);
+      crBp.frequency.exponentialRampToValueAtTime(260, startTime + 0.50);
+      crG.gain.setValueAtTime(0.0001, startTime);
+      crG.gain.linearRampToValueAtTime(Math.max(0.0002, 0.95 * scale * summerWeight), startTime + 0.05);
+      crG.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.52);
+      crSrc.connect(crBp).connect(crG).connect(audioGain);
+      crSrc.start(startTime, (offset + 1.3) % 5.5);
+      crSrc.stop(startTime + 0.55);
+
+      // Layer C: Subtle warm low-mid windowpane resonance
+      const resOsc = audioCtx.createOscillator();
+      const resLp = audioCtx.createBiquadFilter();
+      const resG = audioCtx.createGain();
+      resOsc.type = "triangle";
+      resOsc.frequency.setValueAtTime(108, startTime);
+      resOsc.frequency.exponentialRampToValueAtTime(58, startTime + 1.85);
+      resLp.type = "lowpass";
+      resLp.frequency.setValueAtTime(180, startTime);
+      resG.gain.setValueAtTime(0.0001, startTime);
+      resG.gain.linearRampToValueAtTime(Math.max(0.0002, 0.24 * scale * summerWeight), startTime + 0.18);
+      resG.gain.exponentialRampToValueAtTime(0.0001, startTime + 1.9);
+      resOsc.connect(resLp).connect(resG).connect(audioGain);
+      resOsc.start(startTime);
+      resOsc.stop(startTime + 1.95);
+    }
+
+    function scheduleSummerThunderPair(delaySec, primaryScale, summerWeight) {
+      if (!audioCtx || audioCtx.state !== "running" || !state.audioOn) return;
+      const now = audioCtx.currentTime;
+      triggerDistantThunder(now + delaySec, primaryScale, summerWeight);
+      if (Math.random() < 0.65) {
+        triggerDistantThunder(now + delaySec + 1.45, primaryScale * 0.62, summerWeight);
+      }
+    }
+
     function playSeasonalAccent() {
       if (!state.audioOn || !audioCtx || audioCtx.state !== "running" || !audioGain) return;
       accentTick++;
       const now = audioCtx.currentTime;
       const w = getSeasonWeights(state.t);
 
-      // 1. SPRING: frequent warbling songbirds + occasional glass wind-chime
+      // 1. SPRING: lively brook bubbles + rich morning songbird choir + iconic cuckoo + 3-note wind-chime cascade
       if (w.spring > 0.18) {
-        const notes = [
-          [2150, 2950, 0.00, 0.08],
-          [2450, 3150, 0.11, 0.09],
-          [2680, 2280, 0.23, 0.11]
-        ];
-        notes.forEach(([f0, f1, off, dur]) => {
+        // Gentle resonant mountain-brook bubbles
+        const bubbleCount = 2 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < bubbleCount; i++) {
+          const t0 = now + 0.06 + Math.random() * 0.82;
+          const dur = 0.036 + Math.random() * 0.018;
+          const f0 = 340 + Math.random() * 260;
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(f0, now + off);
-          osc.frequency.exponentialRampToValueAtTime(f1, now + off + dur * 0.85);
-          g.gain.setValueAtTime(0.0001, now + off);
-          g.gain.exponentialRampToValueAtTime(0.20 * w.spring, now + off + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+          osc.frequency.setValueAtTime(f0, t0);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 1.42, t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (0.055 + Math.random() * 0.03) * w.spring), t0 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.012);
           osc.connect(g).connect(audioGain);
-          osc.start(now + off);
-          osc.stop(now + off + dur + 0.02);
-        });
-        if (accentTick % 4 === 0) {
-          [1318.5, 1568.0].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        }
+
+        // Expressive Spring morning songbirds (Oriole / Thrush / Swallow / Warbler)
+        if (Math.random() < 0.88) {
+          const motifs = [
+            [[1780, 2240, 0.00, 0.10], [2180, 2680, 0.12, 0.11], [2520, 2120, 0.25, 0.13]],
+            [[2220, 2760, 0.00, 0.11], [2680, 1960, 0.13, 0.15]],
+            [[2560, 2980, 0.00, 0.065], [2740, 2380, 0.085, 0.085], [2860, 3120, 0.20, 0.07]],
+            [[2120, 2480, 0.00, 0.06], [2340, 2640, 0.075, 0.06], [2480, 2780, 0.15, 0.06], [2640, 2260, 0.23, 0.10]]
+          ];
+          const motif = motifs[Math.floor(Math.random() * motifs.length)];
+          const phraseOffset = 0.04 + Math.random() * 0.28;
+          const pitchShift = 0.90 + Math.random() * 0.22;
+          const basePeak = (0.15 + Math.random() * 0.05) * w.spring;
+
+          const birdLp = audioCtx.createBiquadFilter();
+          birdLp.type = "lowpass";
+          birdLp.frequency.value = 4200;
+          birdLp.Q.value = 0.6;
+          birdLp.connect(audioGain);
+
+          const vibFreq = 26 + Math.random() * 12;
+          const vibDepth = 38 + Math.random() * 32;
+
+          motif.forEach(([f0, f1, relOff, dur]) => {
+            const sf0 = f0 * pitchShift;
+            const sf1 = f1 * pitchShift;
+            [0, 1].forEach((tap) => {
+              const t0 = now + phraseOffset + relOff + tap * 0.15;
+              const pk = Math.max(0.0002, tap === 0 ? basePeak : basePeak * 0.28);
+
+              const osc = audioCtx.createOscillator();
+              const vib = audioCtx.createOscillator();
+              const vibGain = audioCtx.createGain();
+              const g = audioCtx.createGain();
+
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(sf0, t0);
+              osc.frequency.exponentialRampToValueAtTime(sf1, t0 + dur * 0.88);
+
+              vib.type = "sine";
+              vib.frequency.setValueAtTime(vibFreq, t0);
+              vibGain.gain.setValueAtTime(vibDepth, t0);
+              vib.connect(vibGain).connect(osc.frequency);
+
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(pk, t0 + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+              osc.connect(g).connect(birdLp);
+              osc.start(t0);
+              vib.start(t0);
+              osc.stop(t0 + dur + 0.02);
+              vib.stop(t0 + dur + 0.02);
+            });
+          });
+        }
+
+        // Iconic Spring cuckoo two-note call (布谷声: G5 -> E5 hollow flute + valley echo)
+        if (accentTick % 4 === 1) {
+          const cuckooNotes = [
+            [783.99, 0.14, 0.14],
+            [659.25, 0.36, 0.22]
+          ];
+          const cuckooLp = audioCtx.createBiquadFilter();
+          cuckooLp.type = "lowpass";
+          cuckooLp.frequency.value = 1600;
+          cuckooLp.Q.value = 0.7;
+          cuckooLp.connect(audioGain);
+
+          cuckooNotes.forEach(([freq, relOff, dur]) => {
+            [0, 1].forEach((tap) => {
+              const t0 = now + relOff + tap * 0.22;
+              const pk = Math.max(0.0002, (tap === 0 ? 0.15 : 0.045) * w.spring);
+              const osc = audioCtx.createOscillator();
+              const tri = audioCtx.createOscillator();
+              const triG = audioCtx.createGain();
+              const g = audioCtx.createGain();
+              osc.type = "sine";
+              tri.type = "triangle";
+              osc.frequency.setValueAtTime(freq, t0);
+              osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + dur);
+              tri.frequency.setValueAtTime(freq, t0);
+              tri.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + dur);
+              triG.gain.setValueAtTime(0.24, t0);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(pk, t0 + 0.028);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+              osc.connect(g);
+              tri.connect(triG).connect(g);
+              g.connect(cuckooLp);
+              osc.start(t0);
+              tri.start(t0);
+              osc.stop(t0 + dur + 0.02);
+              tri.stop(t0 + dur + 0.02);
+            });
+          });
+        }
+
+        // Breezy 3-note pentatonic wind-chime cascade
+        if (accentTick % 3 === 0) {
+          const cascades = [
+            [587.33, 659.25, 880.0],
+            [659.25, 783.99, 987.77],
+            [783.99, 880.0, 1174.66]
+          ];
+          const chord = cascades[Math.floor(Math.random() * cascades.length)];
+          chord.forEach((freq, idx) => {
+            const t0 = now + 0.24 + idx * 0.13;
+            const fund = audioCtx.createOscillator();
+            const h2 = audioCtx.createOscillator();
+            const over = audioCtx.createOscillator();
+            const h2G = audioCtx.createGain();
+            const overG = audioCtx.createGain();
             const g = audioCtx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(freq, now + 0.35 + idx * 0.12);
-            g.gain.setValueAtTime(0.0001, now + 0.35 + idx * 0.12);
-            g.gain.exponentialRampToValueAtTime(0.11 * w.spring, now + 0.37 + idx * 0.12);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 1.55 + idx * 0.12);
-            osc.connect(g).connect(audioGain);
-            osc.start(now + 0.35 + idx * 0.12);
-            osc.stop(now + 1.7 + idx * 0.12);
+            fund.type = "sine";
+            h2.type = "sine";
+            over.type = "sine";
+            fund.frequency.setValueAtTime(freq, t0);
+            h2.frequency.setValueAtTime(freq * 2.0, t0);
+            over.frequency.setValueAtTime(freq * 2.756, t0);
+            h2G.gain.setValueAtTime(0.22, t0);
+            overG.gain.setValueAtTime(0.14, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.125 * w.spring), t0 + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.1);
+            fund.connect(g);
+            h2.connect(h2G).connect(g);
+            over.connect(overG).connect(g);
+            g.connect(audioGain);
+            fund.start(t0);
+            h2.start(t0);
+            over.start(t0);
+            fund.stop(t0 + 2.15);
+            h2.stop(t0 + 2.15);
+            over.stop(t0 + 2.15);
           });
         }
       }
 
-      // 2. SUMMER: rapid eaves water droplets + occasional pond frog croak & distant warm thunder
+      // 2. SUMMER: natural rain micro-droplets + warm formant pond frog + rolling filtered noise thunder
       if (w.summer > 0.18) {
-        const drops = [0, 0.42];
-        drops.forEach((off) => {
+        const dropCount = 3 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < dropCount; i++) {
+          const off = 0.04 + Math.random() * 0.92;
+          const dur = 0.028 + Math.random() * 0.016;
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
           osc.type = "sine";
-          const fStart = 540 + Math.random() * 140;
+          const fStart = 950 + Math.random() * 500;
           osc.frequency.setValueAtTime(fStart, now + off);
-          osc.frequency.exponentialRampToValueAtTime(fStart * 1.75, now + off + 0.06);
+          osc.frequency.exponentialRampToValueAtTime(fStart * 1.55, now + off + dur);
           g.gain.setValueAtTime(0.0001, now + off);
-          g.gain.exponentialRampToValueAtTime(0.18 * w.summer, now + off + 0.008);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.12);
+          g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (0.04 + Math.random() * 0.03) * w.summer), now + off + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + off + dur + 0.008);
           osc.connect(g).connect(audioGain);
           osc.start(now + off);
-          osc.stop(now + off + 0.14);
-        });
-        if (accentTick % 3 === 0) {
-          // Pond frog double-croak (蛙鸣)
-          [0.12, 0.30].forEach((off) => {
-            const osc = audioCtx.createOscillator();
-            const lp = audioCtx.createBiquadFilter();
-            const g = audioCtx.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(195, now + off);
-            osc.frequency.exponentialRampToValueAtTime(145, now + off + 0.11);
-            lp.type = "lowpass";
-            lp.frequency.value = 620;
-            g.gain.setValueAtTime(0.0001, now + off);
-            g.gain.exponentialRampToValueAtTime(0.14 * w.summer, now + off + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.13);
-            osc.connect(lp).connect(g).connect(audioGain);
-            osc.start(now + off);
-            osc.stop(now + off + 0.15);
-          });
+          osc.stop(now + off + dur + 0.015);
         }
-        if (accentTick % 6 === 0) {
-          // Distant warm summer thunder swell
-          const thOsc = audioCtx.createOscillator();
-          const thG = audioCtx.createGain();
-          thOsc.type = "triangle";
-          thOsc.frequency.setValueAtTime(64, now);
-          thOsc.frequency.exponentialRampToValueAtTime(42, now + 1.8);
-          thG.gain.setValueAtTime(0.0001, now);
-          thG.gain.linearRampToValueAtTime(0.24 * w.summer, now + 0.35);
-          thG.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
-          thOsc.connect(thG).connect(audioGain);
-          thOsc.start(now);
-          thOsc.stop(now + 2.2);
+
+        if (accentTick % 5 === 2) {
+          // Warm formant pond frog double-croak (pulsed triangle + resonant 480 Hz formant)
+          [0.14, 0.34].forEach((off) => {
+            const t0 = now + off;
+            const osc = audioCtx.createOscillator();
+            const pulseLfo = audioCtx.createOscillator();
+            const pulseDepth = audioCtx.createGain();
+            const amGain = audioCtx.createGain();
+            const formant = audioCtx.createBiquadFilter();
+            const g = audioCtx.createGain();
+
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(170, t0);
+            osc.frequency.exponentialRampToValueAtTime(138, t0 + 0.13);
+
+            formant.type = "bandpass";
+            formant.frequency.setValueAtTime(480, t0);
+            formant.Q.setValueAtTime(3.2, t0);
+
+            pulseLfo.type = "sine";
+            pulseLfo.frequency.setValueAtTime(24, t0);
+            amGain.gain.setValueAtTime(0.55, t0);
+            pulseDepth.gain.setValueAtTime(0.45, t0);
+            pulseLfo.connect(pulseDepth).connect(amGain.gain);
+
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.075 * w.summer), t0 + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+
+            osc.connect(formant).connect(amGain).connect(g).connect(audioGain);
+            osc.start(t0);
+            pulseLfo.start(t0);
+            osc.stop(t0 + 0.16);
+            pulseLfo.stop(t0 + 0.16);
+          });
         }
       }
 
@@ -1070,9 +1296,15 @@
       audioCtx = new AC();
       audioGain = audioCtx.createGain();
       audioGain.gain.value = 0.0;
-      audioGain.connect(audioCtx.destination);
+      const masterComp = audioCtx.createDynamicsCompressor();
+      masterComp.threshold.value = -8;
+      masterComp.knee.value = 12;
+      masterComp.ratio.value = 4;
+      masterComp.attack.value = 0.005;
+      masterComp.release.value = 0.15;
+      audioGain.connect(masterComp).connect(audioCtx.destination);
 
-      // Seamless 3s pink-ish noise buffer with 0.08s head/tail crossfade
+      // Seamless 3s pink-ish noise buffer (preserved for Autumn & Winter)
       const sr = audioCtx.sampleRate;
       const bufSize = sr * 3;
       const fadeLen = Math.floor(sr * 0.08);
@@ -1091,44 +1323,89 @@
         data[i] = data[i] * k + data[bufSize - fadeLen + i] * (1 - k);
       }
 
-      // 1. Spring mountain brook bed (780 Hz + 4.2 Hz water-ripple LFO)
-      const brookSrc = audioCtx.createBufferSource();
-      brookSrc.buffer = buf;
-      brookSrc.loop = true;
-      brookFilter = audioCtx.createBiquadFilter();
-      brookFilter.type = "bandpass";
-      brookFilter.frequency.value = 780;
-      brookFilter.Q.value = 1.2;
-      const brookLfo = audioCtx.createOscillator();
-      const brookLfoGain = audioCtx.createGain();
-      brookLfo.frequency.value = 4.2;
-      brookLfoGain.gain.value = 160;
-      brookLfo.connect(brookLfoGain).connect(brookFilter.frequency);
-      brookGain = audioCtx.createGain();
-      brookGain.gain.value = 0.24;
-      brookSrc.connect(brookFilter).connect(brookGain).connect(audioGain);
-      brookSrc.start();
-      brookLfo.start();
+      // Dedicated 6s unclipped pink-weighted noise buffer (equal-power crossfade) for Spring & Summer
+      const cleanLen = sr * 6;
+      const cleanFade = Math.floor(sr * 0.15);
+      const rawClean = new Float32Array(cleanLen + cleanFade);
+      let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, c5 = 0;
+      let peakClean = 0;
+      for (let i = 0; i < rawClean.length; i++) {
+        const white = Math.random() * 2 - 1;
+        c0 = 0.99886 * c0 + white * 0.0555179;
+        c1 = 0.99332 * c1 + white * 0.0750759;
+        c2 = 0.96900 * c2 + white * 0.1538520;
+        c3 = 0.86650 * c3 + white * 0.3104856;
+        c4 = 0.55000 * c4 + white * 0.5329522;
+        c5 = -0.7616 * c5 - white * 0.0168980;
+        const v = c0 + c1 + c2 + c3 + c4 + c5 + white * 0.5362;
+        rawClean[i] = v;
+        if (i > sr * 0.05) {
+          const av = Math.abs(v);
+          if (av > peakClean) peakClean = av;
+        }
+      }
+      cleanNoiseBuf = audioCtx.createBuffer(1, cleanLen, sr);
+      const cleanData = cleanNoiseBuf.getChannelData(0);
+      const normScale = peakClean > 0 ? 0.52 / peakClean : 0.1;
+      for (let i = 0; i < cleanLen; i++) {
+        cleanData[i] = rawClean[i] * normScale;
+      }
+      for (let i = 0; i < cleanFade; i++) {
+        const theta = (i / cleanFade) * Math.PI * 0.5;
+        cleanData[i] = cleanData[i] * Math.sin(theta) + rawClean[cleanLen + i] * normScale * Math.cos(theta);
+      }
 
-      // 2. Summer heavy rainstorm & roof-tile splash shimmer (strictly active in Summer)
-      const rainSrc = audioCtx.createBufferSource();
-      rainSrc.buffer = buf;
-      rainSrc.loop = true;
-      rainFilter = audioCtx.createBiquadFilter();
-      rainFilter.type = "bandpass";
-      rainFilter.frequency.value = 960;
-      rainFilter.Q.value = 0.58;
-      rainGain = audioCtx.createGain();
-      rainGain.gain.value = 0.0;
-      rainSrc.connect(rainFilter).connect(rainGain).connect(audioGain);
+      // 1. Spring dual-band mountain brook bed (warm 460 Hz body + airy 1650 Hz trickle)
+      const brookBodySrc = audioCtx.createBufferSource();
+      brookBodySrc.buffer = cleanNoiseBuf;
+      brookBodySrc.loop = true;
+      const brookBodyFilter = audioCtx.createBiquadFilter();
+      brookBodyFilter.type = "bandpass";
+      brookBodyFilter.frequency.value = 460;
+      brookBodyFilter.Q.value = 0.65;
+      brookBodyGain = audioCtx.createGain();
+      brookBodyGain.gain.value = 0.28;
+      brookBodySrc.connect(brookBodyFilter).connect(brookBodyGain).connect(audioGain);
+      brookBodySrc.start();
 
-      const shimmerFilter = audioCtx.createBiquadFilter();
-      shimmerFilter.type = "highpass";
-      shimmerFilter.frequency.value = 2600;
-      rainShimmerGain = audioCtx.createGain();
-      rainShimmerGain.gain.value = 0.0;
-      rainSrc.connect(shimmerFilter).connect(rainShimmerGain).connect(audioGain);
-      rainSrc.start();
+      const brookTrickleSrc = audioCtx.createBufferSource();
+      brookTrickleSrc.buffer = cleanNoiseBuf;
+      brookTrickleSrc.loop = true;
+      brookTrickleSrc.playbackRate.value = 0.83;
+      const brookTrickleFilter = audioCtx.createBiquadFilter();
+      brookTrickleFilter.type = "bandpass";
+      brookTrickleFilter.frequency.value = 1650;
+      brookTrickleFilter.Q.value = 0.9;
+      brookTrickleGain = audioCtx.createGain();
+      brookTrickleGain.gain.value = 0.15;
+      brookTrickleSrc.connect(brookTrickleFilter).connect(brookTrickleGain).connect(audioGain);
+      brookTrickleSrc.start(0, 1.7);
+
+      // 2. Summer warm dual-layer rainstorm (760 Hz rain body + silky 3600 Hz foliage mist)
+      const rainBodySrc = audioCtx.createBufferSource();
+      rainBodySrc.buffer = cleanNoiseBuf;
+      rainBodySrc.loop = true;
+      const rainBodyFilter = audioCtx.createBiquadFilter();
+      rainBodyFilter.type = "bandpass";
+      rainBodyFilter.frequency.value = 760;
+      rainBodyFilter.Q.value = 0.45;
+      rainBodyGain = audioCtx.createGain();
+      rainBodyGain.gain.value = 0.0;
+      rainBodySrc.connect(rainBodyFilter).connect(rainBodyGain).connect(audioGain);
+      rainBodySrc.start();
+
+      const rainMistSrc = audioCtx.createBufferSource();
+      rainMistSrc.buffer = cleanNoiseBuf;
+      rainMistSrc.loop = true;
+      rainMistSrc.playbackRate.value = 0.91;
+      const rainMistFilter = audioCtx.createBiquadFilter();
+      rainMistFilter.type = "bandpass";
+      rainMistFilter.frequency.value = 3600;
+      rainMistFilter.Q.value = 0.72;
+      rainMistGain = audioCtx.createGain();
+      rainMistGain.gain.value = 0.0;
+      rainMistSrc.connect(rainMistFilter).connect(rainMistGain).connect(audioGain);
+      rainMistSrc.start(0, 2.9);
 
       // 3. Autumn intermittent dry-leaf breeze rustle (never constant drone)
       const autSrc = audioCtx.createBufferSource();
@@ -1182,31 +1459,51 @@
 
       const w = getSeasonWeights(state.t);
       const slowGust = 0.5 + 0.5 * Math.sin(state.time * 0.55);
+      const slowBrook = 0.5 + 0.5 * Math.sin(state.time * 0.37) * Math.cos(state.time * 0.23);
+      const fastRipple = 0.5 + 0.5 * Math.sin(state.time * 1.15 + Math.sin(state.time * 0.41));
 
-      if (brookGain) brookGain.gain.setTargetAtTime(0.26 * w.spring, now, 0.12);
-      if (rainGain) rainGain.gain.setTargetAtTime(0.70 * w.summer, now, 0.12);
-      if (rainShimmerGain) rainShimmerGain.gain.setTargetAtTime(0.36 * w.summer, now, 0.12);
+      if (brookBodyGain) brookBodyGain.gain.setTargetAtTime((0.26 + 0.08 * slowBrook) * w.spring, now, 0.14);
+      if (brookTrickleGain) brookTrickleGain.gain.setTargetAtTime((0.14 + 0.05 * fastRipple) * w.spring, now, 0.14);
+      if (rainBodyGain) rainBodyGain.gain.setTargetAtTime(0.42 * w.summer, now, 0.12);
+      if (rainMistGain) rainMistGain.gain.setTargetAtTime(0.17 * w.summer, now, 0.12);
       if (autumnBreezeGain) autumnBreezeGain.gain.setTargetAtTime((0.02 + 0.16 * slowGust) * w.autumn, now, 0.15);
       if (winterWindGain && winterWindFilter) {
         const winGust = 0.5 + 0.5 * Math.sin(state.time * 0.95);
         winterWindGain.gain.setTargetAtTime((0.06 + 0.38 * winGust) * w.winter, now, 0.14);
         winterWindFilter.frequency.setTargetAtTime(250 + winGust * 180, now, 0.18);
       }
+
+      if (state.audioOn && audioCtx.state === "running" && cleanNoiseBuf) {
+        if (w.summer >= 0.42) {
+          if (!inSummerZone && state.time - lastThunderAt >= 2.8) {
+            inSummerZone = true;
+            lastThunderAt = state.time;
+            scheduleSummerThunderPair(0.25, 1.0, Math.max(0.85, w.summer));
+          } else if (state.time - lastThunderAt >= 5.0) {
+            lastThunderAt = state.time;
+            scheduleSummerThunderPair(0.15, 0.92, w.summer);
+          }
+        } else if (w.summer < 0.20) {
+          inSummerZone = false;
+        }
+      }
     }
 
     // --- UI Sync ---
     function syncUI() {
-      const pct = Math.round(state.t * 100);
-      dialFill.style.width = `${pct}%`;
+      const phase = wrapPhase(state.t);
+      const uiT = (!state.autoPlay && state.t >= 0.999) ? 1.0 : phase;
+      const pct = Math.round(uiT * 100);
+      dialFill.style.setProperty("--fill-pct", `${pct}%`);
       dialThumb.style.left = `${pct}%`;
       dialPct.textContent = `${pct}%`;
       dialWrap.setAttribute("aria-valuenow", String(pct));
 
-      // Determine closest season metadata
+      // Determine closest season metadata on circular loop
       let closest = SEASONS[0];
       let minDist = Infinity;
       for (const s of SEASONS) {
-        const d = Math.abs(state.t - s.t);
+        const d = circDist(phase, s.t);
         if (d < minDist) { minDist = d; closest = s; }
       }
 
@@ -1221,12 +1518,13 @@
       }
 
       dialTicks.forEach((el, idx) => {
-        el.classList.toggle("reached", state.t >= SEASONS[idx].t - 0.02);
+        const reached = idx < SEASONS.length ? uiT >= SEASONS[idx].t - 0.015 : uiT >= 0.985;
+        el.classList.toggle("reached", reached);
       });
 
       presetBtns.forEach((btn) => {
         const st = parseFloat(btn.dataset.season);
-        btn.classList.toggle("active", !state.sliceMode && Math.abs(state.t - st) < 0.12);
+        btn.classList.toggle("active", !state.sliceMode && circDist(phase, st) < 0.125);
       });
 
       // Position slice labels dynamically at the center of each accordion column
@@ -1417,9 +1715,9 @@
     // Keyboard shortcuts (1-4, Space, Tab)
     window.addEventListener("keydown", (e) => {
       if (e.code === "Digit1") setSeasonTarget(0.0, true);
-      else if (e.code === "Digit2") setSeasonTarget(0.3333, true);
-      else if (e.code === "Digit3") setSeasonTarget(0.6667, true);
-      else if (e.code === "Digit4") setSeasonTarget(1.0, true);
+      else if (e.code === "Digit2") setSeasonTarget(0.25, true);
+      else if (e.code === "Digit3") setSeasonTarget(0.5, true);
+      else if (e.code === "Digit4") setSeasonTarget(0.75, true);
       else if (e.code === "Space") {
         e.preventDefault();
         btnAuto.click();
@@ -1457,13 +1755,15 @@
         state.time += dt;
 
         if (state.autoPlay && !state.sliceMode) {
-          state.targetT += state.autoDir * dt * 0.065;
-          if (state.targetT >= 1.0) { state.targetT = 1.0; state.autoDir = -1; }
-          else if (state.targetT <= 0.0) { state.targetT = 0.0; state.autoDir = 1; }
+          state.targetT += dt * 0.055;
         }
 
-        // Smooth interpolation
+        // Smooth interpolation with seamless circular wrap during autoPlay (or past 1.0)
         state.t += (state.targetT - state.t) * Math.min(1, dt * 8.5);
+        if ((state.autoPlay || state.targetT > 1.0) && state.t >= 1.0 && state.targetT >= 1.0) {
+          state.t -= 1.0;
+          state.targetT -= 1.0;
+        }
         const targetSliceMix = state.sliceMode ? 1.0 : 0.0;
         state.sliceMix += (targetSliceMix - state.sliceMix) * Math.min(1, dt * 9.0);
         for (let i = 0; i < 3; i++) {

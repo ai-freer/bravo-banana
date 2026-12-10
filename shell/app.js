@@ -24,12 +24,15 @@
     galleryPeelToggle: document.getElementById("gallery-peel-toggle"),
     labChip: document.getElementById("lab-chip"),
     labNoteText: document.getElementById("lab-note-text"),
-    langToggle: document.getElementById("lang-toggle"),
+    langDropdown: document.getElementById("lang-dropdown"),
+    langTrigger: document.getElementById("lang-trigger"),
+    langMenu: document.getElementById("lang-menu"),
     roadmapSection: document.getElementById("roadmap-section"),
     roadmapKicker: document.getElementById("roadmap-kicker"),
     roadmapTitle: document.getElementById("roadmap-title"),
     roadmapGrid: document.getElementById("roadmap-grid"),
     roadmapToggle: document.getElementById("roadmap-toggle"),
+    footerBrand: document.getElementById("footer-brand"),
     footerShortcuts: document.getElementById("footer-shortcuts"),
     theater: document.getElementById("theater"),
     theaterFrame: document.getElementById("theater-frame"),
@@ -39,7 +42,9 @@
     theaterClose: document.getElementById("theater-close"),
     theaterPeelBtn: document.getElementById("theater-peel-btn"),
     theaterStandalone: document.getElementById("theater-standalone"),
-    theaterLangToggle: document.getElementById("theater-lang-toggle"),
+    theaterLangDropdown: document.getElementById("theater-lang-dropdown"),
+    theaterLangTrigger: document.getElementById("theater-lang-trigger"),
+    theaterLangMenu: document.getElementById("theater-lang-menu"),
     theaterPrev: document.getElementById("theater-prev"),
     theaterNext: document.getElementById("theater-next"),
     theaterStrip: document.getElementById("theater-strip"),
@@ -91,7 +96,7 @@
       const fam = btn.dataset.family;
       const badge = btn.querySelector(".bb-tab-count");
       if (badge) {
-        badge.textContent = pad2(counts[fam] || 0);
+        badge.textContent = String(counts[fam] || 0);
       }
     });
   }
@@ -123,9 +128,19 @@
         )
         .join("");
 
+      const cardStatsHtml = (demo.stats || "")
+        .split(/\s*·\s*/)
+        .map((s) => s.trim())
+        .filter((s) => s && !/^(?:0\s*(?:视频|video|vídeo|vidéo)|動画なし|영상\s*0)$/i.test(s))
+        .map((s) => `<span class="bb-stat-seg">${s}</span>`)
+        .join('<span class="bb-stat-dot" aria-hidden="true">·</span>');
+
       card.innerHTML = `
         <div class="bb-card-head">
-          <span class="bb-card-num">${numLabel}</span>
+          <div class="bb-card-head-main">
+            <span class="bb-card-num">${numLabel}</span>
+            <h2 class="bb-card-title">${demo.title}</h2>
+          </div>
           <span class="bb-card-family">${demo.familyLabel}</span>
         </div>
         <div class="bb-card-stage" role="button" tabindex="0" aria-label="${t("cardOpenAria", demo.title)}">
@@ -137,7 +152,7 @@
           </div>
           <div class="bb-card-peel-overlay">
             <div class="bb-peel-mini-head">
-              <span>🍌 ${demo.peel?.mode === "layers" ? "LAYER STACK" : "CHANNEL ASSETS"}</span>
+              <span>🍌 ${demo.peel?.mode === "layers" ? t("peelModeLayers") : t("peelModeChannels")}</span>
               <span>${t("cardAssetsCount", (demo.peel?.items || []).length)}</span>
             </div>
             <div class="bb-peel-mini-strip">${peelThumbs}</div>
@@ -145,18 +160,13 @@
           </div>
         </div>
         <div class="bb-card-body">
-          <div class="bb-card-title-row">
-            <div>
-              <h2 class="bb-card-title">${demo.title}</h2>
-              <p class="bb-card-subtitle">${demo.subtitle}</p>
-            </div>
-          </div>
+          <p class="bb-card-subtitle">${demo.subtitle}</p>
           <p class="bb-card-summary">${demo.summary}</p>
           <div class="bb-card-caps">
             ${(demo.capabilities || []).map((c) => `<span class="bb-cap-pill">${c}</span>`).join("")}
           </div>
           <div class="bb-card-actions">
-            <span class="bb-stats-txt">${demo.stats}</span>
+            <span class="bb-stats-txt">${cardStatsHtml}</span>
             <div class="bb-btn-group">
               <button type="button" class="bb-peel-btn-sm">${t("peelSmBtn")}</button>
               <button type="button" class="bb-play-btn">${t("playBtn")}</button>
@@ -183,6 +193,7 @@
       });
 
       const launch = (openPeel) => openTheater(rawDemo, openPeel);
+      card.querySelector(".bb-card-head").addEventListener("click", () => launch(false));
       stage.addEventListener("click", () => launch(false));
       stage.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -219,7 +230,21 @@
     });
   }
 
-  function renderTheaterDock() {
+  function scrollActiveDockItem(smooth = false) {
+    const strip = els.theaterStrip;
+    if (!strip) return;
+    const activeBtn = strip.querySelector(".bb-dock-item.is-active");
+    if (!activeBtn) return;
+    const stripWidth = strip.clientWidth;
+    if (!stripWidth) return;
+    const targetLeft = activeBtn.offsetLeft - (stripWidth - activeBtn.offsetWidth) / 2;
+    strip.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: smooth ? "smooth" : "auto"
+    });
+  }
+
+  function renderTheaterDock(smoothScroll = false) {
     els.theaterStrip.innerHTML = "";
     state.demos.forEach((raw) => {
       const d = i18n.localizeDemo(raw);
@@ -230,6 +255,7 @@
       btn.addEventListener("click", () => openTheater(raw, state.peelOpen));
       els.theaterStrip.appendChild(btn);
     });
+    requestAnimationFrame(() => scrollActiveDockItem(smoothScroll));
   }
 
   function updateTheaterHeader(rawDemo) {
@@ -276,14 +302,15 @@
 
   function openTheater(demo, openPeel = false) {
     if (!demo) return;
+    const wasOpen = !els.theater.hidden;
     state.currentDemo = demo;
     state.backdropOverride = "auto";
     els.theater.hidden = false;
     document.body.classList.add("is-theater-open");
 
     updateTheaterHeader(demo);
-    els.theaterFrame.src = `${demo.basePath}/${demo.entry}?lang=${i18n.getLang()}`;
-    renderTheaterDock();
+    els.theaterFrame.src = `${demo.basePath}/${demo.entry}?lang=${i18n.getLang()}&_t=${Date.now()}`;
+    renderTheaterDock(wasOpen);
     setPeelOpen(openPeel);
     refreshDemoManifest(demo);
 
@@ -310,23 +337,63 @@
     openTheater(state.demos[nextIdx], state.peelOpen);
   }
 
-  function syncLangSwitchPills(lang) {
-    [els.langToggle, els.theaterLangToggle].forEach((btn) => {
-      if (!btn) return;
-      btn.setAttribute("aria-label", t("langSwitchAria"));
-      btn.querySelectorAll("[data-lang-opt]").forEach((opt) => {
-        opt.classList.toggle("is-active", opt.dataset.langOpt === lang);
+  function getLangDropdownPairs() {
+    return [
+      { wrap: els.langDropdown, trigger: els.langTrigger, menu: els.langMenu },
+      { wrap: els.theaterLangDropdown, trigger: els.theaterLangTrigger, menu: els.theaterLangMenu }
+    ].filter((d) => d.wrap && d.trigger && d.menu);
+  }
+
+  function buildLangMenus() {
+    const languages = i18n.getLanguages();
+    getLangDropdownPairs().forEach(({ menu }) => {
+      menu.innerHTML = languages
+        .map(
+          (opt) => `
+        <button type="button" class="bb-lang-option" role="option" data-lang-code="${opt.code}" aria-selected="false">
+          <span class="bb-lang-flag">${opt.flagSvg}</span>
+          <span class="bb-lang-opt-label">${opt.label}</span>
+        </button>`
+        )
+        .join("");
+    });
+  }
+
+  function closeAllLangMenus() {
+    let closedAny = false;
+    getLangDropdownPairs().forEach(({ trigger, menu }) => {
+      if (!menu.hidden) {
+        menu.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        closedAny = true;
+      }
+    });
+    return closedAny;
+  }
+
+  function syncLangDropdowns(lang) {
+    const meta = i18n.getLangMeta(lang);
+    getLangDropdownPairs().forEach(({ trigger, menu }) => {
+      trigger.setAttribute("aria-label", t("langSwitchAria"));
+      const flagEl = trigger.querySelector("[data-lang-flag]");
+      const nameEl = trigger.querySelector("[data-lang-name]");
+      if (flagEl) flagEl.innerHTML = meta.flagSvg;
+      if (nameEl) nameEl.textContent = meta.label;
+      menu.querySelectorAll("[data-lang-code]").forEach((opt) => {
+        const active = opt.dataset.langCode === meta.code;
+        opt.classList.toggle("is-active", active);
+        opt.setAttribute("aria-selected", String(active));
       });
     });
   }
 
   function applyShellLanguage() {
     const lang = i18n.getLang();
-    syncLangSwitchPills(lang);
+    syncLangDropdowns(lang);
 
     if (els.tagline) els.tagline.textContent = t("tagline");
     if (els.specStamp) {
-      els.specStamp.querySelector("span:last-child").textContent = t("specStamp", pad2(state.demos.length));
+      els.specStamp.querySelector("span:last-child").textContent = t("specStamp", pad2(state.demos.length || 15));
     }
     if (els.galleryPeelToggle) {
       const pressed = els.galleryPeelToggle.getAttribute("aria-pressed") === "true";
@@ -356,6 +423,7 @@
       const expanded = els.roadmapToggle.getAttribute("aria-expanded") !== "false";
       els.roadmapToggle.textContent = expanded ? t("roadmapCollapse") : t("roadmapExpand");
     }
+    if (els.footerBrand) els.footerBrand.textContent = t("footerBrand");
     if (els.footerShortcuts) els.footerShortcuts.innerHTML = t("footerShortcutsHtml");
 
     if (els.theaterClose) {
@@ -434,17 +502,41 @@
       els.roadmapToggle.textContent = hidden ? t("roadmapExpand") : t("roadmapCollapse");
     });
 
-    [els.langToggle, els.theaterLangToggle].forEach((btn) => {
-      if (!btn) return;
-      btn.addEventListener("click", (e) => {
-        const opt = e.target.closest("[data-lang-opt]");
-        if (opt && opt.dataset.langOpt) {
-          i18n.setLang(opt.dataset.langOpt);
-        } else {
-          i18n.toggleLang();
+    buildLangMenus();
+
+    getLangDropdownPairs().forEach(({ wrap, trigger, menu }) => {
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = menu.hidden;
+        closeAllLangMenus();
+        if (willOpen) {
+          menu.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      menu.addEventListener("click", (e) => {
+        const opt = e.target.closest("[data-lang-code]");
+        if (!opt) return;
+        i18n.setLang(opt.dataset.langCode);
+        closeAllLangMenus();
+      });
+
+      wrap.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !menu.hidden) {
+          e.stopPropagation();
+          closeAllLangMenus();
+          trigger.focus();
         }
       });
     });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (!e.target.closest(".bb-lang-dropdown")) {
+        closeAllLangMenus();
+      }
+    });
+    window.addEventListener("blur", closeAllLangMenus);
 
     i18n.onChange(() => applyShellLanguage());
 
@@ -467,6 +559,11 @@
 
     const handleShortcut = (code) => {
       if (code === "Escape") {
+        if (closeAllLangMenus()) return;
+        if (state.peelOpen) {
+          setPeelOpen(false);
+          return;
+        }
         if (state.currentDemo) closeTheater();
       } else if (code === "KeyP" && state.currentDemo) {
         setPeelOpen(!state.peelOpen);

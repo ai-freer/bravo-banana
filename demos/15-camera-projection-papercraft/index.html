@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>潮玩纸模刀版台 · Bravo Banana #15</title>
+  <title>潮玩纸模刀版台 · Bravo Banana #07</title>
   <script src="../../shell/demo-i18n.js"></script>
   <style>
     :root {
@@ -459,7 +459,7 @@
 </head>
 <body>
   <div class="bench-ribbon">
-    <span><strong>#15</strong> 潮玩纸模刀版台</span>
+    <span><strong>#07</strong> 潮玩纸模刀版台</span>
     <span style="opacity:0.4">|</span>
     <span>2D UV 平面贴花 ↔ 3D 实时折叠与相机投射</span>
   </div>
@@ -596,7 +596,7 @@
       // 2. WEBAUDIO TACTILE PAPER SOUND SYNTH (Zero external files)
       // ================================================================
       let audioCtx = null;
-      function playTactileClick(freq = 540, dur = 0.045, gainVal = 0.06) {
+      function playTactileClick(freq = 540, dur = 0.045, gainVal = 0.18) {
         try {
           if (!audioCtx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1775,12 +1775,18 @@
         foldVal.textContent = `${pct}%`;
       }
 
+      let lastFoldTickBucket = 10;
       foldSlider.addEventListener("input", () => {
         state.autoFold = false;
         document.getElementById("btnAutoFold").classList.remove("teal-active");
         const norm = parseFloat(foldSlider.value) / 100;
         state.targetFold = norm;
         syncFoldUI(norm);
+        const bucket = Math.round(norm * 10);
+        if (bucket !== lastFoldTickBucket) {
+          lastFoldTickBucket = bucket;
+          playTactileClick(460 + bucket * 28, 0.032, 0.12);
+        }
       });
 
       document.querySelectorAll("[data-fold]").forEach((btn) => {

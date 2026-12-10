@@ -177,23 +177,42 @@ def build_semantic_masks(base: np.ndarray) -> dict[str, np.ndarray]:
     roof_mask = np.clip(roof_box * slate_neutral * open_view, 0.0, 1.0)
     roof_mask = blur_mask(roof_mask, 0.8)
 
-    # 8. Pavilion warm shoji doors & interior glow mask (G channel)
-    shoji_core = (
-        smoothstep(0.618, 0.628, xn)
-        * (1.0 - smoothstep(0.692, 0.704, xn))
-        * smoothstep(0.502, 0.516, yn)
-        * (1.0 - smoothstep(0.576, 0.590, yn))
+    # 8. Architectural shoji paper panes + porch bounce + vertical lake reflection (G channel)
+    front_bay = (
+        smoothstep(0.634, 0.638, xn)
+        * (1.0 - smoothstep(0.704, 0.708, xn))
+        * smoothstep(0.503, 0.507, yn)
+        * (1.0 - smoothstep(0.560, 0.564, yn))
     )
-    # Soft warm spill around open porch columns & eaves underside
-    porch_spill = ellipse_mask(yn, xn, 0.545, 0.658, 0.072, 0.082) * smoothstep(0.18, 0.54, lum)
+    side_bay = (
+        smoothstep(0.602, 0.606, xn)
+        * (1.0 - smoothstep(0.623, 0.626, xn))
+        * smoothstep(0.505, 0.509, yn)
+        * (1.0 - smoothstep(0.558, 0.562, yn))
+    )
+    local_paper = smoothstep(-0.025, 0.025, lum - blur_mask(lum, 2.2) * 0.92)
+    bright_paper = smoothstep(0.19, 0.34, lum)
+    paper_mask = np.clip(bright_paper * (0.35 + 0.65 * local_paper), 0.0, 1.0)
+    lamp_grad = 0.58 + 0.42 * ellipse_mask(yn, xn, 0.538, 0.672, 0.042, 0.052)
+    shoji_paper = np.clip((front_bay + side_bay * 0.45) * paper_mask * lamp_grad, 0.0, 1.0)
+    shoji_paper = blur_mask(shoji_paper, 0.4)
+
+    # Soft warm ambient bounce around open porch columns, railings & eaves underside
+    porch_spill = (
+        ellipse_mask(yn, xn, 0.548, 0.668, 0.068, 0.088)
+        * (1.0 - shoji_paper * 0.75)
+        * smoothstep(0.08, 0.45, lum)
+    )
+    porch_spill = blur_mask(porch_spill, 2.2)
+
     # Realistic vertical water reflection streaks directly beneath the shoji doors (NO round circle!)
-    horiz_col = np.exp(-((xn - 0.660) / 0.038) ** 2)
+    horiz_col = np.exp(-((xn - 0.670) / 0.036) ** 2)
     vert_ref = smoothstep(0.635, 0.675, yn) * (1.0 - smoothstep(0.76, 0.88, yn))
     ripple_mod = 0.55 + 0.45 * smoothstep(0.18, 0.45, lum)
     water_glow_ref = np.clip(horiz_col * vert_ref * lake_mask * ripple_mod * 0.65, 0.0, 1.0)
 
-    glow_mask = np.clip(shoji_core * 0.96 + porch_spill * 0.44 + water_glow_ref, 0.0, 1.0)
-    glow_mask = blur_mask(glow_mask, 1.2)
+    glow_mask = np.clip(shoji_paper * 0.95 + porch_spill * 0.28 + water_glow_ref * 0.75, 0.0, 1.0)
+    glow_mask = blur_mask(glow_mask, 0.6)
 
     # 9. Directional Top-Surface Snow Accumulation Mask (R channel)
     # Only outdoors (zeroed on interior window frame, sky, and open lake)
@@ -251,6 +270,9 @@ def build_semantic_masks(base: np.ndarray) -> dict[str, np.ndarray]:
         "blossom": blossom_mask,
         "foliage": foliage_mask,
         "roof": roof_mask,
+        "shoji_paper": shoji_paper,
+        "porch_spill": porch_spill,
+        "water_glow_ref": water_glow_ref,
         "glow": glow_mask,
         "snow": snow_mask,
     }
@@ -433,10 +455,18 @@ def make_autumn_dusk(base: np.ndarray, m: dict[str, np.ndarray]) -> np.ndarray:
     l_w = m["lake"][:, :, None]
     out = out * (1.0 - l_w * 0.76) + lake_dusk * (l_w * 0.76)
 
-    # Warm dusk directional grade + kindling pavilion shoji screens
+    # Warm dusk directional grade + architectural backlit shoji screens
     out = out * np.array([1.05, 0.89, 0.74], dtype=np.float32)
-    shoji_amber = np.array([1.00, 0.68, 0.26], dtype=np.float32)
-    out = np.clip(out + shoji_amber * (m["glow"][:, :, None] * 0.42), 0.0, 1.0)
+    sp = m["shoji_paper"][:, :, None]
+    ps = m["porch_spill"][:, :, None]
+    wr = m["water_glow_ref"][:, :, None]
+    shoji_honey = np.array([1.00, 0.74, 0.38], dtype=np.float32)
+    spill_amber = np.array([0.96, 0.62, 0.26], dtype=np.float32)
+    out = np.clip(
+        out + shoji_honey * sp * 0.34 * (1.0 - out * 0.45) + spill_amber * (ps * 0.14 + wr * 0.18),
+        0.0,
+        1.0,
+    )
 
     frame_autumn = base * np.array([1.08, 0.86, 0.68], dtype=np.float32)
     out = out * (1.0 - m["frame"][:, :, None]) + frame_autumn * m["frame"][:, :, None]
@@ -488,12 +518,18 @@ def make_winter_night(base: np.ndarray, m: dict[str, np.ndarray]) -> np.ndarray:
     s_w = m["snow"][:, :, None]
     out = out * (1.0 - s_w * 0.88) + snow_blue_white * (s_w * 0.88)
 
-    # Blazing warm amber-gold interior pavilion shoji lantern light + vertical water reflection
-    warm_core = np.array([1.00, 0.68, 0.26], dtype=np.float32)
-    warm_halo = np.array([0.96, 0.54, 0.18], dtype=np.float32)
-    g_w = m["glow"][:, :, None]
+    # Architectural backlit washi shoji paper + veranda bounce + rippled lake reflection
+    sp = m["shoji_paper"][:, :, None]
+    ps = m["porch_spill"][:, :, None]
+    wr = m["water_glow_ref"][:, :, None]
+    lamp_core = ellipse_mask(yn, xn, 0.538, 0.672, 0.032, 0.040)[:, :, None]
+    washi_ivory = np.array([1.00, 0.82, 0.48], dtype=np.float32)
+    washi_amber = np.array([0.95, 0.54, 0.16], dtype=np.float32)
+    paper_tint = washi_amber * (1.0 - lamp_core) + washi_ivory * lamp_core
+    spill_warm = np.array([0.92, 0.52, 0.18], dtype=np.float32)
+    lake_warm = np.array([0.96, 0.62, 0.22], dtype=np.float32)
     out = np.clip(
-        out * (1.0 - g_w * 0.35) + warm_core * (g_w * 0.88) + warm_halo * (g_w * g_w * 0.20),
+        out * (1.0 - sp * 0.42) + paper_tint * (sp * 0.84) + spill_warm * (ps * 0.24) + lake_warm * (wr * 0.52),
         0.0,
         1.0,
     )

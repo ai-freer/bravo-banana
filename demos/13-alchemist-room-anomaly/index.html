@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>炼金密室 · 时空勘验 — Bravo Banana #13</title>
+  <title>炼金密室 · 时空勘验 — Bravo Banana #10</title>
   <script src="../../shell/demo-i18n.js"></script>
   <style>
     :root {
@@ -227,10 +227,10 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    /* Forensic dossier card */
+    /* Forensic dossier card (bottom-left so #7 Skull on bottom-right stays unobstructed) */
     .dossier {
       position: fixed;
-      right: 16px;
+      left: 16px;
       bottom: 80px;
       z-index: 22;
       width: min(330px, calc(100vw - 32px));
@@ -407,7 +407,7 @@
 
     <div class="seg-group">
       <button class="btn" id="btnHint" title="发出下一处未发现异变的脉冲线索">线索脉冲 <span class="kbd">H</span></button>
-      <button class="btn" id="btnAudio" title="开启或静音仪式音效">音效开</button>
+      <button class="btn active" id="btnAudio" title="开启或静音仪式音效">音效开</button>
       <button class="btn" id="btnReset" title="重置勘验钉选">重置 <span class="kbd">R</span></button>
     </div>
   </div>
@@ -566,25 +566,147 @@
       im.src = src;
     });
 
-    // Procedural WebAudio Soundscape
+    // Procedural WebAudio Mysterious Dark-Study BGM & Forensic SFX
     let audioCtx = null;
+    let bgmMaster = null;
+    let sfxMaster = null;
+    let bgmScheduler = null;
+    let bgmStep = 0;
+    let bgmNextTime = 0;
     let muted = false;
+    let autoUnlockPending = false;
+
+    // D harmonic minor antique music-box / celesta mystery arpeggio (16 steps)
+    const MYSTERY_MOTIF = [
+      587.33, 698.46, 880.00, 932.33,
+      880.00, 830.61, 880.00, 659.25,
+      587.33, 698.46, 880.00, 1174.66,
+      1108.73, 932.33, 880.00, 659.25
+    ];
+
+    function scheduleMysteryLoop() {
+      clearTimeout(bgmScheduler);
+      if (muted || !audioCtx || audioCtx.state !== "running" || !bgmMaster) return;
+      if (bgmNextTime < audioCtx.currentTime) bgmNextTime = audioCtx.currentTime + 0.05;
+      const stepSec = 0.425; // ~70.6 BPM mysterious slow tick
+
+      while (bgmNextTime < audioCtx.currentTime + 0.25) {
+        const t = bgmNextTime;
+        const step = bgmStep % MYSTERY_MOTIF.length;
+
+        // 1. Grandfather clock pendulum tick-tock every 0.85s (even steps)
+        if (step % 2 === 0) {
+          const isTick = (step % 4 === 0);
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(isTick ? 920 : 740, t);
+          osc.frequency.exponentialRampToValueAtTime(isTick ? 320 : 250, t + 0.032);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.11, t + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+          osc.connect(g).connect(bgmMaster);
+          osc.start(t);
+          osc.stop(t + 0.05);
+        }
+
+        // 2. Antique celesta / music-box haunted melody note
+        const freq = MYSTERY_MOTIF[step];
+        const bell = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
+        const bg = audioCtx.createGain();
+        const og = audioCtx.createGain();
+        bell.type = "sine";
+        bell.frequency.setValueAtTime(freq, t);
+        over.type = "sine";
+        over.frequency.setValueAtTime(freq * 2.0, t);
+        og.gain.value = 0.26;
+        bg.gain.setValueAtTime(0.0001, t);
+        bg.gain.linearRampToValueAtTime(step % 4 === 0 ? 0.16 : 0.11, t + 0.014);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+        bell.connect(bg);
+        over.connect(og).connect(bg);
+        bg.connect(bgmMaster);
+        bell.start(t);
+        over.start(t);
+        bell.stop(t + 1.5);
+        over.stop(t + 1.5);
+
+        // 3. Occasional eerie bowed bass root swell on bar starts (step 0 & 8)
+        if (step % 8 === 0) {
+          const root = step === 0 ? 146.83 : 110.00; // D3 / A2
+          const sub = audioCtx.createOscillator();
+          const lp = audioCtx.createBiquadFilter();
+          const sg = audioCtx.createGain();
+          sub.type = "sawtooth";
+          sub.frequency.setValueAtTime(root, t);
+          lp.type = "lowpass";
+          lp.frequency.value = 340;
+          sg.gain.setValueAtTime(0.0001, t);
+          sg.gain.linearRampToValueAtTime(0.13, t + 0.65);
+          sg.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+          sub.connect(lp).connect(sg).connect(bgmMaster);
+          sub.start(t);
+          sub.stop(t + 3.3);
+        }
+
+        bgmNextTime += stepSec;
+        bgmStep++;
+      }
+      bgmScheduler = setTimeout(scheduleMysteryLoop, 80);
+    }
 
     function ensureAudio() {
-      if (muted) return null;
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
+        if (!AC) return null;
+        audioCtx = new AC();
+
+        bgmMaster = audioCtx.createGain();
+        bgmMaster.gain.value = muted ? 0 : 0.78;
+        bgmMaster.connect(audioCtx.destination);
+
+        sfxMaster = audioCtx.createGain();
+        sfxMaster.gain.value = muted ? 0 : 0.92;
+        sfxMaster.connect(audioCtx.destination);
+
+        // Warm dark-study low organ/cello drone (D2 73.42 Hz + A2 110 Hz)
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 240;
+        const droneGain = audioCtx.createGain();
+        droneGain.gain.value = 0.16;
+        lp.connect(droneGain).connect(bgmMaster);
+
+        [73.42, 110.0].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = idx === 0 ? "triangle" : "sine";
+          osc.frequency.value = f;
+          osc.connect(lp);
+          osc.start();
+        });
+
+        audioCtx.addEventListener("statechange", () => {
+          if (audioCtx && audioCtx.state === "running" && !muted) {
+            autoUnlockPending = false;
+            bgmMaster.gain.setTargetAtTime(0.78, audioCtx.currentTime, 0.12);
+            bgmNextTime = audioCtx.currentTime + 0.05;
+            scheduleMysteryLoop();
+          }
+        });
       }
-      if (audioCtx && audioCtx.state === "suspended") {
+      if (audioCtx.state === "suspended") {
+        autoUnlockPending = true;
         audioCtx.resume().catch(() => {});
+      } else if (!muted && !bgmScheduler) {
+        scheduleMysteryLoop();
       }
-      return audioCtx;
+      return muted ? null : audioCtx;
     }
 
     function playChime(index, isComplete = false) {
       const ac = ensureAudio();
-      if (!ac) return;
+      if (!ac || !sfxMaster) return;
       const now = ac.currentTime;
       const freqs = isComplete
         ? [293.66, 369.99, 440.0, 587.33, 739.99]
@@ -596,28 +718,28 @@
         osc.type = i === 0 ? "triangle" : "sine";
         osc.frequency.setValueAtTime(freq, now + i * 0.05);
         gain.gain.setValueAtTime(0.0001, now + i * 0.05);
-        gain.gain.exponentialRampToValueAtTime(isComplete ? 0.07 : 0.09, now + i * 0.05 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + (isComplete ? 1.3 : 0.75));
+        gain.gain.exponentialRampToValueAtTime(isComplete ? 0.22 : 0.25, now + i * 0.05 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + (isComplete ? 1.4 : 0.85));
         osc.connect(gain);
-        gain.connect(ac.destination);
+        gain.connect(sfxMaster);
         osc.start(now + i * 0.05);
-        osc.stop(now + i * 0.05 + (isComplete ? 1.35 : 0.8));
+        osc.stop(now + i * 0.05 + (isComplete ? 1.45 : 0.9));
       });
     }
 
     function playTick(pitch = 680) {
       const ac = ensureAudio();
-      if (!ac) return;
+      if (!ac || !sfxMaster) return;
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(pitch, now);
       osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, now + 0.045);
-      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.setValueAtTime(0.11, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
       osc.connect(gain);
-      gain.connect(ac.destination);
+      gain.connect(sfxMaster);
       osc.start(now);
       osc.stop(now + 0.055);
     }
@@ -889,10 +1011,40 @@
     const btnAudio = document.getElementById("btnAudio");
     btnAudio.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (!muted && audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+        btnAudio.textContent = "音效开";
+        btnAudio.classList.add("active");
+        return;
+      }
       muted = !muted;
       btnAudio.textContent = muted ? "静音中" : "音效开";
-      btnAudio.classList.toggle("active", muted);
+      btnAudio.classList.toggle("active", !muted);
+      if (!muted) {
+        ensureAudio();
+      } else {
+        autoUnlockPending = false;
+        clearTimeout(bgmScheduler);
+        bgmScheduler = null;
+      }
+      if (bgmMaster && audioCtx) bgmMaster.gain.setTargetAtTime(muted ? 0 : 0.78, audioCtx.currentTime, 0.08);
+      if (sfxMaster && audioCtx) sfxMaster.gain.setTargetAtTime(muted ? 0 : 0.92, audioCtx.currentTime, 0.05);
     });
+
+    function unlockMysteryAudio(e) {
+      if (!autoUnlockPending || muted || !audioCtx) return;
+      if (e && e.target && btnAudio.contains(e.target)) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+    window.addEventListener("pointerdown", unlockMysteryAudio, { capture: true, passive: true });
+    window.addEventListener("keydown", unlockMysteryAudio, { capture: true, passive: true });
+    window.addEventListener("pagehide", () => {
+      clearTimeout(bgmScheduler);
+      if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+    });
+    ensureAudio();
 
     document.getElementById("btnReset").addEventListener("click", (e) => {
       e.stopPropagation();

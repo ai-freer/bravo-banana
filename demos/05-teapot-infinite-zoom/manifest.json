@@ -1,18 +1,18 @@
 {
   "id": "05-teapot-infinite-zoom",
-  "order": 5,
+  "order": 15,
   "title": "镜廊回响",
   "subtitle": "单图镂空德罗斯特 × 昼夜同构无限回廊",
   "summary": "摒弃跨尺度硬拼：以单张安藤忠雄 × James Turrell 极简洞石展厅母图为基底，原位重打光生成像素级锁定的暮蓝夜景姐妹图，并将正中 1/2.5 门洞镂空为 RGBA 透空门框，达成零鬼影、零跳变的真·单图/双态无限德罗斯特穿越。",
   "family": "vector",
-  "familyLabel": "05 矢量与尺度",
+  "familyLabel": "V · 矢量与尺度",
   "capabilities": [
     "单图原位昼夜重打光",
     "1:2.5 像素级镂空 RGBA 门廊",
     "零切痕德罗斯特无限回环"
   ],
   "gesture": "🌀 滚轮无尽穿越",
-  "stats": "昼夜同构双母图 · 镂空 RGBA · 0 视频",
+  "stats": "昼夜双母图 + 镂空 RGBA · Canvas 2D · CSS 3D · 0 视频",
   "cover": "cover.jpg",
   "entry": "index.html",
   "stage": {
@@ -56,30 +56,142 @@
     ]
   },
   "en": {
-    "title": "Infinite Echo Gallery",
-    "subtitle": "Hollow RGBA Droste × Day/Twilight Isomorphic Corridor",
-    "summary": "No jarring cross-scale collages: one travertine gallery master is relit pixel-for-pixel into twilight, with its center 1/2.5 portal hollowed to RGBA for seamless zero-ghosting Droste zoom.",
-    "familyLabel": "05 Vector & Scale",
+    "title": "Hall of Infinite Echoes",
+    "subtitle": "Single-Image Droste Portal × Day-to-Twilight Infinite Corridor",
+    "summary": "Dispensing with multi-scale collage seams, a single Ando-meets-Turrell travertine gallery plate is relit in place into a pixel-locked twilight twin. Hollowing the central 1:2.5 doorway to RGBA yields a seamless, ghost-free infinite Droste traversal across day and night.",
+    "familyLabel": "V · Vector & Scale",
     "capabilities": [
-      "In-Place Day/Night Relight",
-      "1:2.5 Hollow RGBA Portal",
+      "In-Place Day/Twilight Relighting",
+      "1:2.5 Alpha-Cutout RGBA Portal",
       "Seamless Droste Recursion"
     ],
-    "gesture": "🌀 Scroll Endless Corridor",
-    "stats": "Day/Night Masters · Hollow RGBA · 0 Video",
+    "gesture": "🌀 Scroll Through Infinite Chambers",
+    "stats": "Day/Night Masters + RGBA · Canvas 2D · CSS 3D · 0 Video",
     "stage": {
       "ambienceLabel": "Travertine Atrium",
-      "note": "The travertine gallery and oculus skylight breathe best against warm stone light, while the HUD toggle lets you compare twilight contrast."
+      "note": "Warm museum-stone daylight lets the travertine walls and sky oculus breathe naturally; switch to Dark in the HUD anytime to compare the twilight mood."
     },
     "peel": {
-      "headline": "In-Place Day/Twilight Relight + 1:2.5 Hollow RGBA Portal Nesting",
-      "summary": "Uses a single daylight master and its pixel-locked twilight relight, hollowing the center portal (720,405)–(1680,945) to Alpha=0 so every 2.5× zoom glides seamlessly into the next chamber.",
+      "headline": "In-Place Day/Twilight Relight + 1:2.5 Self-Similar RGBA Portal",
+      "summary": "Built without stitching disparate zoom scales: one daylight travertine master and its pixel-registered twilight relight have their central (720,405)–(1680,945) doorway punched out to Alpha=0, gliding cleanly into the next self-similar chamber every 2.5× zoom.",
       "items": [
         "01 · Daylight Travertine Master (1×)",
-        "02 · Twilight Relit Master (1×)",
-        "03 · Daylight 1:2.5 Hollow Portal (RGBA)",
-        "04 · Twilight 1:2.5 Hollow Portal (RGBA)",
-        "05 · 1 / 2.5 / 6.25× Droste Nesting Diagram"
+        "02 · In-Place Twilight Relit Master (1×)",
+        "03 · Daylight 1:2.5 Cutout Portal (RGBA)",
+        "04 · Twilight 1:2.5 Cutout Portal (RGBA)",
+        "05 · 1× / 2.5× / 6.25× Droste Nesting Diagram"
+      ]
+    }
+  },
+  "ja": {
+    "title": "鏡廊の残響",
+    "subtitle": "一枚抜き RGBA ドロステ × 昼夜同構無限回廊",
+    "summary": "安藤忠雄 × James Turrell を思わせるトラバーチン展示室の昼景マスターを同位置で暮藍の夜景へリライティングし、中央 1:2.5 の開口部を RGBA 透過でくり抜くことで、継ぎ目もゴーストもない無限ドロステ回廊を実現。",
+    "familyLabel": "V · ベクターと尺度",
+    "capabilities": [
+      "同位置・昼夜リライティング",
+      "1:2.5 くり抜き RGBA ポータル",
+      "継ぎ目ゼロのドロステ無限循環"
+    ],
+    "gesture": "🌀 スクロールで無限回廊を巡る",
+    "stats": "昼夜マスター対 + RGBA · Canvas 2D · CSS 3D · 動画なし",
+    "stage": {
+      "ambienceLabel": "トラバーチン天光室",
+      "note": "温かみのある石材と天窓の建築空間は明るい展示室背景で最も呼吸感が際立ちます。上部の切替で暗室での暮藍光影も比較できます。"
+    },
+    "peel": {
+      "headline": "同位置・昼夜リライティング + 1:2.5 中央開口 RGBA 自己相似ネスト",
+      "summary": "異縮尺の無理なコラージュを排し、昼と暮藍の2枚の完全整合マスターから中央開口 (720,405)–(1680,945) を Alpha=0 にくり抜き、2.5× 拡大ごとに次の同構空間へ滑らかに接続します。",
+      "items": [
+        "01 · 昼景トラバーチン天光マスター (1×)",
+        "02 · 同位置リライト暮藍マスター (1×)",
+        "03 · 昼景 1:2.5 くり抜きポータル (RGBA)",
+        "04 · 暮藍 1:2.5 くり抜きポータル (RGBA)",
+        "05 · 1× / 2.5× / 6.25× 幾何自己相似ネスト図"
+      ]
+    }
+  },
+  "ko": {
+    "title": "경랑의 메아리",
+    "subtitle": "단일 이미지 RGBA 드로스테 × 주야 동형 무한 회랑",
+    "summary": "안도 다다오 × 제임스 터렐 스타일의 트래버틴 전시실 마스터 한 장을 픽셀 고정 상태로 황혼 야경으로 재조명하고, 중앙 1:2.5 출입구를 RGBA로 도려내 잔상과 끊김 없는 무한 드로스테 회랑을 구현했습니다.",
+    "familyLabel": "V · 벡터와 스케일",
+    "capabilities": [
+      "동일 구도 주야 재조명",
+      "1:2.5 중공 RGBA 포털",
+      "이음매 없는 드로스테 무한 순환"
+    ],
+    "gesture": "🌀 스크롤로 끝없는 회랑 통과",
+    "stats": "주야 마스터 + 중공 RGBA · Canvas 2D · CSS 3D · 영상 0",
+    "stage": {
+      "ambienceLabel": "트래버틴 천광 홀",
+      "note": "트래버틴 석조 전시실과 천창 공간은 밝은 스톤 배경에서 미술관의 호흡감이 살아납니다. 상단 바에서 암실 모드로 황혼 대비도 비교할 수 있습니다."
+    },
+    "peel": {
+      "headline": "동일 구도 주야 재조명 + 1:2.5 중앙 개구부 RGBA 자기유사 중첩",
+      "summary": "서로 다른 배율 이미지를 억지로 붙이지 않고, 주간/황혼 마스터의 중앙 문틀 (720,405)–(1680,945)을 Alpha=0으로 정밀 절개해 2.5× 진입마다 다음 공간으로 매끄럽게 이어집니다.",
+      "items": [
+        "01 · 주간 트래버틴 천광 마스터 (1×)",
+        "02 · 동일 위치 재조명 황혼 마스터 (1×)",
+        "03 · 주간 1:2.5 중공 포털 (RGBA)",
+        "04 · 황혼 1:2.5 중공 포털 (RGBA)",
+        "05 · 1× / 2.5× / 6.25× 드로스테 중첩 다이어그램"
+      ]
+    }
+  },
+  "es": {
+    "title": "Galería de Ecos Infinitos",
+    "subtitle": "Portal Droste RGBA × Corredor Isomorfo Día-Crepúsculo",
+    "summary": "Sin collages de escalas dispares: una galería de travertino al estilo Ando × Turrell se reilumina in situ al crepúsculo con registro exacto, ahuecando el umbral central 1:2.5 en RGBA para lograr un zoom Droste infinito y sin cortes.",
+    "familyLabel": "V · Vector y Escala",
+    "capabilities": [
+      "Reiluminación Día/Crepúsculo In Situ",
+      "Portal RGBA Hueco 1:2.5",
+      "Recursión Droste Sin Costuras"
+    ],
+    "gesture": "🌀 Scroll por Cámaras Infinitas",
+    "stats": "Maestros Día/Noche + RGBA · Canvas 2D · CSS 3D · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Atrio de Travertino",
+      "note": "La piedra travertino y el óculo cenital respiran con naturalidad sobre luz de museo cálida; cambia a Oscuro en la barra superior para comparar el crepúsculo."
+    },
+    "peel": {
+      "headline": "Reiluminación Día/Crepúsculo + Portal Autosemejante RGBA 1:2.5",
+      "summary": "Un único maestro diurno y su gemelo crepuscular tienen el vano central (720,405)–(1680,945) perforado a Alpha=0, enlazando suavemente hacia la siguiente cámara cada 2,5×.",
+      "items": [
+        "01 · Maestro Travertino Diurno (1×)",
+        "02 · Maestro Reiluminado al Crepúsculo (1×)",
+        "03 · Portal Hueco Diurno 1:2.5 (RGBA)",
+        "04 · Portal Hueco Crepuscular 1:2.5 (RGBA)",
+        "05 · Diagrama de Anidación Droste 1× / 2.5× / 6.25×"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Galerie aux Échos Infinis",
+    "subtitle": "Portail Droste RGBA × Couloir Isomorphe Jour-Crépuscule",
+    "summary": "Sans collage multi-échelle hasardeux : une galerie en travertin inspirée d'Ando × Turrell est rééclairée sur place au crépuscule, avec l'ouverture centrale 1:2,5 évidée en RGBA pour une traversée Droste infinie sans saut ni fantôme.",
+    "familyLabel": "V · Vecteur & Échelle",
+    "capabilities": [
+      "Rééclairage Jour/Crépuscule Sur Place",
+      "Portail Évidé RGBA 1:2,5",
+      "Récursion Droste Sans Raccord"
+    ],
+    "gesture": "🌀 Molette dans le Couloir Infini",
+    "stats": "Masters Jour/Nuit + RGBA · Canvas 2D · CSS 3D · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Atrium en Travertin",
+      "note": "Le travertin et l'oculus zénithal respirent pleinement sur un fond clair de musée ; passez en Sombre dans la barre haute pour comparer l'atmosphère crépusculaire."
+    },
+    "peel": {
+      "headline": "Rééclairage Jour/Crépuscule + Portail Auto-Similaire RGBA 1:2,5",
+      "summary": "À partir d'un seul master diurne et de son double crépusculaire recalé au pixel, la porte centrale (720,405)–(1680,945) est évidée à Alpha=0 pour glisser sans rupture toutes les 2,5×.",
+      "items": [
+        "01 · Master Diurne en Travertin (1×)",
+        "02 · Master Rééclairé Crépuscule (1×)",
+        "03 · Portail Évidé Diurne 1:2,5 (RGBA)",
+        "04 · Portail Évidé Crépuscule 1:2,5 (RGBA)",
+        "05 · Schéma d'Imbrication Droste 1× / 2.5× / 6.25×"
       ]
     }
   }

@@ -1,11 +1,11 @@
 {
   "id": "07-living-svg-jazz-poster",
-  "order": 7,
+  "order": 5,
   "title": "午夜蓝调 · 活体矢量海报",
   "subtitle": "原生分层 SVG 落墨生长与音频律动",
   "summary": "向 Blue Note 黄金年代与瑞士丝网印致敬：以精确路径长度驱动每笔矢量描线落墨生长，支持实时篡改海报标题与三套丝网套色，并由 WebAudio 爵士四重奏即时驱动各语义图层共振。",
   "family": "vector",
-  "familyLabel": "05 矢量与尺度",
+  "familyLabel": "V · 矢量与尺度",
   "capabilities": [
     "SVG 路径落墨生长",
     "WebAudio 爵士 FFT 律动",
@@ -13,7 +13,7 @@
   ],
   "gesture": "拖拽落墨时间轴 · 播音律动",
   "gestureIcon": "pointer",
-  "stats": "1 份分层 SVG · 5 张拆层 PNG · WebAudio",
+  "stats": "分层 SVG + 5 张分版 · SVG · CSS 3D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -58,30 +58,142 @@
     ]
   },
   "en": {
-    "title": "Midnight Blues · Living SVG Poster",
-    "subtitle": "Layered SVG Path-Draw Growth & Audio Groove",
-    "summary": "A tribute to Blue Note era Swiss screenprints: exact path lengths drive ink-stroke growth, live editable typography, three screenprint colorways, and WebAudio jazz quartet FFT resonance.",
-    "familyLabel": "05 Vector & Scale",
+    "title": "Midnight Blue · Living Vector Poster",
+    "subtitle": "Self-Drawing Layered SVG & Audio-Reactive Screenprint",
+    "summary": "A love letter to golden-era Blue Note sleeves and Swiss silkscreen posters: exact SVG path lengths drive live ink-stroke drawing, paired with editable Reid Miles–inspired typography, three screenprint colorways, and a WebAudio jazz quartet that makes every plate swing.",
+    "familyLabel": "V · Vector & Scale",
     "capabilities": [
-      "SVG Path-Length Growth",
-      "WebAudio Jazz FFT Groove",
-      "Live Type & Colorways"
+      "SVG Path-Length Ink Drawing",
+      "WebAudio Jazz FFT Resonance",
+      "Live Editable Type & Colorways"
     ],
-    "gesture": "Scrub Ink Timeline · Play Jazz",
-    "stats": "1 Layered SVG · 5 PNG Plates · WebAudio",
+    "gesture": "🎚️ Scrub Ink Timeline · Play Quartet",
+    "stats": "1 Master SVG + 5 Plates · SVG · CSS 3D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Swiss Print Atelier",
-      "note": "Layered vector stroke growth and flat screenprint inks read purest against archival printmaker paper."
+      "note": "Vector ink-stroke drawing and flat silkscreen spot colors read with purest contrast on warm printmaker's paper."
     },
     "peel": {
-      "headline": "5 Screenprint Color Plates & Layered Vector Dissection",
-      "summary": "Separated into five transparent print plates: Swiss registration grid, vinyl soundwaves, brass horns, atomic starburst keys, and Reid Miles typography.",
+      "headline": "5 Silkscreen Spot-Color Plates & Layered Vector Paths",
+      "summary": "Separated like physical silkscreen films — from the Swiss registration grid and vinyl soundwaves to brass horns, atomic starburst keys, and bold Reid Miles display type.",
       "items": [
-        "01 · Swiss Registration Grid",
-        "02 · Vinyl Disc & Soundwaves",
-        "03 · Tenor Sax & Trumpet Brass",
-        "04 · Atomic Starburst & Piano Keys",
-        "05 · Reid Miles Live Typography"
+        "01 · Swiss Registration Grid & Color Blocks",
+        "02 · Vinyl Grooves & Harmonic Waves",
+        "03 · Tenor Saxophone & Brass Trumpet",
+        "04 · Atomic Starburst & Syncopated Keys",
+        "05 · Reid Miles–Style Live Display Type"
+      ]
+    }
+  },
+  "ja": {
+    "title": "ミッドナイト・ブルー · 生きているSVGポスター",
+    "subtitle": "階層SVGの運筆成長 ＆ オーディオ連動シルクスクリーン",
+    "summary": "Blue Note 黄金期とスイス・シルクスクリーンへのオマージュ。パス長に基づく精密なインク描線アニメーション、リアルタイム見出し編集、3種の特色配色、さらにWebAudioジャズ四重奏による各レイヤー共振を搭載。",
+    "familyLabel": "V · ベクターと尺度",
+    "capabilities": [
+      "SVG パス長インク成長",
+      "WebAudio ジャズ FFT 共振",
+      "ライブ組版 ＆ 特色切替"
+    ],
+    "gesture": "🎚️ 運筆シーク · ジャズ再生",
+    "stats": "階層 SVG + 分版 5 枚 · SVG · CSS 3D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "スイス版画アトリエ",
+      "note": "ベクター描線の伸びやかな成長とフラットなシルクスクリーン特色は、版画紙の明るい背景で最も純粋なコントラストを見せます。"
+    },
+    "peel": {
+      "headline": "5版 シルクスクリーン分色 ＆ ベクター線画レイヤー分解",
+      "summary": "スイスの見当グリッド、レコード音波からブラス管楽器、アトミック星芒鍵盤、Reid Miles 風タイポグラフィまで5枚の透明版画フィルムとして分版構成。",
+      "items": [
+        "01 · スイス見当グリッド＆色面",
+        "02 · アナログレコード＆調和音波",
+        "03 · テナーサックス＆トランペット",
+        "04 · アトミック星芒＆シンコペーション鍵盤",
+        "05 · Reid Miles 風ライブ活字組版"
+      ]
+    }
+  },
+  "ko": {
+    "title": "미드나이트 블루 · 살아있는 벡터 포스터",
+    "subtitle": "계층형 SVG 잉크 드로잉 & 오디오 반응 실크스크린",
+    "summary": "Blue Note 황금기와 스위스 실크스크린 포스터에 바치는 오마주입니다. 정확한 SVG 경로 길이 기반 드로잉, 실시간 타이포그래피 편집, 3종 별색 배색, WebAudio 재즈 4중주 FFT 공명이 어우러집니다.",
+    "familyLabel": "V · 벡터와 스케일",
+    "capabilities": [
+      "SVG 경로 길이 잉크 드로잉",
+      "WebAudio 재즈 FFT 공명",
+      "실시간 타이포 & 별색 전환"
+    ],
+    "gesture": "🎚️ 드로잉 타임라인 · 재즈 재생",
+    "stats": "계층 SVG + 분판 5종 · SVG · CSS 3D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "스위스 실크스크린 공방",
+      "note": "벡터 선화 드로잉과 평면 실크스크린 별색 잉크는 따뜻한 판화지 밝은 배경 위에서 가장 선명한 대비를 보여줍니다."
+    },
+    "peel": {
+      "headline": "5도 실크스크린 별색 분판 & 벡터 패스 해부",
+      "summary": "스위스 레지스트레이션 그리드와 바이닐 음파부터 브라스 관악기, 아토믹 스타버스트 건반, Reid Miles 스타일 활자까지 5장의 투명 판화 필름으로 분판했습니다.",
+      "items": [
+        "01 · 스위스 레지스트레이션 그리드",
+        "02 · 바이닐 음반과 배음 파형",
+        "03 · 테너 색소폰과 트럼펫 브라스",
+        "04 · 아토믹 스타버스트와 피아노 건반",
+        "05 · Reid Miles 스타일 라이브 타이포"
+      ]
+    }
+  },
+  "es": {
+    "title": "Midnight Blue · Póster Vectorial Vivo",
+    "subtitle": "SVG por Capas Autotrazado y Serigrafía Reactiva al Audio",
+    "summary": "Homenaje a las portadas de Blue Note y la serigrafía suiza: la longitud exacta de cada trazo SVG anima el entintado en vivo, con tipografía editable estilo Reid Miles, tres paletas de tinta y un cuarteto de jazz WebAudio.",
+    "familyLabel": "V · Vector y Escala",
+    "capabilities": [
+      "Dibujo SVG por Longitud de Trazo",
+      "Resonancia FFT Jazz WebAudio",
+      "Tipografía Viva y Paletas"
+    ],
+    "gesture": "🎚️ Recorre el Trazado · Toca Jazz",
+    "stats": "SVG + 5 Planchas · SVG · CSS 3D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Taller Serigráfico Suizo",
+      "note": "El trazado vectorial progresivo y las tintas planas destacan con máxima pureza sobre papel claro de grabado."
+    },
+    "peel": {
+      "headline": "5 Planchas de Serigrafía y Disección Vectorial por Capas",
+      "summary": "Separado en cinco fotolitos transparentes: retícula suiza de registro, ondas de vinilo, metales de jazz, destellos con teclas y tipografía Reid Miles.",
+      "items": [
+        "01 · Retícula Suiza de Registro",
+        "02 · Disco de Vinilo y Ondas Armónicas",
+        "03 · Saxo Tenor y Trompeta de Bronce",
+        "04 · Estrella Atómica y Teclas Sincopadas",
+        "05 · Tipografía Viva Estilo Reid Miles"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Midnight Blue · Affiche Vectorielle Vivante",
+    "subtitle": "SVG Multicouche Auto-Tracé & Sérigraphie Réactive au Son",
+    "summary": "Hommage à l'âge d'or de Blue Note et à la sérigraphie suisse : la longueur exacte des tracés SVG anime l'encrage, avec typographie éditable façon Reid Miles, trois gammes d'encres et un quartet de jazz WebAudio.",
+    "familyLabel": "V · Vecteur & Échelle",
+    "capabilities": [
+      "Tracé SVG par Longueur de Chemin",
+      "Résonance Jazz FFT WebAudio",
+      "Typo Éditable & Coloris"
+    ],
+    "gesture": "🎚️ Chronologie d'Encrage · Lancer le Jazz",
+    "stats": "SVG + 5 Films · SVG · CSS 3D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Atelier d'Impression Suisse",
+      "note": "Le dessin vectoriel progressif et les aplats sérigraphiés révèlent leur contraste le plus pur sur un papier d'art clair."
+    },
+    "peel": {
+      "headline": "5 Typons de Sérigraphie & Décomposition Vectorielle",
+      "summary": "Séparée en cinq films transparents : grille suisse de repérage, sillons vinyle, cuivres, étoiles atomiques avec clavier et typographie Reid Miles.",
+      "items": [
+        "01 · Grille Suisse de Repérage",
+        "02 · Disque Vinyle & Ondes Harmoniques",
+        "03 · Saxophone Ténor & Trompette",
+        "04 · Étoile Atomique & Touches Syncopées",
+        "05 · Typographie Live Style Reid Miles"
       ]
     }
   }

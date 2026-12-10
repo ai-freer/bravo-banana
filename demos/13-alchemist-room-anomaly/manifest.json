@@ -1,11 +1,11 @@
 {
   "id": "13-alchemist-room-anomaly",
-  "order": 13,
+  "order": 10,
   "title": "炼金密室 · 时空勘验",
   "subtitle": "零漂移硬蒙版双态篡改与放大镜取证",
   "summary": "单幅炼金密室手绘底图经 7 组互不相交的手术级硬蒙版局部改写为异变态 B，蒙版外像素 100% 零漂移；配合可调半径与倍率的黄铜时空裂隙镜、拉帘/闪切对照及真值热图完成 7 处异变取证。",
   "family": "semantic",
-  "familyLabel": "04 语义与建造",
+  "familyLabel": "IV · 语义与建造",
   "capabilities": [
     "Zero-Drift 零漂移硬蒙版",
     "Chrono-Lens 时空裂隙镜",
@@ -13,7 +13,7 @@
   ],
   "gesture": "移动裂隙镜 · 滚轮缩放 · 点击钉选异变",
   "gestureIcon": "pointer",
-  "stats": "4 张核心通道 · 7 处零漂移硬蒙版 · Canvas 2D",
+  "stats": "4 张核心通道 + 7 处硬蒙版 · Canvas 2D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "entry": "index.html",
   "stage": {
@@ -52,29 +52,137 @@
     ]
   },
   "en": {
-    "title": "Alchemist's Room · Chrono-Forensics",
-    "subtitle": "Zero-Drift Hard-Mask Tampering & Magnifier Inspection",
-    "summary": "Seven disjoint surgical hard masks alter State A into Anomaly State B with 100% zero pixel drift outside the masks. Inspect all 7 temporal anomalies via a brass Chrono-Lens, curtain/flicker compare, and diff heatmap.",
-    "familyLabel": "04 Semantic & Build",
+    "title": "The Alchemist's Study · Chrono-Forensics",
+    "subtitle": "Zero-Drift Surgical Inpainting & Chrono-Lens Forensics",
+    "summary": "Seven disjoint surgical hard masks mutate a hand-painted alchemist's study into an altered timeline with 100% zero pixel drift outside the masks. Sweep the brass Chrono-Lens, curtain-wipe, or inspect the diff heatmap to verify all seven anomalies.",
+    "familyLabel": "IV · Semantics & Structure",
     "capabilities": [
-      "Zero-Drift Hard Masks",
-      "Brass Chrono-Lens",
-      "7-Point Pixel Forensics"
+      "Zero-Drift Surgical Hard Masks",
+      "Brass Chrono-Lens Loupe",
+      "7-Region Pixel Forensics"
     ],
-    "gesture": "Move Lens · Scroll Zoom · Pin Clues",
-    "stats": "4 Core Channels · 7 Zero-Drift Masks · Canvas 2D",
+    "gesture": "🔎 Sweep Lens · Scroll Zoom · Pin Clues",
+    "stats": "4 Core Channels + 7 Masks · Canvas 2D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Anomaly Study",
-      "note": "A dimly lit study heightens the suspense of the brass Chrono-Lens and surgical hard-mask evidence."
+      "note": "A candle-dark study sharpens the uncanny tension as the brass Chrono-Lens reveals localized timeline corruptions."
     },
     "peel": {
-      "headline": "Zero-Drift Dual States + 7 Hard-Mask IDs + Diff Heatmap",
-      "summary": "Baseline A and Anomaly B share an identical 1440×900 pixel matrix outside the 7 surgical masks, proven directly by the 7-ID mask map and amplified diff heatmap.",
+      "headline": "Zero-Drift A/B States + 7-Color Hard-Mask Ground Truth + Diff Heatmap",
+      "summary": "Baseline State A and Anomaly State B share an identical 1440×900 pixel matrix everywhere outside the seven surgical mask regions — verified visually by the 7-ID mask plate and non-linearly amplified forensic diff heatmap.",
       "items": [
-        "01 · State A Baseline",
-        "02 · State B Surgical Anomaly",
-        "03 · 7-ID Hard Mask Ground Truth",
+        "01 · Baseline Timeline (State A)",
+        "02 · Altered Timeline (State B Anomaly)",
+        "03 · 7-Region Hard-Mask Ground Truth",
         "04 · Amplified Forensic Diff Heatmap"
+      ]
+    }
+  },
+  "ja": {
+    "title": "錬金術師の書斎 · 時空鑑定",
+    "subtitle": "ゼロドリフト・ハードマスク局所改変 ＆ 拡大鏡フォレンジック",
+    "summary": "一枚の錬金術師の書斎原画に対し、互いに交差しない7つの手術級ハードマスク内だけを異変態 B へ書き換え、マスク外ピクセルは 100% ゼロドリフト。真鍮の時空ルーペ・カーテン比較・差分ヒートマップで全7箇所の異変を検証できます。",
+    "familyLabel": "IV · 意味論と構造",
+    "capabilities": [
+      "Zero-Drift ハードマスク",
+      "真鍮の時空裂隙ルーペ",
+      "7箇所 ピクセル異常鑑定"
+    ],
+    "gesture": "🔎 ルーペ移動 · ズーム · 異常ピン留め",
+    "stats": "核心 4 枚 + マスク 7 箇所 · Canvas 2D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "怪異鑑定の暗室",
+      "note": "仄暗い書斎の空気が、真鍮のクロノレンズ越しに浮かぶ局所的な時空改変の手がかりを一層際立たせます。"
+    },
+    "peel": {
+      "headline": "ゼロドリフト二態対照 + 7色ハードマスク正解図 + 差分ヒートマップ",
+      "summary": "基準態 A と異変態 B は 1440×900 のピクセル基底を厳密共有し、7つのマスク領域内のみを局所改変。7色IDマスクと非線形増幅差分ヒートマップでマスク外ゼロドリフトを証明します。",
+      "items": [
+        "01 · 基準態 A (State A Baseline)",
+        "02 · 異変態 B (State B Anomaly)",
+        "03 · 7色ハードマスク正解図 (Hard Mask IDs)",
+        "04 · 増幅差分ヒートマップ (Forensic Diff)"
+      ]
+    }
+  },
+  "ko": {
+    "title": "연금술사의 밀실 · 시공 감식",
+    "subtitle": "제로 드리프트 하드 마스크 국부 변조 & 확대경 포렌식",
+    "summary": "한 장의 연금술 밀실 원화에 서로 겹치지 않는 7개의 수술급 하드 마스크만 변이 상태 B로 고쳐 그려 마스크 밖 픽셀은 100% 제로 드리프트입니다. 황동 시공간 렌즈, 커튼 비교, 차분 히트맵으로 7곳의 이상을 감식하세요.",
+    "familyLabel": "IV · 의미와 구조",
+    "capabilities": [
+      "Zero-Drift 하드 마스크",
+      "황동 크로노 렌즈 돋보기",
+      "7개 구역 픽셀 포렌식"
+    ],
+    "gesture": "🔎 렌즈 이동 · 휠 확대 · 이상 징후 고정",
+    "stats": "핵심 4종 + 마스크 7곳 · Canvas 2D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "괴이 감식 암실",
+      "note": "어둑한 밀실 조명이 황동 시공간 렌즈 너머로 드러나는 국부 변이 단서의 서스펜스를 배가합니다."
+    },
+    "peel": {
+      "headline": "제로 드리프트 A/B 대조 + 7색 하드 마스크 정답 + 차분 히트맵",
+      "summary": "기준 상태 A와 변이 상태 B는 1440×900 픽셀 행렬을 공유하며 7개 마스크 내부만 재채색되었습니다. 7색 ID 맵과 비선형 증폭 차분 히트맵으로 외부 오차 0%를 검증합니다.",
+      "items": [
+        "01 · 기준 상태 A (State A Baseline)",
+        "02 · 변이 상태 B (State B Anomaly)",
+        "03 · 7색 하드 마스크 정답지 (Hard Mask IDs)",
+        "04 · 증폭 차분 포렌식 히트맵 (Forensic Diff)"
+      ]
+    }
+  },
+  "es": {
+    "title": "Estudio del Alquimista · Crono-Forense",
+    "subtitle": "Inpainting Quirúrgico Cero-Deriva y Lupa Forense",
+    "summary": "Siete máscaras rígidas disjuntas alteran el Estudio A hacia la Anomalía B con deriva de píxeles exactamente nula fuera de las máscaras. Barre con la Crono-Lupa de latón, desliza cortinas o inspecciona el mapa de diferencias.",
+    "familyLabel": "IV · Semántica y Estructura",
+    "capabilities": [
+      "Máscaras Quirúrgicas Cero-Deriva",
+      "Crono-Lupa de Latón",
+      "Forense de 7 Regiones"
+    ],
+    "gesture": "🔎 Mueve Lupa · Zoom · Fija Pistas",
+    "stats": "4 Canales + 7 Máscaras · Canvas 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Estudio de Anomalías",
+      "note": "La penumbra del estudio acentúa el misterio mientras la Crono-Lupa de latón revela alteraciones temporales localizadas."
+    },
+    "peel": {
+      "headline": "Estados A/B Cero-Deriva + 7 Máscaras Rígidas + Mapa Diff",
+      "summary": "El Estado A y la Anomalía B comparten la matriz 1440×900 píxel a píxel fuera de las 7 máscaras, demostrado por el mapa de 7 IDs y el mapa térmico amplificado.",
+      "items": [
+        "01 · Línea Base (Estado A)",
+        "02 · Línea Alterada (Anomalía B)",
+        "03 · Máscaras Rígidas de 7 Regiones",
+        "04 · Mapa Térmico Forense Amplificado"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Cabinet de l'Alchimiste · Chrono-Forensique",
+    "subtitle": "Retouche Chirurgicale Zéro-Dérive & Loupe Forensique",
+    "summary": "Sept masques stricts disjoints altèrent l'état A vers l'anomalie B avec une dérive rigoureusement nulle hors masques. Balayez avec la Chrono-Loupe en laiton, comparez au rideau ou inspectez la carte thermique différentielle.",
+    "familyLabel": "IV · Sémantique & Structure",
+    "capabilities": [
+      "Masques Chirurgicaux Zéro-Dérive",
+      "Chrono-Loupe en Laiton",
+      "Forensique sur 7 Régions"
+    ],
+    "gesture": "🔎 Déplacez la Loupe · Zoom · Épinglez",
+    "stats": "4 Canaux + 7 Masques · Canvas 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Cabinet des Anomalies",
+      "note": "La pénombre du cabinet intensifie le suspense lorsque la Chrono-Loupe révèle des altérations temporelles ciblées."
+    },
+    "peel": {
+      "headline": "États A/B Zéro-Dérive + 7 Masques Stricts + Carte Diff",
+      "summary": "La référence A et l'anomalie B partagent une matrice 1440×900 identique hors des sept zones masquées, prouvé par la carte 7-ID et la carte différentielle amplifiée.",
+      "items": [
+        "01 · Référence Temporelle (État A)",
+        "02 · Anomalie Chirurgicale (État B)",
+        "03 · Vérité Terrain des 7 Masques",
+        "04 · Carte Thermique Différentielle Amplifiée"
       ]
     }
   }

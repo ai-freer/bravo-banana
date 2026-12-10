@@ -940,6 +940,11 @@
           b2 = 0.950 * b2 + white * 0.048;
           data[i] = Math.max(-0.95, Math.min(0.95, (b0 + b1 + b2 + white * 0.02) * 1.9));
         }
+        const fadeLen = Math.floor(audioCtx.sampleRate * 0.08);
+        for (let i = 0; i < fadeLen; i++) {
+          const k = i / fadeLen;
+          data[i] = data[i] * k + data[bufSize - fadeLen + i] * (1 - k);
+        }
 
         // Voice 1: Pine wind
         const windSrc = audioCtx.createBufferSource();

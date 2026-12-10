@@ -5,14 +5,14 @@
   "subtitle": "密集语义分割 × 万物实时无损换肤",
   "summary": "像素严格对齐的密集实例分割 ID 图与明暗分离通道，滑过车身、轮毂、天幕或灯牌立即勾勒异形发光轮廓，点击即可保留原始金属高光与环境反射实时换肤。",
   "family": "semantic",
-  "familyLabel": "04 语义与建造",
+  "familyLabel": "IV · 语义与建造",
   "capabilities": [
     "密集实例分割 ID 图",
     "O(1) 像素级异形拾取",
     "明暗分离无损换肤"
   ],
   "gesture": "🎯 异形拾取 + 点击换肤",
-  "stats": "3 张对齐通道图 · WebGL2 · 0 视频",
+  "stats": "3 张对齐通道图 · WebGL2 · Canvas 2D · 0 视频",
   "cover": "cover.jpg",
   "entry": "index.html",
   "stage": {
@@ -46,28 +46,132 @@
     ]
   },
   "en": {
-    "title": "Retro-Future Garage",
-    "subtitle": "Dense Instance Segmentation × Lossless Live Reskin",
-    "summary": "Pixel-locked dense instance ID map and shading/specular separation channel. Hover highlights sculpted bodywork, wheels, canopy, neon, or floor; click swaps materials while preserving original reflections.",
-    "familyLabel": "04 Semantic & Build",
+    "title": "Retro-Future Coachworks",
+    "subtitle": "Dense Instance Segmentation × Lossless Material Restyling",
+    "summary": "Combines a pixel-locked instance segmentation ID map with separated intrinsic shading and specular passes. Glide across bodywork, forged wheels, glass canopy, or neon signage to trace exact contours, then click to swap finishes while preserving every metallic reflection.",
+    "familyLabel": "IV · Semantics & Structure",
     "capabilities": [
-      "Dense Instance Seg ID",
-      "O(1) Pixel Shape Picking",
-      "Lossless Shading Reskin"
+      "Dense Instance ID Map",
+      "O(1) Pixel-Exact Picking",
+      "Intrinsic Shading Retexturing"
     ],
-    "gesture": "🎯 Hover Pick + Click Reskin",
-    "stats": "3 Aligned Channels · WebGL2 · 0 Video",
+    "gesture": "🎯 Hover to Pick + Click to Restyle",
+    "stats": "3 Aligned Channel Maps · WebGL2 · Canvas 2D · 0 Video",
     "stage": {
       "ambienceLabel": "Daylight Atelier",
-      "note": "Automotive styling studios deliberately use bright neutral warm gray rather than darkroom black to judge metallic paint temperature, carbon weave, and specular roll-off."
+      "note": "Automotive design studios deliberately favor high-CRI warm neutral daylight over darkroom black to judge metallic paint temperature, carbon weave, and specular roll-off accurately."
     },
     "peel": {
-      "headline": "Studio Base + Dense Instance ID + Shading/Specular Channel",
-      "summary": "No hand-drawn polygons: an offscreen canvas reads single-pixel instance IDs in O(1) while WebGL2 multiplies new materials onto the separated shading & specular pass.",
+      "headline": "Cyclorama Base Plate + Dense Instance ID Map + Intrinsic Shading/Specular",
+      "summary": "Zero hand-authored vector polygons: an offscreen canvas performs O(1) single-pixel ID lookups for arbitrary silhouettes while WebGL2 composites new finishes over the original shading and specular pass.",
       "items": [
-        "01 · Studio White-Sweep Car Base",
-        "02 · Dense Instance Segmentation ID",
-        "03 · Shading & Specular Separation"
+        "01 · Studio Cyclorama Base Plate",
+        "02 · Dense Instance Segmentation ID Map",
+        "03 · Intrinsic Shading & Specular Channel"
+      ]
+    }
+  },
+  "ja": {
+    "title": "レトロフューチャー・ガレージ",
+    "subtitle": "高密度インスタンス分割 × 非破壊リアルタイムリスキン",
+    "summary": "ピクセル厳密整合の高密度インスタンス分割 ID マップと陰影分離チャンネルを搭載。ボディ・ホイール・キャノピー・ネオン・床をなぞると輪郭が光り、クリックで元の金属反射を保ったまま瞬時に着せ替えます。",
+    "familyLabel": "IV · 意味論と構造",
+    "capabilities": [
+      "高密度インスタンス分割 ID",
+      "O(1) ピクセル形状ピック",
+      "陰影分離・非破壊リスキン"
+    ],
+    "gesture": "🎯 ホバー選択 + クリックで塗装変更",
+    "stats": "整合チャンネル 3 枚 · WebGL2 · Canvas 2D · 動画なし",
+    "stage": {
+      "ambienceLabel": "明室デザイン工房",
+      "note": "カーデザイン審査室はメタリック塗装の色温度やカーボン織り目・スペキュラ減衰を正確に評価するため、暗室ではなく高演色な明るいウォームグレーを採用しています。"
+    },
+    "peel": {
+      "headline": "白ホリ車両ベース + 高密度分割 ID + 陰影・反射チャンネル",
+      "summary": "手書きポリゴン不要：オフスクリーン Canvas で分割マップを O(1) 単一ピクセル参照して複雑形状を識別し、WebGL2 で新素材を元の陰影パスへ乗算合成します。",
+      "items": [
+        "01 · 白ホリスタジオ車両ベース",
+        "02 · 高密度インスタンス分割 ID マップ",
+        "03 · 陰影・鏡面反射分離チャンネル"
+      ]
+    }
+  },
+  "ko": {
+    "title": "레트로 퓨처 커스텀 개러지",
+    "subtitle": "고밀도 인스턴스 분할 × 무손실 실시간 리스킨",
+    "summary": "픽셀 단위로 정밀 정합된 고밀도 인스턴스 분할 ID 맵과 명암/반사 분리 채널을 결합했습니다. 차체, 휠, 캐노피, 네온, 바닥을 가리키면 윤곽이 빛나고 클릭 시 금속 하이라이트를 보존한 채 재질을 교체합니다.",
+    "familyLabel": "IV · 의미와 구조",
+    "capabilities": [
+      "고밀도 인스턴스 분할 ID",
+      "O(1) 픽셀 형상 피킹",
+      "명암 분리 무손실 리스킨"
+    ],
+    "gesture": "🎯 호버 피킹 + 클릭 도색",
+    "stats": "정렬 채널 3종 · WebGL2 · Canvas 2D · 영상 0",
+    "stage": {
+      "ambienceLabel": "주광 디자인 공방",
+      "note": "자동차 스타일링 품평실은 메탈릭 도장의 색온도, 카본 직조감, 하이라이트 반사를 정확히 판별하기 위해 어두운 배경 대신 밝은 뉴트럴 웜그레이 조명을 사용합니다."
+    },
+    "peel": {
+      "headline": "스튜디오 원형 베이스 + 고밀도 분할 ID + 명암/반사 채널",
+      "summary": "수작업 폴리곤 없이 오프스크린 캔버스에서 O(1) 단일 픽셀 조회로 임의 형상을 식별하고, WebGL2에서 새 재질을 원본 명암/정반사 채널 위에 합성합니다.",
+      "items": [
+        "01 · 화이트 스튜디오 원형 베이스",
+        "02 · 고밀도 인스턴스 분할 ID 맵",
+        "03 · 명도·반사 분리 채널"
+      ]
+    }
+  },
+  "es": {
+    "title": "Taller Retro-Futurista",
+    "subtitle": "Segmentación Densa de Instancias × Reacabado Sin Pérdidas",
+    "summary": "Combina un mapa denso de IDs de instancia alineado al píxel con pases separados de sombreado y especular. Pasa sobre carrocería, llantas, cúpula o neón para trazar su silueta y haz clic para cambiar materiales conservando los reflejos.",
+    "familyLabel": "IV · Semántica y Estructura",
+    "capabilities": [
+      "Mapa Denso de Segmentación ID",
+      "Selección O(1) por Píxel",
+      "Reacabado Intrínseco Sin Pérdidas"
+    ],
+    "gesture": "🎯 Pasa para Elegir + Clic para Pintar",
+    "stats": "3 Canales Alineados · WebGL2 · Canvas 2D · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Atelier Luz de Día",
+      "note": "Los estudios de diseño automotriz prefieren gris cálido luminoso de alto CRI en lugar de cuarto oscuro para juzgar con precisión tonos metálicos, fibra de carbono y reflejos."
+    },
+    "peel": {
+      "headline": "Base Ciclorama + Mapa ID Denso + Canal Sombreado/Especular",
+      "summary": "Sin polígonos manuales: un lienzo oculto lee IDs de un solo píxel en O(1) mientras WebGL2 compone nuevos acabados sobre el pase original de luz y especular.",
+      "items": [
+        "01 · Base Fotográfica en Ciclorama Blanco",
+        "02 · Mapa Denso de Segmentación por Instancia",
+        "03 · Canal Separado de Sombreado y Especular"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Carrosserie Rétro-Futuriste",
+    "subtitle": "Segmentation Dense d'Instances × Habillage Sans Perte",
+    "summary": "Associe une carte dense d'identifiants d'instances recalée au pixel aux passes séparées d'ombrage et de spécularité. Survolez carrosserie, jantes, verrière ou néon et cliquez pour changer de finition tout en préservant chaque reflet.",
+    "familyLabel": "IV · Sémantique & Structure",
+    "capabilities": [
+      "Carte Dense d'Instances ID",
+      "Sélection Exacte O(1) par Pixel",
+      "Texturation Intrinsèque Sans Perte"
+    ],
+    "gesture": "🎯 Survoler + Cliquer pour Habiller",
+    "stats": "3 Canaux Alignés · WebGL2 · Canvas 2D · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Atelier Plein Jour",
+      "note": "Les studios de style automobile privilégient un gris chaud neutre lumineux à haut IRC plutôt qu'une salle noire afin d'évaluer fidèlement peintures métallisées, carbone et reflets."
+    },
+    "peel": {
+      "headline": "Base Cyclorama + Carte ID Dense + Passe Ombrage/Spéculaire",
+      "summary": "Zéro polygone tracé à la main : un canvas hors-écran lit l'ID au pixel en O(1) tandis que WebGL2 multiplie les nouveaux matériaux sur l'éclairage d'origine.",
+      "items": [
+        "01 · Base Studio Cyclorama Blanc",
+        "02 · Carte Dense de Segmentation d'Instances",
+        "03 · Canal Séparé Ombrage & Spécularité"
       ]
     }
   }

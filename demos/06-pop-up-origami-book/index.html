@@ -803,7 +803,7 @@
       ];
 
       // State
-      let currentAngle = 152; // Brief gentle entrance opening -> 180°
+      let currentAngle = 28; // Opens smoothly to 180° on entry with subtle paper rustle
       let targetAngle = 180;
       let angularVel = 0;
       let pointerX = 0;
@@ -839,7 +839,12 @@
           b0 = 0.99 * b0 + white * 0.08;
           b1 = 0.95 * b1 + white * 0.14;
           b2 = 0.68 * b2 + white * 0.35;
-          data[i] = (b0 + b1 + b2) * 0.45;
+          data[i] = (b0 + b1 + b2) * 0.55;
+        }
+        const fadeLen = Math.floor(audioCtx.sampleRate * 0.06);
+        for (let i = 0; i < fadeLen; i++) {
+          const k = i / fadeLen;
+          data[i] = data[i] * k + data[bufferSize - fadeLen + i] * (1 - k);
         }
 
         const src = audioCtx.createBufferSource();
@@ -869,7 +874,7 @@
         osc.type = "triangle";
         osc.frequency.setValueAtTime(heavy ? 115 : 220, now);
         osc.frequency.exponentialRampToValueAtTime(heavy ? 48 : 85, now + 0.07);
-        g.gain.setValueAtTime(heavy ? 0.16 : 0.08, now);
+        g.gain.setValueAtTime(heavy ? 0.26 : 0.14, now);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
         osc.connect(g);
         g.connect(audioCtx.destination);
@@ -882,7 +887,7 @@
         if (audioCtx.state === "suspended") return;
         const now = audioCtx.currentTime;
         const normSpeed = Math.min(1, speedDegPerFrame / 5.5);
-        const targetG = normSpeed * 0.22;
+        const targetG = normSpeed * 0.45;
         rustleGain.gain.setTargetAtTime(targetG, now, 0.035);
         rustleFilter.frequency.setTargetAtTime(950 + normSpeed * 1500, now, 0.05);
 

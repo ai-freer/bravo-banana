@@ -1,11 +1,11 @@
 {
   "id": "15-camera-projection-papercraft",
-  "order": 15,
+  "order": 7,
   "title": "潮玩纸模刀版台",
   "subtitle": "2D 平面 UV 刀版贴图 ↔ 实时 3D 折叠与相机投射",
   "summary": "左侧 2D 平面 UV 刀版图纸实时联动右侧原生 WebGL2 铰链折纸模型：支持 0%→100% 平滑折叠、双屏悬停面高亮、点击双向印制潮玩贴花，以及相机正交投射机位锁定。",
   "family": "vector",
-  "familyLabel": "05 矢量与尺度",
+  "familyLabel": "V · 矢量与尺度",
   "capabilities": [
     "2D↔3D 双向 UV 贴花",
     "WebGL2 铰链折纸树",
@@ -13,7 +13,7 @@
   ],
   "gesture": "滑块折叠 · 点击贴花 · 拖拽环绕",
   "gestureIcon": "pointer",
-  "stats": "4 张位图 · WebGL2 · 0 视频",
+  "stats": "4 张位图 · WebGL2 · Canvas 2D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "entry": "index.html",
   "stage": {
@@ -52,29 +52,137 @@
     ]
   },
   "en": {
-    "title": "Papercraft Die-Cut Bench",
-    "subtitle": "2D UV Die-Cut Net ↔ Live 3D Fold & Camera Projection",
-    "summary": "A 2D flat UV die-cut net on the left syncs live with an articulated WebGL2 origami model on the right: smooth 0%→100% folding, synchronized hover highlights, bidirectional sticker stamping, and orthographic camera projection locks.",
-    "familyLabel": "05 Vector & Scale",
+    "title": "Designer Papercraft Workbench",
+    "subtitle": "Live 2D UV Die-Cut Net ↔ 3D Folding & Camera Projection",
+    "summary": "A flat 2D UV die-cut sheet on the left stays live-linked to an articulated WebGL2 ramen-kiosk model on the right: fold smoothly from 0% flat card stock to 100% 3D form, preview hovered faces across both panes, stamp decals bidirectionally, and snap to orthographic projection sweet spots.",
+    "familyLabel": "V · Vector & Scale",
     "capabilities": [
-      "2D↔3D Bidirectional UV Stamps",
-      "WebGL2 Articulated Fold Tree",
-      "Orthographic Projection Lock"
+      "Bidirectional 2D↔3D UV Stamping",
+      "WebGL2 Hinged Fold Hierarchy",
+      "Orthographic Projection Sweet-Spot"
     ],
-    "gesture": "Fold Slider · Stamp Stickers · Orbit",
-    "stats": "4 Plates · WebGL2 · 0 Video",
+    "gesture": "📐 Fold Slider · Stamp Decals · Orbit",
+    "stats": "4 Aligned Plates · WebGL2 · Canvas 2D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "UV Papercraft Bench",
-      "note": "A bright industrial modeler bench makes comparing the flat 2D UV die-cut sheet and folded 3D ramen kiosk effortless."
+      "note": "A bright model-maker's cutting mat lets you compare the flat 2D UV die-cut net and the folded 3D street kiosk side by side."
     },
     "peel": {
-      "headline": "Orthographic UV Die-Cut Net + Crease AO + Projection Guide",
-      "summary": "Orthographic facade artwork is unpacked into a zero-overlap 1024×1024 UV sheet with crease AO and projection guides for live 0%→100% WebGL2 hinged folding and bidirectional stamping.",
+      "headline": "Orthographic UV Die-Cut Net + Crease AO + Camera Projection Guide",
+      "summary": "Orthographic facade elevations are unwrapped into a non-overlapping 1024×1024 UV die-cut sheet paired with crease ambient occlusion and projection guides — powering live 0%→100% hinged folding and instant 2D↔3D decal sync in raw WebGL2.",
       "items": [
-        "01 · 2D UV Die-Cut Net",
-        "02 · Crease & Ambient Occlusion Mask",
+        "01 · 2D UV Die-Cut Net (Albedo)",
+        "02 · Crease & Ambient Occlusion Map",
         "03 · Orthographic Camera Projection Guide",
-        "04 · Raw Orthographic Facade Plate"
+        "04 · Source Orthographic Facade Elevations"
+      ]
+    }
+  },
+  "ja": {
+    "title": "ペーパークラフト展開図ベンチ",
+    "subtitle": "2D UV 展開図 ↔ リアルタイム 3D 折り畳み ＆ カメラ投影",
+    "summary": "左の平面 2D UV 展開図と右のネイティブ WebGL2 ヒンジ折り紙モデルが即時連動。0% の平紙から 100% の立体屋台へ滑らかに折れ、両面ホバーハイライト・双方向ステッカー貼り付け・正射投影スイートスポット固定に対応。",
+    "familyLabel": "V · ベクターと尺度",
+    "capabilities": [
+      "2D↔3D 双方向 UV ステッカー",
+      "WebGL2 ヒンジ折り構造木",
+      "正射カメラ投影スイートスポット"
+    ],
+    "gesture": "📐 スライダー折り · 貼付 · 3D 回転",
+    "stats": "プレート 4 枚 · WebGL2 · Canvas 2D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "UV 紙工作ベンチ",
+      "note": "明るい工作マット背景の上で、左側の平面 2D UV 展開図と右側の立体折り紙モデルを快適に対比できます。"
+    },
+    "peel": {
+      "headline": "正射立面 UV 展開図 + 折り目 AO + カメラ投影ガイド",
+      "summary": "正射立面原画を重複ゼロの 1024×1024 紙型展開図へアンパックし、折り目 AO と多視点投影ガイドを組み合わせて純粋な WebGL2 上で双方向ステッカー同期を実現。",
+      "items": [
+        "01 · 2D UV 展開図ネット (Albedo)",
+        "02 · 折り目・環境遮蔽マスク (Crease AO)",
+        "03 · カメラ正射投影ガイド (Projection)",
+        "04 · 原画 正射立面プレート (Source Plate)"
+      ]
+    }
+  },
+  "ko": {
+    "title": "디자이너 페이퍼크래프트 작업대",
+    "subtitle": "2D UV 도면 ↔ 실시간 3D 접기 & 카메라 투영",
+    "summary": "왼쪽 2D UV 도면이 오른쪽 네이티브 WebGL2 힌지 종이모형과 실시간 연동됩니다. 0% 평면 도화지에서 100% 입체 라멘 포장마차까지 매끄럽게 접히며 양방향 스티커 스탬핑과 정투영 스위트 스폿 고정을 지원합니다.",
+    "familyLabel": "V · 벡터와 스케일",
+    "capabilities": [
+      "2D↔3D 양방향 UV 스티커",
+      "WebGL2 힌지 접이 트리",
+      "정투영 카메라 스위트 스폿"
+    ],
+    "gesture": "📐 접기 슬라이더 · 스티커 · 3D 회전",
+    "stats": "원판 4종 · WebGL2 · Canvas 2D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "UV 페이퍼크래프트 작업대",
+      "note": "밝은 산업 모형 작업대 위에서 평면 2D UV 도면과 접힌 3D 입체 모델을 나란히 비교하기 좋습니다."
+    },
+    "peel": {
+      "headline": "정투영 입면 UV 도면 + 접선 AO + 카메라 투영 가이드",
+      "summary": "정투영 입면 원화를 겹침 없는 1024×1024 종이 도면으로 펼치고 접힘 AO 및 투영 가이드를 결합해 순수 WebGL2에서 실시간 0%→100% 접기와 양방향 스탬핑을 구현했습니다.",
+      "items": [
+        "01 · 2D UV 칼선 도면 (UV Albedo)",
+        "02 · 접힘선·환경 차폐 마스크 (Crease AO)",
+        "03 · 카메라 정투영 가이드 (Projection)",
+        "04 · 정투영 입면 원화 원판 (Source Plate)"
+      ]
+    }
+  },
+  "es": {
+    "title": "Banco de Recortables Papercraft",
+    "subtitle": "Red UV 2D ↔ Plegado 3D en Vivo y Proyección de Cámara",
+    "summary": "La plantilla plana UV 2D a la izquierda se sincroniza al instante con el modelo articulado WebGL2 a la derecha: pliega de 0% cartulina plana a 100% volumen, resalta caras al pasar, estampa pegatinas en ambos sentidos y fija vistas ortogonales.",
+    "familyLabel": "V · Vector y Escala",
+    "capabilities": [
+      "Pegatinas UV 2D↔3D Bidireccionales",
+      "Árbol de Pliegues WebGL2",
+      "Bloqueo de Proyección Ortogonal"
+    ],
+    "gesture": "📐 Desliza Pliegue · Estampa · Órbita",
+    "stats": "4 Láminas · WebGL2 · Canvas 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Mesa de Trabajo UV Papercraft",
+      "note": "Una mesa de maquetismo luminosa permite comparar cómodamente la red UV 2D plana con el quiosco 3D plegado."
+    },
+    "peel": {
+      "headline": "Red UV Ortogonal + AO de Pliegues + Guía de Proyección",
+      "summary": "Los alzados ortogonales se despliegan en una lámina UV 1024×1024 sin solapes junto a mapas AO de pliegues para animar el plegado 0%→100% en WebGL2 puro.",
+      "items": [
+        "01 · Red Troquelada UV 2D (Albedo)",
+        "02 · Máscara de Pliegues y AO",
+        "03 · Guía de Proyección Ortogonal",
+        "04 · Lámina Original de Alzados Ortogonales"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Établi Maquette Papier UV",
+    "subtitle": "Patron UV 2D ↔ Pliage 3D en Direct & Projection Caméra",
+    "summary": "Le patron UV 2D plat à gauche reste lié en direct au modèle WebGL2 articulé à droite : pliez de 0% à 100%, survolez les faces en miroir, tamponnez des autocollants dans les deux sens et verrouillez les projections orthographiques.",
+    "familyLabel": "V · Vecteur & Échelle",
+    "capabilities": [
+      "Tampons UV 2D↔3D Bidirectionnels",
+      "Arbre de Pliage WebGL2",
+      "Verrouillage Projection Orthographique"
+    ],
+    "gesture": "📐 Pliez · Tamponnez · Orbitez",
+    "stats": "4 Planches · WebGL2 · Canvas 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Établi Maquette Papier UV",
+      "note": "Un tapis de découpe clair facilite la comparaison entre le patron UV 2D à plat et le kiosque 3D plié."
+    },
+    "peel": {
+      "headline": "Patron UV Orthographique + AO des Plis + Guide de Projection",
+      "summary": "Les façades orthographiques sont dépliées en une planche UV 1024×1024 sans chevauchement avec carte AO des plis pour animer le pliage 0%→100% en WebGL2 pur.",
+      "items": [
+        "01 · Patron de Découpe UV 2D (Albédo)",
+        "02 · Masque de Plis & Occlusion (Crease AO)",
+        "03 · Guide de Projection Orthographique",
+        "04 · Planche Originale des Façades"
       ]
     }
   }

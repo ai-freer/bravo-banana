@@ -1,11 +1,11 @@
 {
   "id": "12-shadow-puppet-stage",
-  "order": 12,
+  "order": 3,
   "title": "华州灯影 · 牵线戏台",
   "subtitle": "镂空透光皮影与骨骼铰链操控舞台",
   "summary": "以华州镂空染色牛皮拆件还原五段式皮影关节结构，三根竹签签杆驱动双骨 IK 手臂与摆锤身段物理，配合贴幕/离幕光学景深虚影、油灯呼吸明暗与 WebAudio 传统锣鼓身段编舞。",
   "family": "tactile",
-  "familyLabel": "03 触感与表面",
+  "familyLabel": "III · 触感与表面",
   "capabilities": [
     "2-Bone IK 竹签牵线",
     "贴幕/离幕光学景深",
@@ -13,7 +13,7 @@
   ],
   "gesture": "拖拽三根竹签签杆",
   "gestureIcon": "pointer",
-  "stats": "6 张位图 · Canvas 2D + WebAudio · 0 视频",
+  "stats": "6 张皮影拆件 · Canvas 2D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -63,31 +63,147 @@
     ]
   },
   "en": {
-    "title": "Huazhou Shadow Puppet Stage",
-    "subtitle": "Backlit Filigree Leather & Articulated Rod Rig",
-    "summary": "Articulated translucent Huazhou leather segments driven by three bamboo control rods, 2-bone IK arms, pendulum robe physics, screen-distance DOF blur, oil-lamp flicker, and WebAudio percussion routines.",
-    "familyLabel": "03 Tactile & Surface",
+    "title": "Huazhou Lamplit Shadow Stage",
+    "subtitle": "Translucent Carved-Leather Puppetry & IK Bamboo-Rod Rig",
+    "summary": "Reconstructs a five-piece Huazhou carved-oxhide warrior driven by three bamboo control rods, two-bone IK arms, and pendulum robe physics — complete with screen-contact optical blur, breathing oil-lamp glow, and WebAudio percussion routines.",
+    "familyLabel": "III · Surface & Tactility",
     "capabilities": [
-      "2-Bone IK Bamboo Rods",
-      "Screen-Distance Optical DOF",
-      "WebAudio Percussion Dance"
+      "2-Bone IK Bamboo Control Rods",
+      "Screen-Distance Optical Blur",
+      "WebAudio Gong & Drum Routines"
     ],
-    "gesture": "Drag 3 Bamboo Control Rods",
-    "stats": "6 Assets · Canvas 2D + WebAudio · 0 Video",
+    "gesture": "🥢 Drag 3 Bamboo Control Rods",
+    "stats": "6 Cutout Plates · Canvas 2D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Backlit Shadow Screen",
-      "note": "A pitch-dark theater focuses attention on the warm oil-lit mulberry paper screen and translucent dyed leather filigree."
+      "note": "A darkened theater frame draws the eye straight to the oil-lit mulberry-paper screen and the stained-glass glow of pierced dyed oxhide."
     },
     "peel": {
-      "headline": "Mulberry Screen + 5-Part Articulated Filigree Leather Rig",
-      "summary": "A carved rosewood & lit mulberry-paper backdrop sits behind articulated legs, dragon-armored torso, sword sleeve, pheasant-plume head, and bone-joint forearm cutouts.",
+      "headline": "Backlit Mulberry Screen + 5-Piece Pierced-Oxhide Jointed Rig",
+      "summary": "Set before a carved rosewood proscenium and warm mulberry-paper screen, five translucent leather cutouts — armored skirt, dragon cuirass, sword water-sleeve, pheasant-plume head, and jointed forearm — let the oil lamp shine right through their filigree.",
       "items": [
-        "01 · Warm Oil-Lit Mulberry Screen",
-        "02 · Armored Skirt & Boots",
-        "03 · Dragon-Patterned Torso",
-        "04 · Sword & Water-Sleeve Rear Arm",
-        "05 · Pheasant-Plume Warrior Head",
-        "06 · Articulated Front Forearm"
+        "01 · Oil-Lit Mulberry-Paper Stage Screen",
+        "02 · Armored Battle Skirt & Boots",
+        "03 · Dragon-Carved Cuirass Torso",
+        "04 · Sword & Flowing Water-Sleeve Arm",
+        "05 · Pheasant-Plume Warrior Profile",
+        "06 · Pin-Jointed Open-Palm Forearm"
+      ]
+    }
+  },
+  "ja": {
+    "title": "華州灯影 · 操り影絵舞台",
+    "subtitle": "透光彫り牛革の影絵人形 ＆ 関節ロッド操作ステージ",
+    "summary": "華州の透かし彫り極彩色牛革を再現した5節関節構造の武将影絵。3本の操作ロッドで2ボーンIKの腕と振り子衣裳を操り、幕との距離による光学ボケ・油灯の揺らぎ・伝統銅鑼太鼓の演舞を楽しめます。",
+    "familyLabel": "III · 質感と触覚",
+    "capabilities": [
+      "2ボーン IK 竹串操作",
+      "幕間距離の光学被写界深度",
+      "WebAudio 銅鑼太鼓演舞"
+    ],
+    "gesture": "🥢 3本の操作ロッドをドラッグ",
+    "stats": "影絵パーツ 6 枚 · Canvas 2D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "油灯の桑紙スクリーン",
+      "note": "周囲を真っ暗に落とすことで、中央の油灯が照らす桑紙の幕と透かし彫り牛革の鮮やかな発色が際立ちます。"
+    },
+    "peel": {
+      "headline": "桑紙スクリーン + 透かし彫り牛革 5節関節パーツ",
+      "summary": "紫檀彫りの舞台と桑紙の灯り幕を背に、戦袍・龍紋甲冑・剣持ち水袖・雉尾頭飾・関節前腕の5枚が透かし模様から油灯の暖光を通します。",
+      "items": [
+        "01 · 油灯の桑紙舞台スクリーン",
+        "02 · 戦裙と黒靴の下半身",
+        "03 · 龍紋甲冑の胴体パーツ",
+        "04 · 剣と水袖の後ろ腕",
+        "05 · 雉羽飾り武将の頭部",
+        "06 · 骨眼関節の開き手前腕"
+      ]
+    }
+  },
+  "ko": {
+    "title": "화주 등영 · 그림자 인형극 무대",
+    "subtitle": "투광 투각 소가죽 피영 & 관절 대나무 막대 조종 무대",
+    "summary": "화주 전통 투각 염색 소가죽 피영을 5단 관절 파츠로 복원했습니다. 세 개의 조종 막대로 2본 IK 팔과 진자 의복 물리를 구동하며, 막 밀착/이격 심도 흐림, 등잔 불꽃 일렁임, 전통 징·북 장단 춤사위를 연출합니다.",
+    "familyLabel": "III · 질감과 촉각",
+    "capabilities": [
+      "2본 IK 대나무 막대 조종",
+      "막 거리 광학 심도 블러",
+      "WebAudio 전통 징·북 안무"
+    ],
+    "gesture": "🥢 세 조종 막대 드래그",
+    "stats": "그림자극 파츠 6종 · Canvas 2D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "따뜻한 닥종이 그림자 막",
+      "note": "주변을 어둡게 비워 중앙 기름 등잔이 비추는 닥종이 막과 투각 소가죽의 찬란한 투광 색감을 극대화합니다."
+    },
+    "peel": {
+      "headline": "닥종이 그림자 막 + 투각 소가죽 5단 관절 파츠",
+      "summary": "조각 홍목 틀과 따뜻한 닥종이 창 뒤로 전포 하의, 용무늬 갑옷, 검·수수 팔, 꿩깃 투구 머리, 전완 관절이 겹쳐지며 투각 문양 사이로 등불이 스며듭니다.",
+      "items": [
+        "01 · 따뜻한 등잔 닥종이 무대 막",
+        "02 · 전포 치마와 장화 하체",
+        "03 · 용무늬 갑옷 상체",
+        "04 · 검과 긴 소매 뒤팔",
+        "05 · 꿩 깃털 무장 머리",
+        "06 · 뼈마디 관절 앞팔"
+      ]
+    }
+  },
+  "es": {
+    "title": "Teatro de Sombras de Huazhou",
+    "subtitle": "Siluetas de Cuero Calado Retroiluminadas y Varillas IK",
+    "summary": "Reconstruye un guerrero de cuero tallado de Huazhou en cinco piezas articuladas. Tres varillas manejan brazos IK de 2 huesos y telas pendulares, con desenfoque óptico según distancia al telón, lámpara de aceite y percusión WebAudio.",
+    "familyLabel": "III · Superficie y Tacto",
+    "capabilities": [
+      "Varillas IK de 2 Huesos",
+      "Desenfoque Óptico de Telón",
+      "Danzas con Gong y Tambor WebAudio"
+    ],
+    "gesture": "🥢 Arrastra las 3 Varillas de Control",
+    "stats": "6 Piezas Caladas · Canvas 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Telón Retroiluminado",
+      "note": "El teatro en penumbra concentra toda la atención en la pantalla de papel morera iluminada al aceite y el cuero translúcido."
+    },
+    "peel": {
+      "headline": "Telón de Papel Morera + Marioneta Articulada de Cuero en 5 Piezas",
+      "summary": "Ante un proscenio tallado y tela cálida, cinco piezas caladas —faldón, coraza de dragón, manga con espada, yelmo emplumado y antebrazo— dejan pasar la luz por sus filigranas.",
+      "items": [
+        "01 · Telón de Papel Morera al Aceite",
+        "02 · Faldón Blindado y Botas",
+        "03 · Torso con Coraza de Dragón",
+        "04 · Brazo Trasero con Espada y Manga",
+        "05 · Cabeza de Guerrero con Plumas",
+        "06 · Antebrazo Articulado con Mano Abierta"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Théâtre d'Ombres de Huazhou",
+    "subtitle": "Cuir Ciselé Rétroéclairé & Baguettes Articulées IK",
+    "summary": "Reconstitue un guerrier en cuir de bœuf ciselé de Huazhou en cinq segments articulés. Trois baguettes pilotent bras IK à 2 os et étoffes pendulaires, avec flou optique d'éloignement, flamme vacillante et percussions WebAudio.",
+    "familyLabel": "III · Surface & Tactilité",
+    "capabilities": [
+      "Baguettes IK à 2 Os",
+      "Flou Optique de Distance à l'Écran",
+      "Chorégraphies Gong & Tambour WebAudio"
+    ],
+    "gesture": "🥢 Tirez les 3 Baguettes de Contrôle",
+    "stats": "6 Pièces Ajourées · Canvas 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Écran Rétroéclairé",
+      "note": "Une salle plongée dans le noir focalise le regard sur l'écran en papier mûrier éclairé à l'huile et la lueur vitrail du cuir ciselé."
+    },
+    "peel": {
+      "headline": "Écran Papier Mûrier + Pantin Articulé en Cuir Ajouré (5 Pièces)",
+      "summary": "Devant un cadre de palissandre sculpté et un écran chaleureux, cinq découpes translucides laissent filtrer la lumière à travers leurs dentelles de cuir.",
+      "items": [
+        "01 · Écran Papier Mûrier à Lampe à Huile",
+        "02 · Jupe de Bataille & Bottes",
+        "03 · Torse Cuirassé au Dragon",
+        "04 · Bras Arrière Épée & Manche Longue",
+        "05 · Profil de Guerrier à Plumes de Faisan",
+        "06 · Avant-Bras Articulé Main Ouverte"
       ]
     }
   }

@@ -6,7 +6,9 @@
   <title>Bravo Banana // Interactive Banana 3 Lab</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="alternate icon" href="favicon.ico" />
-  <link rel="stylesheet" href="shell/styles.css" />
+  <link rel="preload" href="shell/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="shell/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="shell/styles.css?v=20261211b" />
 </head>
 <body>
   <div id="app" class="bb-shell">
@@ -28,19 +30,22 @@
       <div class="bb-topbar-meta">
         <div class="bb-spec-stamp" id="spec-stamp">
           <span class="bb-led" aria-hidden="true"></span>
-          <span>15 LIVE CARTRIDGES · 15 PATTERNS · 0 VIDEO</span>
+          <span>15 款在线卡带 · 15 种交互范式 · 0 视频</span>
         </div>
 
         <button type="button" class="bb-peel-switch" id="gallery-peel-toggle" aria-pressed="false" title="在画廊卡片上直接预览 Banana 3 底牌资产">
-          <span class="bb-switch-label">🍌 PEEL PREVIEW · OFF</span>
+          <span class="bb-switch-label">🍌 底牌预览 · 关</span>
           <span class="bb-switch-track"><span class="bb-switch-knob"></span></span>
         </button>
 
-        <button type="button" class="bb-lang-switch" id="lang-toggle" aria-label="切换中英文 / Switch Language">
-          <span class="bb-lang-opt is-active" data-lang-opt="zh">中</span>
-          <span class="bb-lang-sep">/</span>
-          <span class="bb-lang-opt" data-lang-opt="en">EN</span>
-        </button>
+        <div class="bb-lang-dropdown" id="lang-dropdown">
+          <button type="button" class="bb-lang-trigger" id="lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择语言 / Select Language">
+            <span class="bb-lang-flag" data-lang-flag></span>
+            <span class="bb-lang-name" data-lang-name>简体中文</span>
+            <span class="bb-lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="bb-lang-menu" id="lang-menu" role="listbox" hidden></div>
+        </div>
       </div>
     </header>
 
@@ -48,22 +53,22 @@
     <nav class="bb-filterbar" id="filterbar" aria-label="Banana 3 能力象限筛选">
       <div class="bb-tabs" id="family-tabs" role="tablist">
         <button type="button" class="bb-tab is-active" data-family="all" role="tab" aria-selected="true">
-          <span class="bb-tab-label">ALL</span> <span class="bb-tab-count" id="count-all">15</span>
+          <span class="bb-tab-label">全部</span> <span class="bb-tab-count" id="count-all">15</span>
         </button>
         <button type="button" class="bb-tab" data-family="spatial" role="tab" aria-selected="false">
-          <span class="bb-tab-label">01 空间与光影</span> <span class="bb-tab-count">03</span>
+          <span class="bb-tab-label">I · 空间与光影</span> <span class="bb-tab-count">3</span>
         </button>
         <button type="button" class="bb-tab" data-family="layers" role="tab" aria-selected="false">
-          <span class="bb-tab-label">02 拆层与叙事</span> <span class="bb-tab-count">03</span>
+          <span class="bb-tab-label">II · 拆层与叙事</span> <span class="bb-tab-count">3</span>
         </button>
         <button type="button" class="bb-tab" data-family="tactile" role="tab" aria-selected="false">
-          <span class="bb-tab-label">03 触感与表面</span> <span class="bb-tab-count">03</span>
+          <span class="bb-tab-label">III · 触感与表面</span> <span class="bb-tab-count">3</span>
         </button>
         <button type="button" class="bb-tab" data-family="semantic" role="tab" aria-selected="false">
-          <span class="bb-tab-label">04 语义与建造</span> <span class="bb-tab-count">03</span>
+          <span class="bb-tab-label">IV · 语义与建造</span> <span class="bb-tab-count">3</span>
         </button>
         <button type="button" class="bb-tab" data-family="vector" role="tab" aria-selected="false">
-          <span class="bb-tab-label">05 矢量与尺度</span> <span class="bb-tab-count">03</span>
+          <span class="bb-tab-label">V · 矢量与尺度</span> <span class="bb-tab-count">3</span>
         </button>
       </div>
 
@@ -97,7 +102,7 @@
     </main>
 
     <footer class="bb-footer">
-      <span>BRAVO BANANA LAB // ZERO-FRAMEWORK CARTRIDGE SHELL</span>
+      <span id="footer-brand">BRAVO BANANA LAB // 零框架原生交互卡带实验站</span>
       <span id="footer-shortcuts">按 <kbd>P</kbd> 一键剥皮看素材 · 按 <kbd>Esc</kbd> 返回画廊</span>
     </footer>
   </div>
@@ -137,11 +142,14 @@
         <a class="bb-hud-btn" id="theater-standalone" href="#" target="_blank" rel="noopener" title="在新标签页独立打开此作品">
           ↗ 独立打开
         </a>
-        <button type="button" class="bb-hud-btn bb-hud-lang" id="theater-lang-toggle" aria-label="切换中英文 / Switch Language">
-          <span class="bb-lang-opt is-active" data-lang-opt="zh">中</span>
-          <span class="bb-lang-sep">/</span>
-          <span class="bb-lang-opt" data-lang-opt="en">EN</span>
-        </button>
+        <div class="bb-lang-dropdown bb-lang-dropdown--hud" id="theater-lang-dropdown">
+          <button type="button" class="bb-hud-btn bb-hud-lang-trigger" id="theater-lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择语言 / Select Language">
+            <span class="bb-lang-flag" data-lang-flag></span>
+            <span class="bb-lang-name" data-lang-name>简体中文</span>
+            <span class="bb-lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="bb-lang-menu bb-lang-menu--hud" id="theater-lang-menu" role="listbox" hidden></div>
+        </div>
       </div>
     </header>
 
@@ -178,8 +186,8 @@
     </footer>
   </div>
 
-  <script src="shell/i18n.js"></script>
-  <script src="shell/peel-inspector.js"></script>
-  <script src="shell/app.js"></script>
+  <script src="shell/i18n.js?v=20261211b"></script>
+  <script src="shell/peel-inspector.js?v=20261211b"></script>
+  <script src="shell/app.js?v=20261211b"></script>
 </body>
 </html>

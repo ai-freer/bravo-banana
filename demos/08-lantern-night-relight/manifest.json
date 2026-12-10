@@ -1,11 +1,11 @@
 {
   "id": "08-lantern-night-relight",
-  "order": 8,
+  "order": 14,
   "title": "提灯夜游 · 青石巷",
   "subtitle": "单图 Depth + Normal 实时 3D 重打光",
   "summary": "以暮色均匀散射的江南青石巷原画为反照率底座，结合透视走廊深度、切线空间法线与湿石高光/缝隙 AO/窗格透光三通道贴图，在 WebGL2 中实现 60fps 实时点光源重打光、自阴影、水洼镜面反射与萤火流光。",
   "family": "spatial",
-  "familyLabel": "01 空间与光影",
+  "familyLabel": "I · 空间与光影",
   "capabilities": [
     "Depth 视差重投影",
     "Normal 点光源漫反射",
@@ -57,30 +57,142 @@
     ]
   },
   "en": {
-    "title": "Lantern Walk · Slate Alley",
-    "subtitle": "Single-Image Depth + Normal 3D Relighting",
-    "summary": "Starting from an evenly lit twilight Jiangnan alley albedo, corridor depth, tangent normals, and a packed specular/AO/window-glow map drive 60fps WebGL2 lantern lighting, self-shadowing, and wet-stone glints.",
-    "familyLabel": "01 Space & Light",
+    "title": "Night Lantern · Bluestone Alley",
+    "subtitle": "Single-Image Depth + Normal Real-Time 3D Relighting",
+    "summary": "Built from a flat-lit twilight painting of a Jiangnan bluestone alley: corridor depth, tangent-space normals, and a packed specular/AO/window-glow map drive 60fps WebGL2 point-light relighting with horizon self-shadows, wet-cobblestone reflections, and drifting fireflies.",
+    "familyLabel": "I · Space & Light",
     "capabilities": [
       "Depth Parallax Reprojection",
-      "Normal Point-Light Diffuse",
-      "Wet Specular & Fireflies"
+      "Normal-Mapped Point Lighting",
+      "Wet-Stone Specular & Fireflies"
     ],
-    "gesture": "Move Lantern · Scroll Z-Depth",
+    "gesture": "🏮 Guide Lantern · Scroll Depth",
     "stats": "4 Channel Maps · WebGL2 · 0 Video",
     "stage": {
       "ambienceLabel": "Night Lantern Alley",
-      "note": "Single-image depth parallax and normal-mapped point lighting reveal maximum dynamic range in a pure darkroom."
+      "note": "Single-image depth parallax and normal-mapped point light reach their fullest dynamic range inside a pitch-dark room."
     },
     "peel": {
-      "headline": "Albedo + Corridor Depth + Tangent Normal + Spec/AO Relighting",
-      "summary": "An unlit twilight plate supplies pure albedo; WebGL2 computes 3D lantern position, horizon self-shadowing, and Blinn-Phong wet-cobblestone highlights.",
+      "headline": "Albedo Base + Corridor Depth + Tangent Normals + Wet Specular/AO",
+      "summary": "A shadowless twilight plate provides clean albedo while WebGL2 resolves 3D lantern coordinates, horizon self-occlusion, and Blinn-Phong glints across rain-wet flagstones.",
       "items": [
-        "01 · Twilight Albedo Base",
-        "02 · Relit Lantern Result",
-        "03 · Corridor Perspective Depth (Z)",
-        "04 · Tangent-Space Normal Map",
-        "05 · Wet Specular / AO / Window Glow"
+        "01 · Evenly Lit Twilight Albedo Plate",
+        "02 · 2400K Warm Lantern Relit Frame",
+        "03 · Corridor Perspective Depth Map (Z)",
+        "04 · Tangent-Space Surface Normals (XYZ)",
+        "05 · Packed Wet Specular · Crevice AO · Window Glow"
+      ]
+    }
+  },
+  "ja": {
+    "title": "提灯夜行 · 青石の路地",
+    "subtitle": "一枚絵 Depth + Normal リアルタイム 3D リライティング",
+    "summary": "薄暮の均一拡散光で描かれた江南・青石敷きの路地原画をアルベドとし、奥行き深度・接線法線・濡れ石スペキュラ／隙間AO／窓灯りマップを統合。WebGL2 が 60fps で点光源追従・自己遮蔽・水たまり反射・蛍を描き出します。",
+    "familyLabel": "I · 空間と光影",
+    "capabilities": [
+      "Depth 視差再投影",
+      "Normal 点光源ディフューズ",
+      "濡れ石ハイライト ＆ 蛍"
+    ],
+    "gesture": "🏮 カーソルで提灯移動 · ホイールで奥行き",
+    "stats": "チャンネルマップ 4 枚 · WebGL2 · 動画なし",
+    "stage": {
+      "ambienceLabel": "幽夜の青石路地",
+      "note": "一枚絵の深度視差と法線による点光源ライティングは、純粋な暗室の中で最大の明暗ダイナミックレンジを発揮します。"
+    },
+    "peel": {
+      "headline": "アルベド + 回廊深度 + 接線法線 + 濡れ石スペキュラ/AO",
+      "summary": "焼き込み影のない薄暮原画が純粋なアルベドを供給し、WebGL2 が提灯の3D座標・地平線自己遮蔽・雨濡れ敷石の Blinn-Phong 光沢を算出します。",
+      "items": [
+        "01 · 薄暮均一光アルベド原画",
+        "02 · 2400K 提灯リライティング成画",
+        "03 · 透視回廊 深度マップ (Z)",
+        "04 · 接線空間 法線マップ (XYZ)",
+        "05 · 濡れ石光沢 · AO · 窓灯りパック"
+      ]
+    }
+  },
+  "ko": {
+    "title": "제등 야행 · 청석 골목",
+    "subtitle": "단일 이미지 Depth + Normal 실시간 3D 재조명",
+    "summary": "균일한 해질녘 빛으로 그려진 강남 청석 골목 원화를 알베도로 삼아, 원근 깊이·접선 노멀·젖은 돌 정반사/틈새 AO/창문 발광 맵을 결합했습니다. WebGL2로 60fps 실시간 등불 추적과 물웅덩이 반사, 반딧불을 렌더링합니다.",
+    "familyLabel": "I · 공간과 빛",
+    "capabilities": [
+      "Depth 시차 재투영",
+      "Normal 점광원 난반사",
+      "젖은 돌 정반사 & 반딧불"
+    ],
+    "gesture": "🏮 등불 이동 · 휠로 깊이 조절",
+    "stats": "채널 맵 4종 · WebGL2 · 영상 0",
+    "stage": {
+      "ambienceLabel": "그윽한 밤 청석 골목",
+      "note": "단일 이미지 깊이 시차와 노멀 점광원 조명은 순수한 암실 환경에서 가장 넓은 명암 다이내믹 레인지를 드러냅니다."
+    },
+    "peel": {
+      "headline": "알베도 + 골목 깊이 + 접선 노멀 + 젖은 돌 Spec/AO",
+      "summary": "사전 조명 굽기가 없는 원화가 순수 Albedo를 제공하고, WebGL2가 3D 등불 위치, 자기 그림자, 빗물 고인 돌바닥의 Blinn-Phong 광택을 계산합니다.",
+      "items": [
+        "01 · 해질녘 원화 (Albedo Base)",
+        "02 · 2400K 등불 재조명 결과",
+        "03 · 골목 원근 깊이 맵 (Depth Z)",
+        "04 · 접선 공간 노멀 맵 (Normal XYZ)",
+        "05 · 젖은 돌 정반사 · AO · 창빛 팩"
+      ]
+    }
+  },
+  "es": {
+    "title": "Farol Nocturno · Callejón Azul",
+    "subtitle": "Reiluminación 3D en Tiempo Real con Depth + Normal",
+    "summary": "A partir de una pintura crepuscular sin sombras del callejón empedrado de Jiangnan, mapas de profundidad, normales y brillo húmedo/AO/ventanas impulsan un farol WebGL2 a 60 fps con reflejos en charcos y luciérnagas.",
+    "familyLabel": "I · Espacio y Luz",
+    "capabilities": [
+      "Reproyección por Paralaje Depth",
+      "Luz Puntual con Normales",
+      "Reflejos Húmedos y Luciérnagas"
+    ],
+    "gesture": "🏮 Mueve el Farol · Rueda Profundidad",
+    "stats": "4 Mapas de Canal · WebGL2 · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Callejón Nocturno de Farol",
+      "note": "El paralaje de profundidad y la iluminación puntual sobre normales alcanzan su mayor rango dinámico en absoluta oscuridad."
+    },
+    "peel": {
+      "headline": "Albedo + Profundidad + Normales + Especular/AO Húmedo",
+      "summary": "La lámina crepuscular aporta albedo puro mientras WebGL2 resuelve la posición 3D del farol, autooclusión y destellos Blinn-Phong sobre el empedrado mojado.",
+      "items": [
+        "01 · Plancha Albedo Crepuscular Uniforme",
+        "02 · Resultado Reiluminado a 2400K",
+        "03 · Mapa de Profundidad Perspectiva (Z)",
+        "04 · Normales en Espacio Tangente (XYZ)",
+        "05 · Canal Empaquetado Especular · AO · Ventanas"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Lanterne Nocturne · Ruelle Bleue",
+    "subtitle": "Rééclairage 3D Temps Réel par Depth + Normal sur Image Unique",
+    "summary": "Depuis une peinture crépusculaire uniforme d'une ruelle pavée du Jiangnan, profondeur, normales tangentes et carte spéculaire/AO/fenêtres animent en WebGL2 à 60 fps une lanterne mobile avec flaques miroitantes et lucioles.",
+    "familyLabel": "I · Espace & Lumière",
+    "capabilities": [
+      "Reprojection Parallaxe Depth",
+      "Éclairage Ponctuel sur Normales",
+      "Reflets Humides & Lucioles"
+    ],
+    "gesture": "🏮 Guidez la Lanterne · Molette Z",
+    "stats": "4 Cartes de Canaux · WebGL2 · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Ruelle Nocturne à la Lanterne",
+      "note": "La parallaxe de profondeur et la source ponctuelle sur normales déploient toute leur dynamique dans le noir total."
+    },
+    "peel": {
+      "headline": "Albédo + Profondeur + Normales + Spéculaire/AO Humide",
+      "summary": "L'illustration crépusculaire fournit un albédo neutre tandis que WebGL2 calcule la lanterne 3D, les ombres portées et les reflets Blinn-Phong sur les pavés mouillés.",
+      "items": [
+        "01 · Base Albédo Crépusculaire Uniforme",
+        "02 · Rendu Rééclairé à 2400K",
+        "03 · Carte de Profondeur Perspective (Z)",
+        "04 · Normales en Espace Tangent (XYZ)",
+        "05 · Canal Spéculaire Humide · AO · Fenêtres"
       ]
     }
   }

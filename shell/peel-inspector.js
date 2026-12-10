@@ -81,6 +81,17 @@
     selects.className = "bb-curtain-selects";
 
     const makeSelect = (initialIdx, label) => {
+      const wrap = document.createElement("div");
+      wrap.className = "bb-select-wrap";
+
+      const txt = document.createElement("span");
+      txt.className = "bb-select-label";
+
+      const caret = document.createElement("span");
+      caret.className = "bb-select-caret";
+      caret.setAttribute("aria-hidden", "true");
+      caret.textContent = "▾";
+
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", label);
       items.forEach((it, i) => {
@@ -90,13 +101,26 @@
         if (i === initialIdx) opt.selected = true;
         sel.appendChild(opt);
       });
-      return sel;
+
+      const syncLabel = () => {
+        const cur = items[Number(sel.value)] || items[0];
+        txt.textContent = cur ? cur.label : "";
+        wrap.title = txt.textContent;
+      };
+      syncLabel();
+
+      wrap.appendChild(txt);
+      wrap.appendChild(caret);
+      wrap.appendChild(sel);
+      return { wrap, sel, syncLabel };
     };
 
-    const selLeft = makeSelect(leftIdx, t("leftChannelAria"));
-    const selRight = makeSelect(rightIdx, t("rightChannelAria"));
-    selects.appendChild(selLeft);
-    selects.appendChild(selRight);
+    const leftCtrl = makeSelect(leftIdx, t("leftChannelAria"));
+    const rightCtrl = makeSelect(rightIdx, t("rightChannelAria"));
+    const selLeft = leftCtrl.sel;
+    const selRight = rightCtrl.sel;
+    selects.appendChild(leftCtrl.wrap);
+    selects.appendChild(rightCtrl.wrap);
 
     const box = document.createElement("div");
     box.className = "bb-curtain-box";
@@ -185,10 +209,12 @@
 
     selLeft.addEventListener("change", () => {
       leftIdx = Number(selLeft.value);
+      leftCtrl.syncLabel();
       imgLeft.src = resolveSrc(demo, items[leftIdx].src);
     });
     selRight.addEventListener("change", () => {
       rightIdx = Number(selRight.value);
+      rightCtrl.syncLabel();
       imgRight.src = resolveSrc(demo, items[rightIdx].src);
     });
 
@@ -201,6 +227,7 @@
         if (index !== null && index !== leftIdx) {
           rightIdx = index;
           selRight.value = String(index);
+          rightCtrl.syncLabel();
           imgRight.src = resolveSrc(demo, items[rightIdx].src);
         }
       }

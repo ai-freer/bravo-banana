@@ -385,21 +385,18 @@
         }
 
         async unlock() {
-          if (this.unlocked) {
-            if (this.ctx && this.ctx.state === "suspended") {
-              await this.ctx.resume();
+          if (this.ctx) {
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume().catch(() => {});
             }
             return;
           }
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
           this.ctx = new AudioCtx();
-          if (this.ctx.state === "suspended") {
-            await this.ctx.resume();
-          }
 
           this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = this.muted ? 0 : 0.88;
+          this.masterGain.gain.value = this.muted ? 0 : 0.90;
           this.masterGain.connect(this.ctx.destination);
 
           // Warm vinyl EQ chain
@@ -437,6 +434,9 @@
           this.unlocked = true;
           this.startNoiseBeds();
           this.buildAllTracks();
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
         }
 
         startNoiseBeds() {
@@ -460,6 +460,11 @@
               sample += (Math.random() - 0.5) * 0.14;
             }
             cData[i] = sample;
+          }
+          const cFade = Math.floor(sr * 0.05);
+          for (let i = 0; i < cFade; i++) {
+            const k = i / cFade;
+            cData[i] = cData[i] * k + cData[cLen - cFade + i] * (1 - k);
           }
           const cSrc = this.ctx.createBufferSource();
           cSrc.buffer = cBuf;
@@ -524,7 +529,7 @@
           const off = new OfflineAudioContext(2, sr * dur, sr);
 
           const master = off.createGain();
-          master.gain.value = 0.72;
+          master.gain.value = 0.95;
           master.connect(off.destination);
 
           const playVoice = (freq, start, len, type, gainAmt, cutoff = 2400, detune = 0, attack = 0.015) => {
@@ -750,7 +755,7 @@
          * targetOmega > 0 is nominal speed (e.g. 33⅓ RPM).
          */
         updateTurntablePlayback(trackId, needleDown, omega, nominalOmega33, dt, isScratching) {
-          if (!this.unlocked || !this.ctx) return;
+          if (!this.unlocked || !this.ctx || this.ctx.state !== "running") return;
           const now = this.ctx.currentTime;
 
           const entry = trackId ? this.buffers[trackId] : null;

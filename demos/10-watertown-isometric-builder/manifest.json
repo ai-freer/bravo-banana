@@ -1,11 +1,11 @@
 {
   "id": "10-watertown-isometric-builder",
-  "order": 10,
+  "order": 13,
   "title": "水院叠叠乐",
   "subtitle": "30° 锁机位等轴测江南微缩沙盘造景器",
   "summary": "6 枚 30° 等轴测江南微缩黏土切片锁死同一菱形底盘，在 6×6 沙盘上以画师 Y 深度排序实时拼装，支持悬停预览、Q 弹落位声效与晴昼/暮金/烟雨三时天光。",
   "family": "semantic",
-  "familyLabel": "04 语义与建造",
+  "familyLabel": "IV · 语义与建造",
   "capabilities": [
     "30° 锁机位等轴拼贴",
     "画师 Y 深度排序",
@@ -13,7 +13,7 @@
   ],
   "gesture": "点选落子造水院",
   "gestureIcon": "pointer",
-  "stats": "6 枚等轴切片 · Canvas 2D · WebAudio",
+  "stats": "6 枚等轴切片 · Canvas 2D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -63,31 +63,147 @@
     ]
   },
   "en": {
-    "title": "Watertown Isometric Sandbox",
-    "subtitle": "30° Camera-Locked Jiangnan Diorama Builder",
-    "summary": "Six 30° isometric clay tiles locked to one diamond footprint snap onto a 6×6 courtyard grid with painter's Y-sorting, hover ghosts, ceramic placement chimes, and Day/Dusk/Rain moods.",
-    "familyLabel": "04 Semantic & Build",
+    "title": "Pocket Canal Courtyard",
+    "subtitle": "30° Camera-Locked Isometric Jiangnan Diorama Builder",
+    "summary": "Six clay-miniature Jiangnan tiles — locked to a shared 30° isometric angle and 2:1 diamond footprint — snap onto a 6×6 sandbox with painter's Y-depth sorting, hover previews, tactile ceramic chimes, and Day, Dusk, or Misty Rain lighting.",
+    "familyLabel": "IV · Semantics & Structure",
     "capabilities": [
-      "30° Locked Iso Tiling",
-      "Painter's Y-Depth Sort",
-      "Day / Dusk / Rain Lighting"
+      "30° Footprint-Locked Iso Tiles",
+      "Painter's Y-Depth Sorting",
+      "Day / Dusk / Misty Rain Moods"
     ],
-    "gesture": "Click to Build Courtyard",
-    "stats": "6 Iso Tiles · Canvas 2D · WebAudio",
+    "gesture": "🧱 Click Grid to Build Courtyard",
+    "stats": "6 Isometric Tiles · Canvas 2D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Celadon Diorama Studio",
-      "note": "Soft diffused studio daylight makes the 30° isometric tiles float like physical painted clay miniatures."
+      "note": "Soft, shadowless celadon studio light makes the 30° isometric tiles sit on the board like hand-painted clay miniatures."
     },
     "peel": {
-      "headline": "6 Footprint-Locked 30° Isometric Clay Tiles",
-      "summary": "All architecture and canal tiles share a de-shadowed 2:1 diamond base so they interlock seamlessly on the 6×6 grid under Day, Dusk, and Rain atmospheres.",
+      "headline": "6 Footprint-Registered 30° Isometric Clay-Miniature Tiles",
+      "summary": "Every canal and courtyard module is de-shadowed and registered to an identical 2:1 diamond plinth so tiles interlock cleanly across the 6×6 grid under real-time Day, Golden Dusk, and Rain grading.",
       "items": [
-        "01 · Bluestone Canal",
-        "02 · Stone Arch Bridge",
-        "03 · Black-Canopy Boat Dock",
-        "04 · Waterside Tea Pavilion",
-        "05 · Bamboo Moon-Gate Yard",
-        "06 · Triple-Tier Celadon Pagoda"
+        "01 · Bluestone Canal Channel",
+        "02 · Arched Jiangnan Footbridge",
+        "03 · Black-Awning Boat Landing",
+        "04 · Waterside Flying-Eave Tea Pavilion",
+        "05 · Moon-Gate Bamboo Courtyard",
+        "06 · Three-Tier Celadon Pagoda"
+      ]
+    }
+  },
+  "ja": {
+    "title": "水郷中庭・重ね遊び",
+    "subtitle": "30° カメラ固定アイソメトリック江南箱庭ビルダー",
+    "summary": "共通の菱形ベースに厳密固定された 6 種の 30° アイソメ粘土タイルを 6×6 の盤面に画家アルゴリズムの Y ソートでリアルタイム配置。ホバープレビュー、心地よい磁器音、晴昼・暮色・煙雨の3つの空光を楽しめます。",
+    "familyLabel": "IV · 意味論と構造",
+    "capabilities": [
+      "30° カメラ固定アイソタイル",
+      "画家法 Y 深度ソート",
+      "晴昼・暮色・煙雨ライティング"
+    ],
+    "gesture": "🧱 クリックして水郷を組み立てる",
+    "stats": "アイソタイル 6 種 · Canvas 2D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "青磁ジオラマ台",
+      "note": "柔らかな拡散スタジオ光のもと、30° アイソメトリックの各ブロックが本物の粘土ミニチュアのように盤上に浮かび上がります。"
+    },
+    "peel": {
+      "headline": "同一菱形フットプリントの 30° アイソメ粘土タイル 6 種",
+      "summary": "すべての江南建築・水路タイルは影抜き処理と統一 2:1 菱形基壇で位置合わせされており、6×6 の盤面上で晴昼・暮色・煙雨の光を浴びて隙間なく噛み合います。",
+      "items": [
+        "01 · 青石の水路 (Canal)",
+        "02 · 江南の石造太鼓橋 (Arch Bridge)",
+        "03 · 烏篷船の船着き場 (Boat Dock)",
+        "04 · 反り屋根の水辺茶亭 (Tea Pavilion)",
+        "05 · 月洞門の竹石中庭 (Bamboo Yard)",
+        "06 · 三重の青磁古塔 (Celadon Pagoda)"
+      ]
+    }
+  },
+  "ko": {
+    "title": "수향 정원 블록 쌓기",
+    "subtitle": "30° 카메라 고정 아이소메트릭 강남 미니어처 빌더",
+    "summary": "동일한 2:1 마름모 밑판에 고정된 6종의 30° 아이소메트릭 점토 타일을 6×6 보드에 화가 Y-깊이 정렬로 실시간 배치합니다. 호버 미리보기, 경쾌한 자기음, 맑은 낮·황혼·안개비 3종 조명을 지원합니다.",
+    "familyLabel": "IV · 의미와 구조",
+    "capabilities": [
+      "30° 구도 고정 아이소 타일",
+      "화가 Y-깊이 정렬",
+      "낮 / 황혼 / 안개비 조명"
+    ],
+    "gesture": "🧱 클릭해 수향 정원 짓기",
+    "stats": "아이소 타일 6종 · Canvas 2D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "청자 디오라마 스튜디오",
+      "note": "부드러운 확산 주광 아래 30° 아이소메트릭 모듈이 실제 채색 점토 미니어처처럼 보드 위에 놓입니다."
+    },
+    "peel": {
+      "headline": "동일 마름모 기반의 30° 아이소메트릭 점토 타일 6종",
+      "summary": "모든 강남 건축과 수로 타일은 그림자 제거 및 동일 2:1 마름모 기단 정합을 거쳐 6×6 보드 위에서 빈틈없이 맞물립니다.",
+      "items": [
+        "01 · 청석 물길 수로 (Canal)",
+        "02 · 강남 돌 아치교 (Arch Bridge)",
+        "03 · 오봉선 나루터 (Boat Dock)",
+        "04 · 물가 차 정자 (Tea Pavilion)",
+        "05 · 월동문 대나무 정원 (Bamboo Yard)",
+        "06 · 3층 청자 고탑 (Celadon Pagoda)"
+      ]
+    }
+  },
+  "es": {
+    "title": "Patio Fluvial Isométrico",
+    "subtitle": "Constructor Isométrico a 30° de Diorama de Jiangnan",
+    "summary": "Seis losetas de arcilla a 30° —bloqueadas al mismo rombo 2:1— encajan en una cuadrícula 6×6 con ordenación de profundidad del pintor, vista previa al pasar, timbres cerámicos e iluminación de Día, Ocaso o Lluvia.",
+    "familyLabel": "IV · Semántica y Estructura",
+    "capabilities": [
+      "Losetas Isométricas Fijas a 30°",
+      "Ordenación Y del Pintor",
+      "Atmósferas Día / Ocaso / Lluvia"
+    ],
+    "gesture": "🧱 Haz Clic para Construir el Patio",
+    "stats": "6 Losetas Isométricas · Canvas 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Estudio Diorama Celadón",
+      "note": "La luz difusa de estudio hace que cada módulo a 30° repose sobre el tablero como una auténtica miniatura de arcilla pintada."
+    },
+    "peel": {
+      "headline": "6 Losetas de Arcilla Isométricas a 30° con Base Compartida",
+      "summary": "Cada módulo fluvial y arquitectónico comparte una base rómbica 2:1 sin sombras previas para ensamblarse sin juntas bajo luces de Día, Ocaso y Lluvia.",
+      "items": [
+        "01 · Canal de Piedra Azul",
+        "02 · Puente Arqueado de Piedra",
+        "03 · Embarcadero de Barca Negra",
+        "04 · Pabellón de Té junto al Agua",
+        "05 · Patio de Bambú con Puerta Lunar",
+        "06 · Pagoda Celadón de Tres Pisos"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Cour d'Eau Isométrique de Poche",
+    "subtitle": "Éditeur de Diorama Isométrique 30° du Jiangnan",
+    "summary": "Six tuiles d'argile à 30° — calées sur une même empreinte losange 2:1 — s'assemblent sur une grille 6×6 avec tri en profondeur du peintre, aperçu au survol, tintements en céramique et ambiances Jour, Crépuscule ou Bruine.",
+    "familyLabel": "IV · Sémantique & Structure",
+    "capabilities": [
+      "Tuiles Isométriques Verrouillées 30°",
+      "Tri en Profondeur du Peintre",
+      "Éclairages Jour / Crépuscule / Pluie"
+    ],
+    "gesture": "🧱 Cliquez pour Bâtir la Cour",
+    "stats": "6 Tuiles Isométriques · Canvas 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Studio Diorama Céladon",
+      "note": "Une lumière de studio douce et diffuse donne aux tuiles isométriques à 30° le relief de véritables miniatures en argile peinte."
+    },
+    "peel": {
+      "headline": "6 Tuiles d'Argile Isométriques à 30° Calées sur Losange",
+      "summary": "Chaque élément architectural ou fluvial est détouré sans ombre et recalé sur un socle 2:1 identique pour s'emboîter sur la grille 6×6.",
+      "items": [
+        "01 · Canal en Pierre Bleue",
+        "02 · Pont de Pierre en Arc",
+        "03 · Embarcadère à Barque Noire",
+        "04 · Pavillon de Thé au Bord de l'Eau",
+        "05 · Cour de Bambou à Porte Lunaire",
+        "06 · Pagode Céladon à Trois Niveaux"
       ]
     }
   }

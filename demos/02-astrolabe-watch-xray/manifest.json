@@ -5,14 +5,14 @@
   "subtitle": "X 光透视镜 & 12 层 2.5D 机械爆炸图",
   "summary": "外盖景泰蓝星象表壳与内部浑天擒纵机芯实现像素级圆形配准。悬停触发光学折射 X 光探照镜，滚动鼠标立即沿 Z 轴爆炸拆解 12 层独立透明精密机件（支持拖拽环绕观察）。",
   "family": "layers",
-  "familyLabel": "02 拆层与叙事",
+  "familyLabel": "II · 拆层与叙事",
   "capabilities": [
     "同构像素对齐双态",
     "12 层 RGBA 精密拆件",
     "12 轴 2.5D 机械爆炸"
   ],
   "gesture": "🔍 悬停透视 + 📜 滚动爆炸",
-  "stats": "12 层 RGBA 机械切片 · CSS3D · 0 视频",
+  "stats": "12 层 RGBA 机械切片 · CSS 3D · 0 视频",
   "cover": "cover.jpg",
   "coverFg": "cover-fg.png",
   "entry": "index.html",
@@ -92,37 +92,177 @@
     ]
   },
   "en": {
-    "title": "Celestial Astrolabe Watch",
-    "subtitle": "X-Ray Lens & 12-Layer 2.5D Mechanical Explode",
-    "summary": "Cloisonné exterior and astrolabe escapement are pixel-registered in circular alignment. Hover triggers an optical X-ray lens; scroll explodes 12 independent RGBA mechanical layers along Z.",
-    "familyLabel": "02 Layers & Story",
+    "title": "Celestial Armillary Pocket Watch",
+    "subtitle": "Refractive X-Ray Loupe & 12-Layer Mechanical Exploded View",
+    "summary": "A cloisonné star-chart case and its internal armillary escapement, registered to the exact pixel. Hover to peer inside through an optical X-ray loupe; scroll to separate all 12 transparent movement plates along the Z-axis and orbit freely.",
+    "familyLabel": "II · Layers & Narrative",
     "capabilities": [
-      "Pixel-Aligned Dual States",
-      "12 Precision RGBA Parts",
-      "12-Axis 2.5D Explode"
+      "Pixel-Registered Dual States",
+      "12 Precision RGBA Plates",
+      "12-Plane 2.5D Exploded View"
     ],
-    "gesture": "🔍 Hover X-Ray + 📜 Scroll Explode",
-    "stats": "12 RGBA Watch Layers · CSS3D · 0 Video",
+    "gesture": "🔍 Hover X-Ray + 📜 Scroll to Explode",
+    "stats": "12 RGBA Horological Plates · CSS 3D · 0 Video",
     "stage": {
       "ambienceLabel": "Velvet Observatory",
-      "note": "Deep indigo velvet amplifies the contrast between cloisonné enamel stars and brass escapement gears while highlighting the X-ray lens rim."
+      "note": "Deep observatory-velvet indigo heightens the warm-cool interplay between cloisonné enamel and brass escapement wheels while letting the X-ray loupe's optical rim glow."
     },
     "peel": {
-      "headline": "12 Precision Mechanical Slices + Aligned Dual States",
-      "summary": "Dissected into 12 aligned RGBA layers from engraved caseback, black-gold mainplate, going train, blued star wheel, tourbillon cage, and sun-moon subdial to the cloisonné cover.",
+      "headline": "12 Horological RGBA Slices + Pixel-Registered Case & Movement",
+      "summary": "Separated from back to front into 12 aligned RGBA plates: engraved caseback, black-gold mainplate, 9 o'clock going train, 3 o'clock blued 12-point star wheel, 6 o'clock tourbillon cage, 12 o'clock sun-moon dial, skeleton bridges, ruby jewels, chapter ring, and cloisonné cover.",
       "items": [
         "L01 · Engraved Gilded Caseback",
-        "L02 · Dragon Crown & Bow",
-        "L03 · Skeleton Black-Gold Mainplate",
-        "L04 · 9 O'Clock Going Train",
-        "L05 · 3 O'Clock Blued Star Wheel",
-        "L06 · 6 O'Clock Tourbillon Cage",
-        "L07 · 12 O'Clock Sun-Moon Subdial",
-        "L08 · Engraved Gilded Bridges",
-        "L09 · Ruby Jewels & Screw Array",
-        "L10 · Astrolabe Chapter Ring",
-        "L11 · Twin-Dragon Carved Bezel",
-        "L12 · Cloisonné 28-Mansion Cover"
+        "L02 · Coiled-Dragon Crown & Bow",
+        "L03 · Openworked Black-Gold Mainplate",
+        "L04 · 9 O'Clock Going-Train Wheelwork",
+        "L05 · 3 O'Clock Blued 12-Point Star Wheel",
+        "L06 · 6 O'Clock Tourbillon Escapement Cage",
+        "L07 · 12 O'Clock Sun & Moon Subdial",
+        "L08 · Engraved Gilded Skeleton Bridges",
+        "L09 · Ruby Jewel Bearings & Screw Array",
+        "L10 · Armillary Celestial Chapter Ring",
+        "L11 · Twin-Dragon Carved Outer Bezel",
+        "L12 · Cloisonné Lunar-Mansion Case Cover"
+      ]
+    }
+  },
+  "ja": {
+    "title": "天工渾天懐中時計",
+    "subtitle": "X線ルーペ透視 ＆ 12層 2.5D メカニカル分解図",
+    "summary": "七宝焼の星宿外蓋と渾天儀脱進機ムーブメントをピクセル単位で円形整合。ホバーで光学屈折 X線ルーペが内部を透視し、スクロールで12層の精密機構がZ軸に沿って分解展開します。",
+    "familyLabel": "II · レイヤーと物語",
+    "capabilities": [
+      "ピクセル整合の表裏二態",
+      "12層 RGBA 精密パーツ",
+      "12面 2.5D メカニカル分解"
+    ],
+    "gesture": "🔍 ホバー透視 + 📜 スクロール分解",
+    "stats": "12層 RGBA 時計パーツ · CSS 3D · 動画なし",
+    "stage": {
+      "ambienceLabel": "天体観測の深藍",
+      "note": "深い藍色のベルベット背景が七宝の星空釉薬と真鍮歯車の温冷対比を際立たせ、X線ルーペの光学エッジを美しく浮かび上がらせます。"
+    },
+    "peel": {
+      "headline": "12層 精密時計スライス + 表裏ピクセル精密レジストレーション",
+      "summary": "彫金裏蓋・黒金地板・輪列・青焼き星車・トゥールビヨン・日月盤・スケルトンブリッジ・ルビー軸受・外周ベゼル・七宝蓋まで12枚の透過RGBAへ分解。",
+      "items": [
+        "L01 · 鎏金彫花裏蓋",
+        "L02 · 蟠龍りゅうずと吊り環",
+        "L03 · 透かし彫り黒金地板",
+        "L04 · 9時位置ゼンマイ輪列",
+        "L05 · 3時位置青焼き十二芒星車",
+        "L06 · 6時位置トゥールビヨン脱進籠",
+        "L07 · 12時位置日月星軌サブダイヤル",
+        "L08 · 彫金スケルトンブリッジ",
+        "L09 · ルビー軸受とネジ配列",
+        "L10 · 渾天周天目盛リング",
+        "L11 · 双龍戯珠彫花ベゼル",
+        "L12 · 七宝焼二十八宿星蓋"
+      ]
+    }
+  },
+  "ko": {
+    "title": "천공 혼천 회중시계",
+    "subtitle": "X선 투시 루페 & 12층 2.5D 기계식 분해 뷰",
+    "summary": "칠보 성좌 외피와 내부 혼천 탈진기 무브먼트를 픽셀 단위로 정밀 정합했습니다. 마우스를 올리면 광학 X선 투시경이 작동하고, 스크롤하면 12개의 독립 RGBA 부품이 Z축으로 분해됩니다.",
+    "familyLabel": "II · 레이어와 서사",
+    "capabilities": [
+      "픽셀 정합 내외부 이중 상태",
+      "12층 RGBA 정밀 부품",
+      "12축 2.5D 기계식 분해"
+    ],
+    "gesture": "🔍 호버 투시 + 📜 스크롤 분해",
+    "stats": "12층 RGBA 시계 부품 · CSS 3D · 영상 0",
+    "stage": {
+      "ambienceLabel": "관성 융단 암실",
+      "note": "짙은 남색 벨벳 배경이 칠보 에나멜 밤하늘과 황동 기어의 한난 대비를 극대화하고 X선 렌즈 테두리의 광채를 돋보이게 합니다."
+    },
+    "peel": {
+      "headline": "12층 정밀 시계 슬라이스 + 내외부 픽셀 정합",
+      "summary": "조각 백케이스, 흑금 메인플레이트, 태엽 기어열, 블루 스틸 별바퀴, 투르비용 케이지, 일월 서브다이얼, 브리지, 루비 주얼, 칠보 커버까지 12개 RGBA 레이어로 분리했습니다.",
+      "items": [
+        "L01 · 금도금 조각 백케이스",
+        "L02 · 반룡 용두 및 보우 링",
+        "L03 · 스켈레톤 흑금 메인플레이트",
+        "L04 · 9시 방향 태엽 전동 기어열",
+        "L05 · 3시 방향 청화 12망성 휠",
+        "L06 · 6시 방향 투르비용 케이지",
+        "L07 · 12시 방향 일월 성궤 다이얼",
+        "L08 · 금도금 조각 브리지 골격",
+        "L09 · 루비 베어링 및 나사 배열",
+        "L10 · 혼천 주천 눈금 내부 링",
+        "L11 · 쌍룡희주 조각 외곽 베젤",
+        "L12 · 칠보 28수 별자리 커버"
+      ]
+    }
+  },
+  "es": {
+    "title": "Reloj Armilar Celestial",
+    "subtitle": "Lupa de Rayos X y Vista Mecánica Explotada en 12 Capas",
+    "summary": "Caja esmaltada cloisonné y calibre armilar registrados píxel a píxel. Al pasar el cursor se activa una lupa óptica de rayos X; al hacer scroll, 12 placas mecánicas RGBA se separan en el eje Z.",
+    "familyLabel": "II · Capas y Narrativa",
+    "capabilities": [
+      "Estados Duales Alineados al Píxel",
+      "12 Piezas RGBA de Precisión",
+      "Vista Explotada 2.5D en 12 Planos"
+    ],
+    "gesture": "🔍 Rayos X al Pasar + 📜 Scroll Explota",
+    "stats": "12 Capas de Relojería RGBA · CSS 3D · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Observatorio de Terciopelo",
+      "note": "El índigo profundo realza el contraste cálido-frío entre el esmalte astral cloisonné y los engranajes de latón, destacando el halo óptico de la lupa."
+    },
+    "peel": {
+      "headline": "12 Láminas Horológicas RGBA + Registro Exacto Caja-Calibre",
+      "summary": "Despiece completo en 12 capas RGBA alineadas: fondo grabado, platina negra y oro, tren de rodaje, rueda estelar azulada, jaula tourbillon, subesfera sol-luna, puentes, rubíes y tapa cloisonné.",
+      "items": [
+        "L01 · Fondo Grabado y Dorado",
+        "L02 · Corona de Dragón y Anilla",
+        "L03 · Platina Esqueletizada Negro y Oro",
+        "L04 · Tren de Rodaje a las 9h",
+        "L05 · Rueda Estelar Azulada a las 3h",
+        "L06 · Jaula de Tourbillon a las 6h",
+        "L07 · Subesfera Sol y Luna a las 12h",
+        "L08 · Puentes Esqueletizados Grabados",
+        "L09 · Cojinetes de Rubí y Tornillería",
+        "L10 · Anillo Horario Armilar",
+        "L11 · Bisel Exterior de Doble Dragón",
+        "L12 · Tapa Astral Cloisonné"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Montre à Gousset Armillaire",
+    "subtitle": "Loupe Rayons X & Vue Éclatée Mécanique en 12 Couches",
+    "summary": "Boîtier en émail cloisonné et échappement armillaire recalés au pixel près. Le survol révèle une loupe optique à rayons X ; la molette sépare 12 platines horlogères RGBA sur l'axe Z.",
+    "familyLabel": "II · Couches & Récit",
+    "capabilities": [
+      "Double État Recalé au Pixel",
+      "12 Planches Horlogères RGBA",
+      "Vue Éclatée 2.5D sur 12 Plans"
+    ],
+    "gesture": "🔍 Survol Rayons X + 📜 Molette Éclatée",
+    "stats": "12 Couches Horlogères RGBA · CSS 3D · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Observatoire de Velours",
+      "note": "Le velours indigo profond exalte le contraste chaud-froid entre l'émail céleste cloisonné et les rouages en laiton tout en illuminant le bord optique de la loupe."
+    },
+    "peel": {
+      "headline": "12 Coupes Horlogères RGBA + Alignement Boîtier & Mouvement",
+      "summary": "Décomposée en 12 couches RGBA : fond gravé, platine or noir, rouage de barillet, roue étoilée bleuie, cage de tourbillon, cadran soleil-lune, ponts squelettes, rubis et couvercle cloisonné.",
+      "items": [
+        "L01 · Fond Gravé Doré",
+        "L02 · Couronne Dragon & Bélière",
+        "L03 · Platine Squelette Or Noir",
+        "L04 · Rouage de Barillet à 9h",
+        "L05 · Roue Étoilée Bleuie à 3h",
+        "L06 · Cage de Tourbillon à 6h",
+        "L07 · Sous-Cadran Soleil & Lune à 12h",
+        "L08 · Ponts Squelettes Ciselés",
+        "L09 · Rubis d'Horlogerie & Visserie",
+        "L10 · Bague Graduée Armillaire",
+        "L11 · Lunette Gravée aux Deux Dragons",
+        "L12 · Couvercle Cloisonné des 28 Demeures"
       ]
     }
   }

@@ -1,11 +1,11 @@
 {
   "id": "14-four-seasons-window-slider",
-  "order": 14,
+  "order": 8,
   "title": "山窗四时令",
   "subtitle": "锁机位昼夜四季无级时相滑块与物候粒子",
   "summary": "同一木格窗锁机位下，以 WebGL2 多通道遮罩实时驱动春樱、夏雨、秋枫、冬雪的无级时相过渡，呈现屋檐顶面优先积雪、暮色暖灯渐亮、湖面涟漪折射及四季物候粒子流变。",
   "family": "spatial",
-  "familyLabel": "01 空间与光影",
+  "familyLabel": "I · 空间与光影",
   "capabilities": [
     "0px 锁机位四时相融合",
     "R/G/B 积雪·暖灯·水映遮罩",
@@ -13,7 +13,7 @@
   ],
   "gesture": "拖拽滑窗 / 四季对比",
   "gestureIcon": "pointer",
-  "stats": "5 张位图 · WebGL2 · 0 视频",
+  "stats": "5 张位图 · WebGL2 · Canvas 2D · WebAudio · 0 视频",
   "cover": "cover.jpg",
   "entry": "index.html",
   "stage": {
@@ -37,17 +37,17 @@
       {
         "label": "02 · 夏霖翠满枝 (Summer Rain)",
         "src": "assets/02_summer_rain.jpg",
-        "tag": "SUMMER 33%"
+        "tag": "SUMMER 25%"
       },
       {
         "label": "03 · 秋暝枫燃湖 (Autumn Dusk)",
         "src": "assets/03_autumn_dusk.jpg",
-        "tag": "AUTUMN 67%"
+        "tag": "AUTUMN 50%"
       },
       {
         "label": "04 · 冬夜雪映灯 (Winter Night)",
         "src": "assets/04_winter_night.jpg",
-        "tag": "WINTER 100%"
+        "tag": "WINTER 75%"
       },
       {
         "label": "05 · 物理三通道遮罩 (Snow/Glow/Lake RGB)",
@@ -57,30 +57,142 @@
     ]
   },
   "en": {
-    "title": "Four Seasons Window",
-    "subtitle": "Camera-Locked Seasonal Continuum & Particle Flow",
-    "summary": "Through one pixel-locked wooden lattice window, a multi-channel WebGL2 mask smoothly transitions spring sakura, summer rain, autumn maple, and winter snow with upward snow accumulation, lantern glow, and lake ripples.",
-    "familyLabel": "01 Space & Light",
+    "title": "Mountain Window · Four Seasons",
+    "subtitle": "Pixel-Locked Seasonal Continuum & Atmospheric Shader",
+    "summary": "Through a single camera-locked timber lattice window, a multi-channel WebGL2 shader glides seamlessly from spring sakura and summer rain to autumn maples and winter snow — piling snow onto upper eaves first, kindling warm shoji lanterns at dusk, and rippling the lake below.",
+    "familyLabel": "I · Space & Light",
     "capabilities": [
-      "0px Locked Seasonal Blend",
-      "R/G/B Snow·Glow·Lake Mask",
-      "WebGL2 Ripples & Particles"
+      "0px Camera-Locked Seasonal Blend",
+      "R/G/B Snow · Lantern · Ripple Mask",
+      "WebGL2 Ripples & Seasonal Particles"
     ],
-    "gesture": "Scrub Season / Quad Split",
-    "stats": "5 Plates · WebGL2 · 0 Video",
+    "gesture": "🍂 Scrub Seasons · Quad Compare",
+    "stats": "5 Aligned Plates · WebGL2 · Canvas 2D · WebAudio · 0 Video",
     "stage": {
       "ambienceLabel": "Chrono Window",
-      "note": "A deep nocturnal wooden frame focuses the eye on seamless seasonal transitions through the locked vista."
+      "note": "A dark timber window casing frames the locked mountain vista so subtle shifts in daylight, snowpack, and lantern warmth take center stage."
     },
     "peel": {
-      "headline": "Locked 4-Season Plates + Snow / Glow / Lake RGB Mask",
-      "summary": "Four pixel-locked 1440×900 plates capture Spring, Summer, Autumn, and Winter, while surface_snow_glow_mask.png encodes upward roof snow (R), shoji lantern glow (G), and lake ripples (B).",
+      "headline": "4 Camera-Locked Seasonal Plates + Snow / Lantern / Lake RGB Control Map",
+      "summary": "Four pixel-registered 1440×900 plates capture Spring Dawn, Summer Rain, Autumn Dusk, and Winter Night, while surface_snow_glow_mask.png drives upward-facing roof snow (R), warm pavilion shoji glow (G), and lake surface ripples (B).",
       "items": [
-        "01 · Spring Dawn Sakura (0%)",
-        "02 · Summer Rain Canopy (33%)",
-        "03 · Autumn Dusk Maple Lake (67%)",
-        "04 · Winter Night Snow & Lanterns (100%)",
-        "05 · Physical R·G·B Surface Mask"
+        "01 · Spring Dawn First Blossoms (0%)",
+        "02 · Summer Rain Emerald Canopy (33%)",
+        "03 · Autumn Dusk Crimson Lake (67%)",
+        "04 · Winter Night Snow & Shoji Glow (100%)",
+        "05 · Packed Snow / Lantern / Lake RGB Mask"
+      ]
+    }
+  },
+  "ja": {
+    "title": "山窓の四季暦",
+    "subtitle": "カメラ固定・昼夜四季シームレス位相スライダー ＆ 物候粒子",
+    "summary": "同一構図の木格子窓越しに、WebGL2 マルチチャンネルマスクが春桜・夏雨・秋紅葉・冬雪を無段階に繋ぎます。軒先上面から優先的に積もる雪、夕暮れに灯る障子の暖灯、湖面の揺らぎと四季の粒子を描写。",
+    "familyLabel": "I · 空間と光影",
+    "capabilities": [
+      "0px 構図固定・四季ブレンド",
+      "R/G/B 積雪·灯火·水紋マスク",
+      "WebGL2 波紋 ＆ 季節粒子"
+    ],
+    "gesture": "🍂 四季スライダー · 四面比較",
+    "stats": "プレート 5 枚 · WebGL2 · Canvas 2D · WebAudio · 動画なし",
+    "stage": {
+      "ambienceLabel": "山居の四季観景窓",
+      "note": "暗い木格子窓枠が視線を一点に集め、同一アングルで移ろう春桜から冬雪までの繊細な光の変化を際立たせます。"
+    },
+    "peel": {
+      "headline": "カメラ固定 四季プレート + 積雪/暖灯/水紋 RGB 制御マップ",
+      "summary": "1440×900 で完全整合した春暁・夏霖・秋暝・冬夜の4枚と、上向き面の積雪(R)・障子灯(G)・湖面波紋(B)を制御する RGB マスクで構成されています。",
+      "items": [
+        "01 · 春暁・桜ほころぶ (Spring 0%)",
+        "02 · 夏霖・緑陰の雨 (Summer 33%)",
+        "03 · 秋暝・紅葉映える湖 (Autumn 67%)",
+        "04 · 冬夜・雪と暖灯 (Winter 100%)",
+        "05 · 物理 3チャンネル RGB マスク"
+      ]
+    }
+  },
+  "ko": {
+    "title": "산창 사시령",
+    "subtitle": "구도 고정 주야 사계절 연속 슬라이더 & 계절 입자",
+    "summary": "하나의 나무 격자창 구도 안에서 WebGL2 다중 채널 마스크가 봄 벚꽃·여름 비·가을 단풍·겨울 눈을 매끄럽게 잇습니다. 처마 윗면부터 쌓이는 눈, 황혼에 켜지는 창호 등불, 호수 물결을 실시간 구현합니다.",
+    "familyLabel": "I · 공간과 빛",
+    "capabilities": [
+      "0px 구도 고정 사계절 융합",
+      "R/G/B 적설·등불·물결 마스크",
+      "WebGL2 잔물결 & 계절 입자"
+    ],
+    "gesture": "🍂 계절 슬라이더 · 사계절 비교",
+    "stats": "원판 5종 · WebGL2 · Canvas 2D · WebAudio · 영상 0",
+    "stage": {
+      "ambienceLabel": "산거 사계 관경창",
+      "note": "어두운 나무 창틀이 시선을 모아, 고정된 풍경 위로 흐르는 봄꽃·여름비·단풍·눈빛의 미묘한 계절 변화를 부각합니다."
+    },
+    "peel": {
+      "headline": "고정 구도 사계 원판 + 적설/등불/수면 RGB 제어 마스크",
+      "summary": "1440×900으로 픽셀 정렬된 춘효·하림·추명·동야 4장과 상향 지붕 적설(R), 창호지 온등(G), 호수 물결(B)을 제어하는 3채널 마스크입니다.",
+      "items": [
+        "01 · 춘효 벚꽃 개화 (Spring 0%)",
+        "02 · 하림 여름비 녹음 (Summer 33%)",
+        "03 · 추명 붉은 단풍 호수 (Autumn 67%)",
+        "04 · 동야 설경과 등불 (Winter 100%)",
+        "05 · 물리 3채널 적설·등불·물결 마스크"
+      ]
+    }
+  },
+  "es": {
+    "title": "Ventana de Montaña · Cuatro Estaciones",
+    "subtitle": "Continuo Estacional Píxel-Fijo y Shader Atmosférico",
+    "summary": "A través de una celosía de madera bloqueada a cámara, un shader WebGL2 fluye de cerezos en primavera y lluvia estival a arces otoñales y nieve invernal — acumulando nieve en los aleros, encendiendo faroles shoji y ondulando el lago.",
+    "familyLabel": "I · Espacio y Luz",
+    "capabilities": [
+      "Fusión Estacional Píxel-Fija 0px",
+      "Máscara R/G/B Nieve·Luz·Lago",
+      "Ondas WebGL2 y Partículas"
+    ],
+    "gesture": "🍂 Desliza Estaciones · Compara 4",
+    "stats": "5 Láminas · WebGL2 · Canvas 2D · WebAudio · 0 Vídeo",
+    "stage": {
+      "ambienceLabel": "Ventana Temporal",
+      "note": "Un marco oscuro de madera concentra la mirada en las sutiles transiciones de luz, nieve y calidez de los faroles."
+    },
+    "peel": {
+      "headline": "4 Láminas Estacionales Fijas + Máscara RGB Nieve/Farol/Lago",
+      "summary": "Cuatro láminas 1440×900 alineadas al píxel capturan Primavera, Verano, Otoño e Invierno, mientras la máscara RGB controla nieve superior (R), luz shoji (G) y ondas del lago (B).",
+      "items": [
+        "01 · Alba de Primavera y Cerezos (0%)",
+        "02 · Lluvia de Verano y Fronda (33%)",
+        "03 · Ocaso de Otoño y Arces (67%)",
+        "04 · Noche de Invierno y Nieve (100%)",
+        "05 · Máscara Física R·G·B de Superficie"
+      ]
+    }
+  },
+  "fr": {
+    "title": "Fenêtre sur la Montagne · Quatre Saisons",
+    "subtitle": "Continuum Saisonnier à Cadrage Verrouillé & Shader Atmosphérique",
+    "summary": "Par une fenêtre à croisillons verrouillée à la caméra, un shader WebGL2 glisse sans couture du printemps fleuri et pluie d'été aux érables d'automne et neige d'hiver — accumulant la neige sur les toits et allumant les shoji au crépuscule.",
+    "familyLabel": "I · Espace & Lumière",
+    "capabilities": [
+      "Fondu Saisonnier Verrouillé 0px",
+      "Masque R/G/B Neige·Lanterne·Lac",
+      "Ondes WebGL2 & Particules"
+    ],
+    "gesture": "🍂 Balayez les Saisons · Vue Quad",
+    "stats": "5 Planches · WebGL2 · Canvas 2D · WebAudio · 0 Vidéo",
+    "stage": {
+      "ambienceLabel": "Fenêtre Chronologique",
+      "note": "Un encadrement de bois sombre concentre le regard sur l'évolution subtile de la lumière, de la neige et des lanternes."
+    },
+    "peel": {
+      "headline": "4 Planches Saisonnières Recalées + Masque RGB Neige/Lanterne/Lac",
+      "summary": "Quatre planches 1440×900 alignées capturent Printemps, Été, Automne et Hiver, pilotées par un masque RGB pour neige sommitale (R), lueur shoji (G) et reflets du lac (B).",
+      "items": [
+        "01 · Aube de Printemps & Cerisiers (0%)",
+        "02 · Pluie d'Été & Feuillage (33%)",
+        "03 · Crépuscule d'Automne & Érables (67%)",
+        "04 · Nuit d'Hiver & Neige Éclairée (100%)",
+        "05 · Masque Physique R·G·B de Surface"
       ]
     }
   }
