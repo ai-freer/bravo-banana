@@ -1,11 +1,13 @@
 # Bravo Banana
 
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
+
 15 个可直接在浏览器运行的互动 Demo。两个托管平台共用 `dist/` 静态产物。
 
 ## 在线体验
 
-- [GitHub Pages](https://ai-freer.github.io/bravo-banana/)
-- [Firebase Hosting](https://bravo-banana.web.app/)
+- [GitHub Pages](https://ai-freer.github.io/bravo-banana/?lang=zh)
+- [Firebase Hosting](https://bravo-banana.web.app/?lang=zh)
 
 ## 本地预览
 
