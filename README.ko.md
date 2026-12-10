@@ -1,6 +1,6 @@
 # Bravo Banana
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
+[简体中文](README.zh.md) · [English](README.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
 브라우저에서 바로 실행할 수 있는 인터랙티브 데모 15개를 모았습니다. 두 호스팅 서비스는 `dist/`의 동일한 정적 빌드를 제공합니다.
 

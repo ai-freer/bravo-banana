@@ -1,6 +1,6 @@
 # Bravo Banana
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
+[简体中文](README.zh.md) · [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
 Découvrez 15 démos interactives à essayer directement dans le navigateur. Les deux plateformes d’hébergement servent les mêmes fichiers statiques depuis `dist/`.
 

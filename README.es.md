@@ -1,6 +1,6 @@
 # Bravo Banana
 
-[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
+[简体中文](README.zh.md) · [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
 Prueba 15 demos interactivas directamente en el navegador. Ambas plataformas de alojamiento sirven los mismos archivos estáticos de `dist/`.
 

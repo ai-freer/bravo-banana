@@ -1,6 +1,6 @@
 # Bravo Banana
 
-[简体中文](README.md) · [English](README.en.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
+[简体中文](README.zh.md) · [English](README.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
 ブラウザーで遊べる15種類のインタラクティブデモを収録しています。どちらのホスティングサービスも、`dist/` 内の同じ静的ファイルを配信します。
 
