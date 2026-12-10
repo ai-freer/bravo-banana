@@ -148,6 +148,29 @@
     border-color: rgba(244, 162, 97, 0.45);
     background: rgba(244, 162, 97, 0.12);
   }
+  #btnLamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #btnLamp::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(168, 146, 122, 0.42);
+    box-shadow: none;
+    transition: all 0.25s ease;
+  }
+  #btnLamp.on::before {
+    background: #FFD166;
+    box-shadow: 0 0 8px 2px rgba(255, 183, 77, 0.85);
+    animation: lampDotPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes lampDotPulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.72; }
+    50% { transform: scale(1.22); opacity: 1; }
+  }
 
   .slider-wrap {
     display: flex;
@@ -237,7 +260,7 @@
   <div class="divider"></div>
 
   <div class="group">
-    <button class="btn btn-ghost on" id="btnLamp" title="油灯呼吸明暗">油灯微焰</button>
+    <button class="btn btn-ghost on" id="btnLamp" aria-pressed="true" title="油灯呼吸明暗">油灯微焰</button>
     <button class="btn btn-ghost on" id="btnAudio" title="传统锣鼓点音效">锣鼓声</button>
     <button class="btn btn-ghost" id="btnReset" title="重置皮影身段">重定身段</button>
   </div>
@@ -498,6 +521,7 @@
     headAdd: 0,
     legsAdd: 0,
     lampFlicker: true,
+    lampMix: 1,
     audioOn: true,
     routine: "free",      // 'free' | 'debut' | 'cloud' | 'sword' | 'leap' | 'prowl' | 'bow' | 'fullshow'
     routineTime: 0,
@@ -1019,6 +1043,7 @@
   btnLamp.addEventListener("click", () => {
     state.lampFlicker = !state.lampFlicker;
     btnLamp.classList.toggle("on", state.lampFlicker);
+    btnLamp.setAttribute("aria-pressed", String(state.lampFlicker));
   });
 
   btnAudio.addEventListener("click", () => {
@@ -1381,10 +1406,17 @@
     // 1. Draw carved mahogany stage frame + backlit mulberry screen
     ctx.drawImage(images.screen, stageRect.x, stageRect.y, stageRect.w, stageRect.h);
 
-    // Oil lamp flicker modulation
-    const flicker = state.lampFlicker
-      ? 1.0 + Math.sin(tSec * 5.7) * 0.028 + Math.sin(tSec * 11.3) * 0.016 + Math.cos(tSec * 2.3) * 0.02
-      : 1.0;
+    // Oil lamp flicker modulation (smooth transition between live flame ON vs steady stage backlight OFF)
+    const targetLampMix = state.lampFlicker ? 1 : 0;
+    state.lampMix += (targetLampMix - state.lampMix) * 0.14;
+    const lampMix = state.lampMix;
+
+    const rawWave =
+      Math.sin(tSec * 2.1) * 0.11 +
+      Math.sin(tSec * 5.3 + 1.2) * 0.055 +
+      Math.cos(tSec * 9.7) * 0.025;
+    const draftDip = Math.pow(Math.max(0, Math.sin(tSec * 0.85 + Math.sin(tSec * 1.9))), 6) * 0.09;
+    const flicker = 1.0 + lampMix * (rawWave - draftDip);
 
     // Clip all screen-interior lighting, shadows & leather parts strictly inside the mulberry paper window
     ctx.save();
@@ -1392,26 +1424,59 @@
     ctx.rect(winRect.x, winRect.y, winRect.w, winRect.h);
     ctx.clip();
 
-    const lampX = winRect.x + winRect.w * (0.50 + (state.lampFlicker ? Math.sin(tSec * 1.9) * 0.012 : 0));
-    const lampY = winRect.y + winRect.h * (0.47 + (state.lampFlicker ? Math.cos(tSec * 2.4) * 0.010 : 0));
+    const swayX = lampMix * (Math.sin(tSec * 1.7) * 0.026 + Math.cos(tSec * 4.1) * 0.010);
+    const swayY = lampMix * (Math.cos(tSec * 2.2) * 0.016 + Math.sin(tSec * 5.1) * 0.006);
+    const lampX = winRect.x + winRect.w * (0.50 + swayX);
+    const lampY = winRect.y + winRect.h * (0.48 + swayY);
 
-    // Warm oil-lamp radial glow boost behind puppet
-    const lampGrad = ctx.createRadialGradient(lampX, lampY, 10, lampX, lampY, winRect.w * 0.56);
-    lampGrad.addColorStop(0, `rgba(255, 224, 152, ${(0.22 * flicker).toFixed(3)})`);
-    lampGrad.addColorStop(0.5, `rgba(244, 162, 97, ${(0.09 * flicker).toFixed(3)})`);
-    lampGrad.addColorStop(1, "rgba(28, 12, 4, 0.22)");
-    ctx.fillStyle = lampGrad;
+    // Edge vignette + breathing shadow frame (deep warm vignette when lamp flame ON, calm even light when OFF)
+    const edgeShade = 0.08 + lampMix * Math.max(0.28, Math.min(0.58, 0.44 - (flicker - 1.0) * 0.65));
+    const vigGrad = ctx.createRadialGradient(
+      lampX, lampY, winRect.w * (0.14 + lampMix * 0.04 * (flicker - 1.0)),
+      winRect.x + winRect.w * 0.5, winRect.y + winRect.h * 0.5, winRect.w * 0.68
+    );
+    vigGrad.addColorStop(0, "rgba(255, 210, 130, 0)");
+    vigGrad.addColorStop(0.55, `rgba(42, 18, 6, ${(edgeShade * 0.36).toFixed(3)})`);
+    vigGrad.addColorStop(1, `rgba(18, 7, 2, ${edgeShade.toFixed(3)})`);
+    ctx.fillStyle = vigGrad;
     ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
 
-    // Floating warm motes inside oil-lamp cone
-    for (const m of motes) {
-      const my = (m.v - tSec * m.speed) % 1;
-      const vy = winRect.y + (my < 0 ? my + 1 : my) * winRect.h;
-      const vx = winRect.x + (m.u + Math.sin(tSec * 1.4 + m.phase) * 0.015) * winRect.w;
-      ctx.fillStyle = `rgba(255, 222, 165, ${(m.alpha * flicker).toFixed(3)})`;
+    // Warm tung-oil radial hotspot + flame-core halo (only when lampMix > 0.01)
+    if (lampMix > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const glowPulse = Math.max(0.45, flicker);
+      const hotRadius = winRect.w * (0.46 + (glowPulse - 1.0) * 0.14);
+      const hotGrad = ctx.createRadialGradient(lampX, lampY, 6, lampX, lampY, hotRadius);
+      hotGrad.addColorStop(0, `rgba(255, 224, 148, ${(0.34 * lampMix * glowPulse).toFixed(3)})`);
+      hotGrad.addColorStop(0.32, `rgba(244, 162, 97, ${(0.18 * lampMix * glowPulse).toFixed(3)})`);
+      hotGrad.addColorStop(1, "rgba(244, 162, 97, 0)");
+      ctx.fillStyle = hotGrad;
+      ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+
+      // Soft swaying teardrop oil-flame aura behind the center screen
+      const coreH = winRect.h * 0.18;
+      const coreGrad = ctx.createRadialGradient(lampX, lampY - coreH * 0.15, 2, lampX, lampY, coreH);
+      coreGrad.addColorStop(0, `rgba(255, 244, 200, ${(0.24 * lampMix * glowPulse).toFixed(3)})`);
+      coreGrad.addColorStop(0.45, `rgba(255, 182, 86, ${(0.12 * lampMix * glowPulse).toFixed(3)})`);
+      coreGrad.addColorStop(1, "rgba(255, 140, 50, 0)");
+      ctx.fillStyle = coreGrad;
       ctx.beginPath();
-      ctx.arc(vx, vy, m.r, 0, Math.PI * 2);
+      ctx.ellipse(lampX, lampY - coreH * 0.08, coreH * 0.62, coreH, swayX * 2.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+
+      // Floating golden embers/dust motes inside oil-lamp cone (disappear cleanly when OFF)
+      for (const m of motes) {
+        const my = (m.v - tSec * m.speed * 1.45) % 1;
+        const vy = winRect.y + (my < 0 ? my + 1 : my) * winRect.h;
+        const vx = winRect.x + (m.u + Math.sin(tSec * 1.6 + m.phase) * 0.020) * winRect.w;
+        const mAlpha = m.alpha * 1.55 * lampMix * Math.max(0.4, flicker);
+        ctx.fillStyle = `rgba(255, 218, 138, ${Math.min(0.9, mAlpha).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(vx, vy, m.r * (0.9 + 0.35 * flicker), 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // --- Compute Puppet Skeleton World Joints ---
@@ -1579,6 +1644,24 @@
     ctx.globalAlpha = 0.24 + depth * 0.20;
     ctx.drawImage(images.screen, stageRect.x, stageRect.y, stageRect.w, stageRect.h);
     ctx.restore();
+
+    // 4. Subtle flame-breath wash over puppet & screen so the entire window breathes with the oil lamp
+    if (lampMix > 0.01) {
+      const breathDelta = (flicker - 1.0) * lampMix;
+      if (breathDelta > 0.005) {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const liftGrad = ctx.createRadialGradient(lampX, lampY, 4, lampX, lampY, winRect.w * 0.52);
+        liftGrad.addColorStop(0, `rgba(255, 214, 130, ${Math.min(0.22, breathDelta * 1.05).toFixed(3)})`);
+        liftGrad.addColorStop(1, "rgba(255, 175, 90, 0)");
+        ctx.fillStyle = liftGrad;
+        ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+        ctx.restore();
+      } else if (breathDelta < -0.005) {
+        ctx.fillStyle = `rgba(18, 7, 2, ${Math.min(0.24, Math.abs(breathDelta) * 1.15).toFixed(3)})`;
+        ctx.fillRect(winRect.x, winRect.y, winRect.w, winRect.h);
+      }
+    }
 
     ctx.restore(); // end screen window clip
 
