@@ -15,7 +15,7 @@ function copySitePath(path) {
 }
 
 rmSync(output, { recursive: true, force: true });
-for (const path of ["index.html", "favicon.ico", "favicon.svg", "social-preview.jpg", "shell", "demos/registry.json"]) {
+for (const path of ["index.html", "favicon.ico", "favicon.svg", "social-preview-v2.jpg", "shell", "demos/registry.json"]) {
   copySitePath(path);
 }
 
