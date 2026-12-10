@@ -17,11 +17,11 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ## Firebase Hosting
 
-选定要发布的 Firebase 项目后，用项目 ID 显式指定目标。
+`.firebaserc` 将这个仓库绑定到 `bravo-banana` 项目。正式发布时运行以下命令。
 
 ```sh
 node scripts/build-site.mjs
-npx firebase-tools deploy --only hosting --project PROJECT_ID
+npx firebase-tools deploy --only hosting --project bravo-banana
 ```
 
-首次部署会发布到默认 Hosting 地址 `https://PROJECT_ID.web.app`。
+默认 Hosting 地址为 [bravo-banana.web.app](https://bravo-banana.web.app/)。
