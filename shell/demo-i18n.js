@@ -2,6 +2,95 @@
  * Bravo Banana — Shared 6-Language (zh / en / ja / ko / es / fr) Runtime for All 15 Demos
  */
 (function () {
+  const trackedAudioContexts = new Set();
+  const visibilitySuspendedContexts = new Set();
+  let isDemoAudioTornDown = false;
+
+  function wrapAudioContextCtor(Ctor) {
+    if (typeof Ctor !== "function" || Ctor.__bbWrapped) return Ctor;
+    const Wrapped = new Proxy(Ctor, {
+      construct(target, args, newTarget) {
+        const ctx = Reflect.construct(target, args, newTarget === Wrapped ? target : newTarget);
+        if (typeof ctx.resume === "function") {
+          const origResume = ctx.resume.bind(ctx);
+          ctx.resume = function () {
+            if (isDemoAudioTornDown) return Promise.resolve();
+            return origResume();
+          };
+        }
+        if (isDemoAudioTornDown) {
+          try { ctx.close().catch(() => {}); } catch (_) {}
+        } else {
+          trackedAudioContexts.add(ctx);
+        }
+        return ctx;
+      }
+    });
+    try {
+      Object.defineProperty(Wrapped, "__bbWrapped", { value: true });
+    } catch (_) {}
+    return Wrapped;
+  }
+
+  const NativeAC = window.AudioContext;
+  const NativeWebkitAC = window.webkitAudioContext;
+  if (typeof NativeAC === "function") {
+    const wrappedAC = wrapAudioContextCtor(NativeAC);
+    window.AudioContext = wrappedAC;
+    if (NativeWebkitAC === NativeAC) {
+      window.webkitAudioContext = wrappedAC;
+    } else if (typeof NativeWebkitAC === "function") {
+      window.webkitAudioContext = wrapAudioContextCtor(NativeWebkitAC);
+    }
+  } else if (typeof NativeWebkitAC === "function") {
+    window.webkitAudioContext = wrapAudioContextCtor(NativeWebkitAC);
+  }
+
+  function silenceAllDemoAudio() {
+    isDemoAudioTornDown = true;
+    visibilitySuspendedContexts.clear();
+    trackedAudioContexts.forEach((ctx) => {
+      if (ctx && ctx.state !== "closed") {
+        try {
+          if (typeof ctx.suspend === "function") ctx.suspend().catch(() => {});
+        } catch (_) {}
+        try {
+          if (typeof ctx.close === "function") ctx.close().catch(() => {});
+        } catch (_) {}
+      }
+    });
+    trackedAudioContexts.clear();
+    document.querySelectorAll("audio, video").forEach((el) => {
+      try {
+        el.pause();
+        el.muted = true;
+      } catch (_) {}
+    });
+  }
+
+  window.__bbSilenceAllAudio = silenceAllDemoAudio;
+  window.addEventListener("pagehide", silenceAllDemoAudio);
+  window.addEventListener("beforeunload", silenceAllDemoAudio);
+  window.addEventListener("unload", silenceAllDemoAudio);
+  document.addEventListener("visibilitychange", () => {
+    if (isDemoAudioTornDown) return;
+    if (document.hidden) {
+      trackedAudioContexts.forEach((ctx) => {
+        if (ctx && ctx.state === "running") {
+          visibilitySuspendedContexts.add(ctx);
+          try { ctx.suspend().catch(() => {}); } catch (_) {}
+        }
+      });
+    } else {
+      visibilitySuspendedContexts.forEach((ctx) => {
+        if (ctx && ctx.state === "suspended") {
+          try { ctx.resume().catch(() => {}); } catch (_) {}
+        }
+      });
+      visibilitySuspendedContexts.clear();
+    }
+  });
+
   const STORAGE_KEY = "bb_lang";
   const ATTRS = ["title", "aria-label", "placeholder", "alt"];
   const LANG_INDEX = { en: 0, ja: 1, ko: 2, es: 3, fr: 4 };
@@ -355,7 +444,7 @@
       ]
     }
   },
-  "03-neon-frost-window": {
+  "12-neon-frost-window": {
     "exact": {
       "雨夜霓虹霜窗 — 凝霜涂抹与真实融水折射画布": [
         "Frostbound Neon Window — Frost Melting & Refractive Raindrops",
@@ -704,7 +793,7 @@
       ]
     ]
   },
-  "05-teapot-infinite-zoom": {
+  "15-teapot-infinite-zoom": {
     "exact": {
       "镜廊回响 · Bravo Banana #15": [
         "Hall of Infinite Echoes · Bravo Banana #15",
@@ -1011,7 +1100,7 @@
       ]
     }
   },
-  "07-living-svg-jazz-poster": {
+  "05-living-svg-jazz-poster": {
     "exact": {
       "午夜蓝调 · 活体矢量海报 — Bravo Banana #05": [
         "Midnight Blue · Living Vector Poster — Bravo Banana #05",
@@ -1225,7 +1314,7 @@
       ]
     }
   },
-  "08-lantern-night-relight": {
+  "14-lantern-night-relight": {
     "exact": {
       "提灯夜游 · 青石巷 | Night Lantern Relighting": [
         "Night Lantern · Bluestone Alley | 3D Relighting",
@@ -1589,7 +1678,7 @@
       ]
     ]
   },
-  "10-watertown-isometric-builder": {
+  "13-watertown-isometric-builder": {
     "exact": {
       "水院叠叠乐 · 30° 等轴测江南微缩沙盘": [
         "Pocket Canal Courtyard · 30° Isometric Diorama Builder",
@@ -2218,7 +2307,7 @@
       ]
     }
   },
-  "12-shadow-puppet-stage": {
+  "03-shadow-puppet-stage": {
     "exact": {
       "华州灯影 · 牵线戏台": [
         "Huazhou Lamplit Shadow Stage",
@@ -2506,7 +2595,7 @@
       ]
     ]
   },
-  "13-alchemist-room-anomaly": {
+  "10-alchemist-room-anomaly": {
     "exact": {
       "炼金密室 · 时空勘验 — Bravo Banana #10": [
         "The Alchemist's Study · Chrono-Forensics — Bravo Banana #10",
@@ -2843,7 +2932,7 @@
       ]
     ]
   },
-  "14-four-seasons-window-slider": {
+  "08-four-seasons-window-slider": {
     "exact": {
       "山窗四时令 · Four Seasons Chrono Window": [
         "Mountain Window · Four Seasons",
@@ -3071,7 +3160,7 @@
       ]
     }
   },
-  "15-camera-projection-papercraft": {
+  "07-camera-projection-papercraft": {
     "exact": {
       "潮玩纸模刀版台 · Bravo Banana #07": [
         "Designer Papercraft Workbench · Bravo Banana #07",
@@ -3619,7 +3708,7 @@
     }
   }
 
-  if (DEMO_ID === "12-shadow-puppet-stage" && typeof CanvasRenderingContext2D !== "undefined") {
+  if (DEMO_ID === "03-shadow-puppet-stage" && typeof CanvasRenderingContext2D !== "undefined") {
     const origFillText = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
       let outText = text;
@@ -3667,7 +3756,7 @@
     if (window.self !== window.top || pillWrap || !document.body) return;
     const isBottomRight =
       DEMO_ID === "09-vinyl-curio-physics-desk" ||
-      DEMO_ID === "14-four-seasons-window-slider";
+      DEMO_ID === "08-four-seasons-window-slider";
 
     pillWrap = document.createElement("div");
     pillWrap.id = "bb-demo-lang-pill";
@@ -3845,16 +3934,16 @@
   function mountDemoXBadge() {
     if (!document.body || document.getElementById("bb-demo-x-badge")) return;
     const LIGHT_DEMOS = new Set([
-      "05-teapot-infinite-zoom",
+      "15-teapot-infinite-zoom",
       "06-pop-up-origami-book",
-      "07-living-svg-jazz-poster",
-      "10-watertown-isometric-builder",
+      "05-living-svg-jazz-poster",
+      "13-watertown-isometric-builder",
       "11-misty-tea-parallax-scroll",
-      "15-camera-projection-papercraft"
+      "07-camera-projection-papercraft"
     ]);
     const isLight = LIGHT_DEMOS.has(DEMO_ID);
-    const isPapercraft = DEMO_ID === "15-camera-projection-papercraft";
-    const isLantern = DEMO_ID === "08-lantern-night-relight";
+    const isPapercraft = DEMO_ID === "07-camera-projection-papercraft";
+    const isLantern = DEMO_ID === "14-lantern-night-relight";
 
     if (!document.getElementById("bb-demo-x-style")) {
       const style = document.createElement("style");
@@ -3947,6 +4036,9 @@
   window.addEventListener("message", (e) => {
     if (e.data && e.data.type === "bb:lang" && e.data.lang) {
       setLang(e.data.lang);
+    }
+    if (e.data && e.data.type === "bb:teardown") {
+      silenceAllDemoAudio();
     }
   });
 

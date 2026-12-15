@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>午夜黑胶奇物桌 · Walnut Vinyl & Curio Desk</title>
-  <script src="../../shell/demo-i18n.js"></script>
+  <script src="../../shell/demo-i18n.js?v=20261215c"></script>
   <style>
     :root {
       --bg: #0D0B0A;
@@ -2131,8 +2131,15 @@
       }
       window.addEventListener("pointerdown", unlockVinylAudioOnGesture, { capture: true, passive: true });
       window.addEventListener("keydown", unlockVinylAudioOnGesture, { capture: true, passive: true });
-      window.addEventListener("pagehide", () => {
-        if (audio.ctx && audio.ctx.state !== "closed") audio.ctx.close().catch(() => {});
+      function teardownVinylAudio() {
+        if (audio.ctx && audio.ctx.state !== "closed") {
+          try { audio.ctx.close().catch(() => {}); } catch (_) {}
+        }
+      }
+      window.addEventListener("pagehide", teardownVinylAudio);
+      window.addEventListener("beforeunload", teardownVinylAudio);
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "bb:teardown") teardownVinylAudio();
       });
 
       loadAllAssets().then(() => {

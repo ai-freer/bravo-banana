@@ -3,7 +3,7 @@
 Bravo Banana Asset Pipeline (PIL + NumPy)
 Transforms raw generated artworks into pixel-aligned RGBA cutouts, depth/normal/foil maps,
 aligned mechanical watch slices, frost crystal maps, dense semantic segmentation IDs,
-and seamless multi-scale zoomquilt frames for Demos 01-05.
+and seamless multi-scale zoomquilt frames for Demos 01, 02, 04, 12, 15.
 """
 import os
 import math
@@ -309,11 +309,11 @@ def build_demo_02():
 
 
 # =========================================================
-# DEMO 03: Rainy Neon Frost Window
+# DEMO 12: Rainy Neon Frost Window
 # =========================================================
-def build_demo_03():
-    print("[Demo 03] Processing Neon Frost Window...")
-    demo_dir = os.path.join(ROOT, "demos", "03-neon-frost-window")
+def build_demo_12():
+    print("[Demo 12] Processing Neon Frost Window...")
+    demo_dir = os.path.join(ROOT, "demos", "12-neon-frost-window")
     assets = os.path.join(demo_dir, "assets")
     ensure_dir(assets)
 
@@ -456,7 +456,7 @@ def build_demo_04():
 
 
 # =========================================================
-# DEMO 05: Teapot 8K Infinite Zoomquilt
+# DEMO 15: Teapot 8K Infinite Zoomquilt
 # =========================================================
 def _fit_and_align_night_to_day(day_2400, night_src_rgb):
     """
@@ -622,9 +622,9 @@ def _render_architectural_portal_frame(base_rgb, is_night=False, day_ref_rgb=Non
     return flat_out, hollow_rgba
 
 
-def build_demo_05():
-    print("[Demo 05] Baking Droste Architectural Light-Portal Gallery (Day <-> Night)...")
-    demo_dir = os.path.join(ROOT, "demos", "05-teapot-infinite-zoom")
+def build_demo_15():
+    print("[Demo 15] Baking Droste Architectural Light-Portal Gallery (Day <-> Night)...")
+    demo_dir = os.path.join(ROOT, "demos", "15-teapot-infinite-zoom")
     assets = os.path.join(demo_dir, "assets")
     ensure_dir(assets)
 
@@ -670,13 +670,13 @@ def build_demo_05():
     ddraw.rectangle((672, 378, 928, 522), outline=(56, 189, 248), width=3)
     ddraw.rectangle((749, 421, 851, 479), outline=(255, 255, 255), width=2)
     diag.save(os.path.join(assets, "peel_droste_diagram.jpg"), quality=92)
-    print("[Demo 05] Baked master_day, master_night, portal_day_rgba, portal_night_rgba, peel_droste_diagram, cover.")
+    print("[Demo 15] Baked master_day, master_night, portal_day_rgba, portal_night_rgba, peel_droste_diagram, cover.")
 
 
 if __name__ == "__main__":
     build_demo_01()
     build_demo_02()
-    build_demo_03()
+    build_demo_12()
     build_demo_04()
-    build_demo_05()
+    build_demo_15()
     print("All 5 demo asset pipelines finished cleanly!")

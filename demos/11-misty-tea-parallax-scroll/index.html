@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>雾岭茶舍 · 5 幕 2.5D 景深视差叙事画卷</title>
-  <script src="../../shell/demo-i18n.js"></script>
+  <script src="../../shell/demo-i18n.js?v=20261215c"></script>
   <style>
     :root {
       --paper: #EFECE4;
@@ -451,10 +451,14 @@
       <span>岚雾：适中</span>
     </button>
 
-    <button class="hud-btn active" id="btnAudio" title="开启松风泉韵环境音">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button class="hud-btn active" id="btnAudio" aria-pressed="true" title="开启松风泉韵环境音">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path id="audioWaveIcon" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <g id="audioMuteIcon" style="display: none">
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </g>
       </svg>
       <span>松风泉韵</span>
     </button>
@@ -911,16 +915,31 @@
         btnAuto.classList.remove("active");
       });
 
-      // Pure WebAudio synthesis: gentle mountain breeze + waterfall stream + pentatonic tea-chime
+      // Pure WebAudio synthesis: soft breathing pine breeze + distant silky brook + pentatonic tea-chime & spring droplets
       let audioCtx = null;
       let audioOn = true;
+      let isTornDown = false;
       let masterGain = null;
+      let windGain = null;
       let streamGain = null;
+      let windSrc = null;
+      let streamSrc = null;
+      let lfo = null;
       let chimeTimer = null;
+      let dropTimer = null;
       let autoUnlockPending = false;
+      const audioWaveIcon = document.getElementById("audioWaveIcon");
+      const audioMuteIcon = document.getElementById("audioMuteIcon");
+
+      function syncAudioBtnUI() {
+        btnAudio.classList.toggle("active", audioOn);
+        btnAudio.setAttribute("aria-pressed", String(audioOn));
+        if (audioWaveIcon) audioWaveIcon.style.display = audioOn ? "" : "none";
+        if (audioMuteIcon) audioMuteIcon.style.display = audioOn ? "none" : "";
+      }
 
       function ensureTeaAudio() {
-        if (audioCtx) return;
+        if (audioCtx || isTornDown) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         audioCtx = new AC();
@@ -928,71 +947,106 @@
         masterGain.gain.value = 0;
         masterGain.connect(audioCtx.destination);
 
-        // Pink-ish noise buffer for pine wind & waterfall stream (boosted amplitude)
-        const bufSize = audioCtx.sampleRate * 3;
-        const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-        const data = noiseBuf.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0;
-        for (let i = 0; i < bufSize; i++) {
+        // Clean 6-second unclipped soft brown/pink silk buffer (Paul Kellet 6-pole pink + 1-pole smoother)
+        const sr = audioCtx.sampleRate;
+        const bufSize = sr * 6;
+        const fadeLen = Math.floor(sr * 0.25);
+        const rawLen = bufSize + fadeLen;
+        const raw = new Float32Array(rawLen);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, smooth = 0, peak = 0;
+        for (let i = 0; i < rawLen; i++) {
           const white = Math.random() * 2 - 1;
-          b0 = 0.997 * b0 + white * 0.029;
-          b1 = 0.985 * b1 + white * 0.032;
-          b2 = 0.950 * b2 + white * 0.048;
-          data[i] = Math.max(-0.95, Math.min(0.95, (b0 + b1 + b2 + white * 0.02) * 1.9));
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          const pink = b0 + b1 + b2 + b3 + b4 + b5 + white * 0.5362;
+          smooth = 0.84 * smooth + 0.16 * pink;
+          raw[i] = smooth;
+          if (i > sr * 0.05) {
+            const av = Math.abs(smooth);
+            if (av > peak) peak = av;
+          }
         }
-        const fadeLen = Math.floor(audioCtx.sampleRate * 0.08);
+        const noiseBuf = audioCtx.createBuffer(1, bufSize, sr);
+        const data = noiseBuf.getChannelData(0);
+        const scale = peak > 0 ? 0.30 / peak : 0.05;
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = raw[i] * scale;
+        }
         for (let i = 0; i < fadeLen; i++) {
-          const k = i / fadeLen;
-          data[i] = data[i] * k + data[bufSize - fadeLen + i] * (1 - k);
+          const theta = (i / fadeLen) * Math.PI * 0.5;
+          data[i] = data[i] * Math.sin(theta) + raw[bufSize + i] * scale * Math.cos(theta);
         }
 
-        // Voice 1: Pine wind
-        const windSrc = audioCtx.createBufferSource();
+        // Voice 1: Soft breathing pine breeze
+        windSrc = audioCtx.createBufferSource();
         windSrc.buffer = noiseBuf;
         windSrc.loop = true;
+        windSrc.playbackRate.value = 0.72;
+        const windHp = audioCtx.createBiquadFilter();
+        windHp.type = "highpass";
+        windHp.frequency.value = 180;
+        windHp.Q.value = 0.7;
         const windFilter = audioCtx.createBiquadFilter();
         windFilter.type = "bandpass";
-        windFilter.frequency.value = 380;
-        windFilter.Q.value = 0.65;
-        const windGain = audioCtx.createGain();
-        windGain.gain.value = 0.52;
-        const lfo = audioCtx.createOscillator();
+        windFilter.frequency.value = 340;
+        windFilter.Q.value = 1.85;
+        const windLp = audioCtx.createBiquadFilter();
+        windLp.type = "lowpass";
+        windLp.frequency.value = 620;
+        windLp.Q.value = 0.7;
+        windGain = audioCtx.createGain();
+        windGain.gain.value = 0.012;
+        lfo = audioCtx.createOscillator();
         const lfoGain = audioCtx.createGain();
-        lfo.frequency.value = 0.09;
-        lfoGain.gain.value = 170;
+        lfo.frequency.value = 0.055;
+        lfoGain.gain.value = 52;
         lfo.connect(lfoGain);
         lfoGain.connect(windFilter.frequency);
-        windSrc.connect(windFilter).connect(windGain).connect(masterGain);
+        windSrc.connect(windHp).connect(windFilter).connect(windLp).connect(windGain).connect(masterGain);
         windSrc.start();
         lfo.start();
 
-        // Voice 2: Mountain waterfall stream
-        const streamSrc = audioCtx.createBufferSource();
+        // Voice 2: Distant silky mountain brook (lowpassed <1.4 kHz to avoid hiss)
+        streamSrc = audioCtx.createBufferSource();
         streamSrc.buffer = noiseBuf;
         streamSrc.loop = true;
+        streamSrc.playbackRate.value = 0.91;
+        const streamHp = audioCtx.createBiquadFilter();
+        streamHp.type = "highpass";
+        streamHp.frequency.value = 320;
+        streamHp.Q.value = 0.7;
         const streamFilter = audioCtx.createBiquadFilter();
         streamFilter.type = "bandpass";
-        streamFilter.frequency.value = 1150;
-        streamFilter.Q.value = 0.55;
+        streamFilter.frequency.value = 680;
+        streamFilter.Q.value = 1.4;
+        const streamLp = audioCtx.createBiquadFilter();
+        streamLp.type = "lowpass";
+        streamLp.frequency.value = 1320;
+        streamLp.Q.value = 0.7;
         streamGain = audioCtx.createGain();
-        streamGain.gain.value = 0.24;
-        streamSrc.connect(streamFilter).connect(streamGain).connect(masterGain);
-        streamSrc.start();
+        streamGain.gain.value = 0.006;
+        streamSrc.connect(streamHp).connect(streamFilter).connect(streamLp).connect(streamGain).connect(masterGain);
+        streamSrc.start(0, 2.7);
 
         audioCtx.addEventListener("statechange", () => {
-          if (audioCtx && audioCtx.state === "running" && audioOn) {
+          if (!isTornDown && audioCtx && audioCtx.state === "running" && audioOn && !document.hidden) {
             autoUnlockPending = false;
             const now = audioCtx.currentTime;
-            masterGain.gain.setTargetAtTime(0.76, now, 0.25);
+            masterGain.gain.setTargetAtTime(0.34, now, 0.45);
           }
         });
       }
 
       const pentatonic = [293.66, 329.63, 392.00, 440.00, 523.25, 587.33]; // D major pentatonic
       function playChime() {
-        if (!audioOn || !audioCtx || audioCtx.state !== "running" || !masterGain) return;
+        if (isTornDown || !audioOn || !audioCtx || audioCtx.state !== "running" || !masterGain || document.hidden) return;
         const osc = audioCtx.createOscillator();
         const over = audioCtx.createOscillator();
+        const warmth = audioCtx.createBiquadFilter();
         const g = audioCtx.createGain();
         const freq = pentatonic[Math.floor(Math.random() * pentatonic.length)];
         osc.type = "sine";
@@ -1000,25 +1054,49 @@
         over.type = "triangle";
         over.frequency.value = freq * 2;
         const og = audioCtx.createGain();
-        og.gain.value = 0.22;
+        og.gain.value = 0.10;
+        warmth.type = "lowpass";
+        warmth.frequency.value = 1600;
+        warmth.Q.value = 0.7;
         const t = audioCtx.currentTime;
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.18, t + 0.06);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8);
+        g.gain.linearRampToValueAtTime(0.15, t + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 4.4);
         osc.connect(g);
         over.connect(og).connect(g);
-        g.connect(masterGain);
+        g.connect(warmth).connect(masterGain);
         osc.start(t);
         over.start(t);
-        osc.stop(t + 4.0);
-        over.stop(t + 4.0);
+        osc.stop(t + 4.5);
+        over.stop(t + 4.5);
+      }
+
+      const dropNotes = [783.99, 880.00, 1046.50, 1174.66];
+      function playWaterDrop() {
+        if (isTornDown || !audioOn || !audioCtx || audioCtx.state !== "running" || !masterGain || document.hidden) return;
+        const waterfallBow = Math.exp(-Math.pow((state.scroll - 0.25) / 0.20, 2));
+        if (Math.random() >= 0.42 + 0.50 * waterfallBow) return;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const freq = dropNotes[Math.floor(Math.random() * dropNotes.length)];
+        const t = audioCtx.currentTime;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.16, t + 0.08);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.014 + 0.034 * waterfallBow, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+        osc.connect(g).connect(masterGain);
+        osc.start(t);
+        osc.stop(t + 0.26);
       }
 
       function setTeaAudio(on) {
+        if (isTornDown) return;
         ensureTeaAudio();
         if (!audioCtx) return;
         audioOn = Boolean(on);
-        btnAudio.classList.toggle("active", audioOn);
+        syncAudioBtnUI();
 
         if (audioOn && audioCtx.state === "suspended") {
           autoUnlockPending = true;
@@ -1029,18 +1107,30 @@
 
         const now = audioCtx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(audioOn ? 0.76 : 0.0, now, 0.28);
+        masterGain.gain.setTargetAtTime(audioOn ? 0.34 : 0.0, now, audioOn ? 0.45 : 0.10);
 
-        if (audioOn && !chimeTimer) {
-          if (audioCtx.state === "running") playChime();
-          chimeTimer = setInterval(playChime, 4400);
-        } else if (!audioOn && chimeTimer) {
-          clearInterval(chimeTimer);
-          chimeTimer = null;
+        if (audioOn) {
+          if (!chimeTimer) {
+            if (audioCtx.state === "running") playChime();
+            chimeTimer = setInterval(playChime, 4800);
+          }
+          if (!dropTimer) {
+            dropTimer = setInterval(playWaterDrop, 3400);
+          }
+        } else {
+          if (chimeTimer) {
+            clearInterval(chimeTimer);
+            chimeTimer = null;
+          }
+          if (dropTimer) {
+            clearInterval(dropTimer);
+            dropTimer = null;
+          }
         }
       }
 
       function toggleAudio() {
+        if (isTornDown) return;
         if (audioOn && audioCtx && audioCtx.state === "suspended") {
           setTeaAudio(true);
           return;
@@ -1049,19 +1139,70 @@
       }
 
       function unlockTeaAudio(e) {
-        if (!autoUnlockPending || !audioOn || !audioCtx) return;
+        if (isTornDown || !autoUnlockPending || !audioOn || !audioCtx) return;
         if (e && e.target && btnAudio.contains(e.target)) return;
         if (audioCtx.state === "suspended") {
           audioCtx.resume().then(() => playChime()).catch(() => {});
         }
       }
 
+      function teardownTeaAudio() {
+        if (isTornDown) return;
+        isTornDown = true;
+        audioOn = false;
+        autoUnlockPending = false;
+        if (chimeTimer) {
+          clearInterval(chimeTimer);
+          chimeTimer = null;
+        }
+        if (dropTimer) {
+          clearInterval(dropTimer);
+          dropTimer = null;
+        }
+        const ctxRef = audioCtx;
+        if (masterGain && ctxRef) {
+          try {
+            masterGain.gain.cancelScheduledValues(ctxRef.currentTime);
+            masterGain.gain.setValueAtTime(0, ctxRef.currentTime);
+            masterGain.disconnect();
+          } catch (_) {}
+        }
+        [windSrc, streamSrc, lfo].forEach((node) => {
+          if (!node) return;
+          try { node.stop(); } catch (_) {}
+          try { node.disconnect(); } catch (_) {}
+        });
+        windSrc = null;
+        streamSrc = null;
+        lfo = null;
+        windGain = null;
+        streamGain = null;
+        masterGain = null;
+        audioCtx = null;
+        if (ctxRef) {
+          try {
+            if (ctxRef.state === "running") ctxRef.suspend().catch(() => {});
+            if (ctxRef.state !== "closed") ctxRef.close().catch(() => {});
+          } catch (_) {}
+        }
+      }
+
       window.addEventListener("pointerdown", unlockTeaAudio, { capture: true, passive: true });
       window.addEventListener("keydown", unlockTeaAudio, { capture: true, passive: true });
       window.addEventListener("wheel", unlockTeaAudio, { capture: true, passive: true });
-      window.addEventListener("pagehide", () => {
-        if (chimeTimer) clearInterval(chimeTimer);
-        if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+      window.addEventListener("pagehide", teardownTeaAudio);
+      window.addEventListener("beforeunload", teardownTeaAudio);
+      window.addEventListener("unload", teardownTeaAudio);
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "bb:teardown") teardownTeaAudio();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (isTornDown || !audioCtx) return;
+        if (document.hidden) {
+          if (audioCtx.state === "running") audioCtx.suspend().catch(() => {});
+        } else if (audioOn && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
       });
 
       btnAudio.addEventListener("click", toggleAudio);
@@ -1191,10 +1332,20 @@
           baseW = height * aspect;
         }
 
-        // Modulate waterfall stream volume near Act II
-        const waterfallGainBoost = Math.exp(-Math.pow((state.scroll - 0.25) / 0.18, 2));
-        if (streamGain && audioCtx && audioCtx.state === "running") {
-          streamGain.gain.setTargetAtTime(0.18 + waterfallGainBoost * 0.46, audioCtx.currentTime, 0.12);
+        // Modulate pine breeze swell & distant waterfall stream near Act II
+        if (audioOn && !isTornDown && audioCtx && audioCtx.state === "running") {
+          const nowAudio = audioCtx.currentTime;
+          if (windGain) {
+            const breezeSwell = Math.pow(0.5 + 0.5 * Math.sin(state.time * 0.22) * Math.cos(state.time * 0.13), 1.6);
+            const pineFocus = 0.7 + 0.3 * Math.max(0, 1 - state.scroll * 2.5, (state.scroll - 0.65) * 2.8);
+            const targetWind = (0.006 + 0.038 * breezeSwell) * pineFocus;
+            windGain.gain.setTargetAtTime(targetWind, nowAudio, 0.25);
+          }
+          if (streamGain) {
+            const waterfallGainBoost = Math.exp(-Math.pow((state.scroll - 0.25) / 0.16, 2));
+            const targetStream = 0.005 + waterfallGainBoost * (0.048 + 0.012 * Math.sin(state.time * 1.6));
+            streamGain.gain.setTargetAtTime(targetStream, nowAudio, 0.16);
+          }
         }
 
         // Draw each of the 6 depth layers using explicit per-act framing, alpha, and 2-tier optical bokeh

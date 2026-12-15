@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>江南折桂 · 立体绘本 — 折痕铰链 3D 立体折纸书</title>
-  <script src="../../shell/demo-i18n.js"></script>
+  <script src="../../shell/demo-i18n.js?v=20261215c"></script>
   <style>
     :root {
       --bg-desk: #F2ECE1;
@@ -1174,8 +1174,18 @@
           audioCtx.resume().catch(() => {});
         }
       }, { capture: true, passive: true });
-      window.addEventListener("pagehide", () => {
-        if (audioCtx && audioCtx.state !== "closed") audioCtx.close().catch(() => {});
+      function teardownOrigamiAudio() {
+        if (rustleGain && audioCtx) {
+          try { rustleGain.gain.setValueAtTime(0, audioCtx.currentTime); } catch (_) {}
+        }
+        if (audioCtx && audioCtx.state !== "closed") {
+          try { audioCtx.close().catch(() => {}); } catch (_) {}
+        }
+      }
+      window.addEventListener("pagehide", teardownOrigamiAudio);
+      window.addEventListener("beforeunload", teardownOrigamiAudio);
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "bb:teardown") teardownOrigamiAudio();
       });
 
       window.addEventListener("resize", resizeCanvas);

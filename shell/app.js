@@ -35,6 +35,7 @@
     footerBrand: document.getElementById("footer-brand"),
     footerShortcuts: document.getElementById("footer-shortcuts"),
     theater: document.getElementById("theater"),
+    stageWrap: document.querySelector(".bb-stage-wrap"),
     theaterFrame: document.getElementById("theater-frame"),
     theaterNum: document.getElementById("theater-num"),
     theaterTitle: document.getElementById("theater-title"),
@@ -57,6 +58,14 @@
 
   function pad2(n) {
     return String(n).padStart(2, "0");
+  }
+
+  function findDemoByRouteId(rawId) {
+    if (!rawId) return null;
+    const exact = state.demos.find((d) => d.id === rawId);
+    if (exact) return exact;
+    const slug = rawId.replace(/^\d+-/, "");
+    return state.demos.find((d) => d.id.replace(/^\d+-/, "") === slug) || null;
   }
 
   function renderRoadmap() {
@@ -300,6 +309,44 @@
     }
   }
 
+  function teardownStageFrame() {
+    const frames = els.stageWrap
+      ? Array.from(els.stageWrap.querySelectorAll("iframe"))
+      : (els.theaterFrame ? [els.theaterFrame] : []);
+    frames.forEach((frame) => {
+      try {
+        frame.contentWindow?.__bbSilenceAllAudio?.();
+      } catch (_) {}
+      try {
+        frame.contentWindow?.postMessage({ type: "bb:teardown" }, "*");
+      } catch (_) {}
+      try {
+        frame.contentWindow?.location.replace("about:blank");
+      } catch (_) {}
+      frame.src = "about:blank";
+      frame.remove();
+    });
+    els.theaterFrame = null;
+  }
+
+  function mountStageFrame(url) {
+    teardownStageFrame();
+    if (!els.stageWrap) return null;
+    const frame = document.createElement("iframe");
+    frame.id = "theater-frame";
+    frame.className = "bb-stage-frame";
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+    frame.setAttribute("allow", "autoplay");
+    frame.title = t("stageFrameTitle");
+    frame.addEventListener("load", () => {
+      i18n.broadcastToStage(i18n.getLang());
+    });
+    frame.src = url;
+    els.stageWrap.appendChild(frame);
+    els.theaterFrame = frame;
+    return frame;
+  }
+
   function openTheater(demo, openPeel = false) {
     if (!demo) return;
     const wasOpen = !els.theater.hidden;
@@ -309,7 +356,7 @@
     document.body.classList.add("is-theater-open");
 
     updateTheaterHeader(demo);
-    els.theaterFrame.src = `${demo.basePath}/${demo.entry}?lang=${i18n.getLang()}&_t=${Date.now()}`;
+    mountStageFrame(`${demo.basePath}/${demo.entry}?lang=${i18n.getLang()}&_t=${Date.now()}`);
     renderTheaterDock(wasOpen);
     setPeelOpen(openPeel);
     refreshDemoManifest(demo);
@@ -321,8 +368,8 @@
   }
 
   function closeTheater() {
+    teardownStageFrame();
     els.theater.hidden = true;
-    els.theaterFrame.src = "about:blank";
     state.currentDemo = null;
     document.body.classList.remove("is-theater-open");
     if (window.location.hash.startsWith("#/play/")) {
@@ -540,10 +587,6 @@
 
     i18n.onChange(() => applyShellLanguage());
 
-    els.theaterFrame.addEventListener("load", () => {
-      i18n.broadcastToStage(i18n.getLang());
-    });
-
     els.theaterClose.addEventListener("click", closeTheater);
     els.theaterPeelBtn.addEventListener("click", () => setPeelOpen(!state.peelOpen));
     els.peelClose.addEventListener("click", () => setPeelOpen(false));
@@ -578,20 +621,26 @@
       }
     });
 
-    window.addEventListener("hashchange", () => {
+    const syncRouteFromHash = () => {
       const m = window.location.hash.match(/^#\/play\/(.+)$/);
       if (m) {
-        const target = state.demos.find((d) => d.id === m[1]);
+        const target = findDemoByRouteId(m[1]);
         if (target && (!state.currentDemo || state.currentDemo.id !== target.id)) {
           openTheater(target, state.peelOpen);
         }
       } else if (state.currentDemo) {
         closeTheater();
+      } else {
+        teardownStageFrame();
       }
-    });
+    };
+
+    window.addEventListener("hashchange", syncRouteFromHash);
+    window.addEventListener("popstate", syncRouteFromHash);
   }
 
   async function init() {
+    teardownStageFrame();
     bindEvents();
     applyShellLanguage();
 
@@ -607,7 +656,7 @@
 
     const m = window.location.hash.match(/^#\/play\/(.+)$/);
     if (m) {
-      const target = state.demos.find((d) => d.id === m[1]);
+      const target = findDemoByRouteId(m[1]);
       if (target) openTheater(target, false);
     }
   }

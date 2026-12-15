@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T20:08:23.743Z",
+  "generatedAt": "2026-12-15T04:10:03.788Z",
   "count": 15,
   "demos": [
     {
@@ -473,7 +473,7 @@
       "basePath": "demos/02-astrolabe-watch-xray"
     },
     {
-      "id": "12-shadow-puppet-stage",
+      "id": "03-shadow-puppet-stage",
       "order": 3,
       "title": "华州灯影 · 牵线戏台",
       "subtitle": "镂空透光皮影与骨骼铰链操控舞台",
@@ -681,7 +681,7 @@
           ]
         }
       },
-      "basePath": "demos/12-shadow-puppet-stage"
+      "basePath": "demos/03-shadow-puppet-stage"
     },
     {
       "id": "04-retro-garage-reskin",
@@ -863,7 +863,7 @@
       "basePath": "demos/04-retro-garage-reskin"
     },
     {
-      "id": "07-living-svg-jazz-poster",
+      "id": "05-living-svg-jazz-poster",
       "order": 5,
       "title": "午夜蓝调 · 活体矢量海报",
       "subtitle": "原生分层 SVG 落墨生长与音频律动",
@@ -1061,7 +1061,7 @@
           ]
         }
       },
-      "basePath": "demos/07-living-svg-jazz-poster"
+      "basePath": "demos/05-living-svg-jazz-poster"
     },
     {
       "id": "06-pop-up-origami-book",
@@ -1265,7 +1265,7 @@
       "basePath": "demos/06-pop-up-origami-book"
     },
     {
-      "id": "15-camera-projection-papercraft",
+      "id": "07-camera-projection-papercraft",
       "order": 7,
       "title": "潮玩纸模刀版台",
       "subtitle": "2D 平面 UV 刀版贴图 ↔ 实时 3D 折叠与相机投射",
@@ -1452,10 +1452,10 @@
           ]
         }
       },
-      "basePath": "demos/15-camera-projection-papercraft"
+      "basePath": "demos/07-camera-projection-papercraft"
     },
     {
-      "id": "14-four-seasons-window-slider",
+      "id": "08-four-seasons-window-slider",
       "order": 8,
       "title": "山窗四时令",
       "subtitle": "锁机位昼夜四季无级时相滑块与物候粒子",
@@ -1652,7 +1652,7 @@
           ]
         }
       },
-      "basePath": "demos/14-four-seasons-window-slider"
+      "basePath": "demos/08-four-seasons-window-slider"
     },
     {
       "id": "09-vinyl-curio-physics-desk",
@@ -1866,7 +1866,7 @@
       "basePath": "demos/09-vinyl-curio-physics-desk"
     },
     {
-      "id": "13-alchemist-room-anomaly",
+      "id": "10-alchemist-room-anomaly",
       "order": 10,
       "title": "炼金密室 · 时空勘验",
       "subtitle": "零漂移硬蒙版双态篡改与放大镜取证",
@@ -2053,7 +2053,7 @@
           ]
         }
       },
-      "basePath": "demos/13-alchemist-room-anomaly"
+      "basePath": "demos/10-alchemist-room-anomaly"
     },
     {
       "id": "11-misty-tea-parallax-scroll",
@@ -2267,7 +2267,7 @@
       "basePath": "demos/11-misty-tea-parallax-scroll"
     },
     {
-      "id": "03-neon-frost-window",
+      "id": "12-neon-frost-window",
       "order": 12,
       "title": "雨夜霓虹霜窗",
       "subtitle": "凝霜涂抹与真实融水折射画布",
@@ -2443,10 +2443,10 @@
           ]
         }
       },
-      "basePath": "demos/03-neon-frost-window"
+      "basePath": "demos/12-neon-frost-window"
     },
     {
-      "id": "10-watertown-isometric-builder",
+      "id": "13-watertown-isometric-builder",
       "order": 13,
       "title": "水院叠叠乐",
       "subtitle": "30° 锁机位等轴测江南微缩沙盘造景器",
@@ -2654,10 +2654,10 @@
           ]
         }
       },
-      "basePath": "demos/10-watertown-isometric-builder"
+      "basePath": "demos/13-watertown-isometric-builder"
     },
     {
-      "id": "08-lantern-night-relight",
+      "id": "14-lantern-night-relight",
       "order": 14,
       "title": "提灯夜游 · 青石巷",
       "subtitle": "单图 Depth + Normal 实时 3D 重打光",
@@ -2854,10 +2854,10 @@
           ]
         }
       },
-      "basePath": "demos/08-lantern-night-relight"
+      "basePath": "demos/14-lantern-night-relight"
     },
     {
-      "id": "05-teapot-infinite-zoom",
+      "id": "15-teapot-infinite-zoom",
       "order": 15,
       "title": "镜廊回响",
       "subtitle": "单图镂空德罗斯特 × 昼夜同构无限回廊",
@@ -3053,7 +3053,7 @@
           ]
         }
       },
-      "basePath": "demos/05-teapot-infinite-zoom"
+      "basePath": "demos/15-teapot-infinite-zoom"
     }
   ]
 }
